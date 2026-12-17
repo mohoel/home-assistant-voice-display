@@ -219,6 +219,7 @@ Sprachvorgang ab.
 |---|---|
 | **Orientation** | Dreht das Bild in 90-Grad-Schritten (0/90/180/270), Touch-Koordinaten drehen mit. |
 | **Standby Page** | Clock, Dial oder Face. Läuft ein Timer, zeigt der Standby unabhängig davon den Countdown. |
+| **Display Language** | Sprache der Datumszeile auf der Clock-Standby-Seite (`English` oder `German`, Standard `English`). |
 | **Standby Timeout** | Wie lange der Bildschirm nach der letzten Berührung anbleibt, bevor er ausgeht (Sekunden, 5–300). |
 | **Standby Brightness** | Helligkeit von Clock, Dial, Face, Verarbeitung, Antwort usw. — alles außer dem Zuhören, das fest auf 100 % läuft (Prozent, 10–100). |
 | **Display** | Helligkeit; Einschalten aus HA weckt den Bildschirm für die Standby-Zeit. |
@@ -226,6 +227,7 @@ Sprachvorgang ab.
 | **Recognized Text**, **Response** | Frage und Antwort des letzten Vorgangs. |
 | **Next Timer**, **Next Timer Name** | Restzeit des nächstfälligen Timers als `H:MM:SS` (z. B. `0:09:58`) und dessen Name; beide leer, solange kein Timer läuft. |
 | **Display Touch** (Event) | `single_press` bei einem Tipp, `double_press` bei einem Doppeltipp — nur im Wartezustand, während eines Sprachvorgangs bricht Tippen stattdessen ab. |
+| **Battery**, **Charging**, **Mains Power** | Optionale Akku-Diagnose für einen angeschlossenen Li-Ion-Akku (in Home Assistant standardmäßig deaktiviert; bei 100 % am USB-C-Netzteil pausiert das Laden automatisch). |
 
 Alle Einstellungen überstehen einen Neustart.
 
