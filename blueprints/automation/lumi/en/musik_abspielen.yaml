@@ -147,10 +147,15 @@ actions:
                 if mass_search is defined and mass_search is mapping else [])
                | map(attribute='uri') | list }}
           mass_exact_uris: >-
-            {{ (mass_search[mass_result_field]
-                if mass_search is defined and mass_search is mapping else [])
-               | selectattr('name', 'match', '^' ~ medium ~ '$', ignorecase=true)
-               | map(attribute='uri') | list }}
+            {% set results = mass_search[mass_result_field]
+               if mass_search is defined and mass_search is mapping else [] %}
+            {% set ns = namespace(uris=[]) %}
+            {% for result in results %}
+              {% if (result.name | lower) == (medium | lower) %}
+                {% set ns.uris = ns.uris + [result.uri] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.uris }}
           play_data:
             media_id: "{{ (mass_exact_uris or mass_all_uris) | first | default(medium) }}"
             media_type: "{{ media_type_id }}"
