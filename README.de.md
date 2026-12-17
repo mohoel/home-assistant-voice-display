@@ -247,6 +247,19 @@ Assist-Pipeline — in Telefonaten oder Meetings deshalb am besten
 nicht-kommerzielle Lizenz; Herkunft, Messwerte und Lizenz stehen in
 [`wake_words/README.md`](wake_words/README.md).
 
+### Home Assistant Voice Support
+
+Mit Home Assistant 2026.12 oder neuer und aktiviertem **Next-generation
+voice** unter *Einstellungen → System → Labs* sendet Lumi 1,5 Sekunden
+Audio vor der Erkennung von beiden Mikrofonen, damit Voice Support lokal
+erkannte Aktivierungswörter prüfen kann. **Wake Word Engine** muss auf
+`On Device` stehen; verwende **Okay Nabu**, **Hey Jarvis** oder **Hey
+Mycroft**. **Hey Lumi** wird von Voice Support nicht unterstützt. Solange
+es aktiviert ist, prüft Home Assistant keines der Aktivierungswörter des
+Geräts. Die Funktion ist optional; wenn sie ausgeschaltet ist, funktioniert
+Lumi wie bisher. Siehe die
+[Dokumentation zur Voice-Support-Integration](https://www.home-assistant.io/integrations/voice_support/).
+
 ## Blueprints
 
 Lumi braucht für den normalen Betrieb keine einzige Automation — wer aber
