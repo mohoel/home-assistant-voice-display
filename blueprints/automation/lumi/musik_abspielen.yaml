@@ -81,7 +81,7 @@ max: 5
 
 triggers:
   - trigger: event
-    event_type: lumi_musik_abspielen
+    event_type: lumi_musik_abspielen_de
     id: wiedergabe
   - trigger: conversation
     command:
@@ -119,6 +119,11 @@ actions:
       - condition: trigger
         id: wiedergabe
     then:
+      - if:
+          - condition: template
+            value_template: "{{ trigger.event.data.source != this.entity_id }}"
+        then:
+          - stop: Wiedergabe-Ereignis gehört zu einer anderen Automation.
       - variables:
           medientyp: "{{ trigger.event.data.medientyp }}"
           medium: "{{ trigger.event.data.medium }}"
@@ -210,8 +215,9 @@ actions:
           Kein Music-Assistant-Player im Satz, im genannten Bereich oder im
           Bereich des Assist-Geräts gefunden.
   - alias: Suche und Wiedergabe an den Hintergrundlauf übergeben
-    event: lumi_musik_abspielen
+    event: lumi_musik_abspielen_de
     event_data:
+      source: "{{ this.entity_id }}"
       medientyp: "{{ medientyp }}"
       medium: "{{ medium }}"
       kuenstler: "{{ kuenstler }}"
