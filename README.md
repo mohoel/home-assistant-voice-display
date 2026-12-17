@@ -108,7 +108,7 @@ replying (eyes focus, mouth moves, color changes per phase); with
 
 ### Display Behavior
 - Standby means off: after a configurable time without a touch, the screen switches off completely
-- Full brightness only while listening (100% instead of **Standby Brightness**) — the jump itself is the signal
+- Separate brightness levels for standby (**Standby Brightness**) and active states (**Display Brightness** for listening, processing, reply, results, errors, hints, and a ringing timer) — the jump itself is the signal
 - Single and double tap trigger an event in Home Assistant
 - Orientation, standby page, mute, wake word, and brightness as entities
 
@@ -223,8 +223,9 @@ interaction.
 | **Orientation** | Rotates the image in 90-degree steps (0/90/180/270), touch coordinates rotate along with it. |
 | **Standby Page** | Clock, Dial, or Face. While a timer runs, standby shows the countdown regardless of this setting. |
 | **Standby Timeout** | How long the screen stays on after the last touch before it turns off (seconds, 5–300). |
-| **Standby Brightness** | Brightness of Clock, Dial, Face, processing, reply, etc. — everything except listening, which stays fixed at 100% (percent, 10–100). |
-| **Display** | Brightness; turning it on from HA wakes the screen for the standby timeout. |
+| **Standby Brightness** | Brightness of Clock, Dial, idle Face, and the muted/disconnected status icons (percent, 10–100, default 80). |
+| **Display Brightness** | Brightness during active states: listening, processing, reply, results, errors, hints, and a ringing timer (percent, 10–100, default 100). |
+| **Display** | On/off state of the screen; turning it on from HA wakes the screen for the standby timeout. |
 | **Microphone Muted**, **Wake Word Engine**, **Wake Word Sensitivity** | Voice operation. |
 | **Recognized Text**, **Response** | Question and answer of the last interaction. |
 | **Next Timer**, **Next Timer Name** | Remaining time of the next-due timer as `H:MM:SS` (e.g. `0:09:58`), and its name; both empty while no timer is running. |
