@@ -176,6 +176,11 @@ voice_assistant:
   media_player: media_out
   micro_wake_word: mww
   use_wake_word: false
+  # Home Assistant 2026.12+ can verify on-device detections using the audio
+  # leading up to the wake word. A 1500ms buffer plus 1s live-audio headroom
+  # uses about 160 kB across both channels, which fits in this board's PSRAM.
+  wake_word_audio:
+    buffer_duration: 1500ms
   # Laeuft nicht auf dem Geraet: der Wert geht nur als Zahl im API-Request an
   # Home Assistant (VoiceAssistantAudioSettings, voice_assistant.cpp:341) - die
   # eigentliche Unterdrueckung passiert serverseitig ueber HAs
@@ -210,6 +215,13 @@ voice_assistant:
   # damit fuer beide Engines.
   on_wake_word_detected:
     - lambda: id(wake_word_seen) = true;
+
+  on_wake_word_rejected:
+    - lambda: |-
+        id(wake_word_seen) = false;
+        id(is_followup) = false;
+    - script.execute: set_idle_or_muted
+    - script.execute: update_ui
 
   on_listening:
     # Aufraeum-Timer eines vorherigen Durchgangs abbrechen. Sonst setzt deren
