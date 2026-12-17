@@ -49,10 +49,11 @@ Zifferblatt. Läuft ein Timer, zählt ein Ring am Bildschirmrand die Restzeit
 ab, sichtbar auf jeder Seite.
 
 Bedient wird Lumi ausschließlich über Home Assistant — keine eigene
-Bedienseite, keine Cloud, keine App. Der Touchscreen kennt nur eine Geste:
-Antippen weckt das Display oder bricht einen laufenden Sprachvorgang ab;
-Tipp und Doppeltipp lassen sich zusätzlich als Events für eigene
-Automationen nutzen. **Orientation**, **Standby Page**, **Wake Word
+Bedienseite, keine Cloud, keine App. Auf dem Touchscreen weckt Antippen das
+Display, blendet die Standby-Ansicht aus oder bricht einen laufenden
+Sprachvorgang ab, Wischen nach links oder rechts wechselt auf Wunsch zwischen
+den Standby-Seiten, und Tipp sowie Doppeltipp lassen sich zusätzlich als
+Events für eigene Automationen nutzen. **Orientation**, **Standby Page**, **Wake Word
 Engine**, **Microphone Muted** und Helligkeit sind ganz normale
 Home-Assistant-Entities (die Entity-Namen selbst sind englisch, unabhängig
 von der HA-Spracheinstellung — siehe [Bedienung](#bedienung)).
@@ -82,7 +83,8 @@ Ich habe dieses Tool für meinen eigenen Gebrauch und meine Bedürfnisse mit Cla
 - Enthält die Antwort das Wort „Nacht" (z. B. das eigene „Gute Nacht"-Skript), erscheint auf der Gesicht-Seite statt des grünen Hakens eine Schlafmütze — sonst wie jede andere Bestätigung. **Diese Erkennung (das Wort „Nacht" ebenso wie die Bestätigungswörter „eingeschaltet"/„gestellt"/… und die Messwert-Einheiten „Grad"/„Prozent"/…) sucht ausschließlich nach deutschen Wörtern im Antworttext** — sie hängt an der Sprache der eigenen Assist-Pipeline, nicht an der Displaysprache der Entities. Läuft die Pipeline auf Englisch, bleibt es bei Messwerten und Bestätigungen beim Äqualizer, weil die englischen Antworttexte diese deutschen Wörter nicht enthalten.
 
 ### Standby-Seiten
-Drei Ansichten, umschaltbar über eine Select-Entity, wirkt sofort:
+Drei Ansichten, umschaltbar über eine Select-Entity oder per Wischen nach
+links/rechts auf dem Display (**Swipe Standby Pages**), wirkt sofort:
 
 - **Clock** — Uhrzeit mit Datum
 - **Dial** — Strichkranz ohne Zeiger, Stunde und Minute farbig hervorgehoben
@@ -211,14 +213,16 @@ sie selbst herunter und startet neu — kein Rechner mehr nötig.
 
 ## Bedienung
 
-Bedient wird ausschließlich über Home Assistant. Der Touchscreen kennt nur
-eine Geste: Antippen weckt das Display oder bricht einen laufenden
-Sprachvorgang ab.
+Bedient wird Lumi über Home Assistant. Auf dem Touchscreen weckt oder
+schließt Antippen das Display bzw. bricht einen laufenden Sprachvorgang ab;
+bei aktiviertem **Swipe Standby Pages** blättert Wischen nach links oder
+rechts durch die Standby-Seiten.
 
 | Entity (Name in Home Assistant) | Wirkung |
 |---|---|
 | **Orientation** | Dreht das Bild in 90-Grad-Schritten (0/90/180/270), Touch-Koordinaten drehen mit. |
 | **Standby Page** | Clock, Dial oder Face. Läuft ein Timer, zeigt der Standby unabhängig davon den Countdown. |
+| **Swipe Standby Pages** | Erlaubt Wischen nach links oder rechts auf einer sichtbaren Standby-Seite, um zwischen Clock, Dial und Face zu wechseln (Standard an). |
 | **Standby Timeout** | Wie lange der Bildschirm nach der letzten Berührung anbleibt, bevor er ausgeht (Sekunden, 5–300). |
 | **Standby Brightness** | Helligkeit von Clock, Dial, Face, Verarbeitung, Antwort usw. — alles außer dem Zuhören, das fest auf 100 % läuft (Prozent, 10–100). |
 | **Display** | Helligkeit; Einschalten aus HA weckt den Bildschirm für die Standby-Zeit. |

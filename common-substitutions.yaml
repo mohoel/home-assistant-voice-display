@@ -341,6 +341,10 @@ face_step_time: 33ms
 # "single_press" an Home Assistant meldet statt auf einen zweiten Tipp zu
 # warten. Bekannt aus mobilen Betriebssystemen als Doppeltipp-Fenster.
 double_tap_window: 350ms
+# Mindestweg (in Pixeln auf dem 466x466-Display) fuer ein horizontales
+# Wischen zum Blaettern zwischen den Standby-Seiten (sw_swipe_standby_page in
+# packages/settings.yaml, ausgewertet in on_touch_release in packages/ui.yaml).
+swipe_min_distance: "60"
 
 # Firmware-Update ueber Home Assistant (packages/update.yaml). Kein
 # Bedienelement am Geraet - Anzeige und

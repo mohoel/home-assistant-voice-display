@@ -166,13 +166,46 @@ touchscreen:
     transform:
       mirror_x: true
       mirror_y: true
-    # on_touch feuert genau einmal je Beruehrung (touchscreen.cpp: first_touch_).
-    # on_screen_touch reagiert sofort (wecken/abbrechen); detect_tap zaehlt
-    # daneben mit, ob ein zweiter Touch folgt, und meldet Tipp/Doppeltipp an
-    # Home Assistant. Beide Skripte stehen in packages/ui.yaml.
+    # on_touch feuert genau einmal beim Aufsetzen des Fingers. Im Dunkeln,
+    # waehrend eines Sprachvorgangs, bei klingelndem Timer oder abgeschalteter
+    # Wischgeste reagieren on_screen_touch und detect_tap sofort beim
+    # Aufsetzen. Liegt dagegen bereits eine Standby-Seite (Clock, Dial, Face)
+    # offen und sw_swipe_standby_page ist aktiv, wartet die Entscheidung bis
+    # zum Loslassen (on_release -> on_touch_release in packages/ui.yaml),
+    # damit ein horizontales Wischen die Seite wechselt statt den Bildschirm
+    # sofort beim ersten Kontakt auszuschalten.
     on_touch:
-      - script.execute: on_screen_touch
-      - script.execute: detect_tap
+      - lambda: |-
+          id(touch_start_x) = touch.x;
+          id(touch_start_y) = touch.y;
+          id(touch_last_x) = touch.x;
+          id(touch_last_y) = touch.y;
+      - if:
+          condition:
+            and:
+              - switch.is_on: sw_swipe_standby_page
+              - not:
+                  lvgl.page.is_showing: page_off
+              - lambda: |-
+                  return !id(timer_ringing)
+                      && !id(timer_active)
+                      && !id(hint_active)
+                      && id(voice_assistant_phase) == ${phase_idle};
+          then:
+            - lambda: id(touch_deferred) = true;
+            - script.execute: standby_return
+          else:
+            - lambda: id(touch_deferred) = false;
+            - script.execute: on_screen_touch
+            - script.execute: detect_tap
+    on_update:
+      - lambda: |-
+          if (id(touch_deferred) && !touches.empty()) {
+            id(touch_last_x) = touches[0].x;
+            id(touch_last_y) = touches[0].y;
+          }
+    on_release:
+      - script.execute: on_touch_release
 
 # Meldet einfachen und doppelten Tipp auf den Bildschirm an Home Assistant -
 # wie bei einem smarten Schalter mit Klick-Events. Ausgeloest von detect_tap

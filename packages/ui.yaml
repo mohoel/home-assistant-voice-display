@@ -1041,6 +1041,31 @@ globals:
     restore_value: false
     initial_value: "0"
 
+  # Start- und Endpunkt einer aufgeschobenen Beruehrung auf einer sichtbaren
+  # Standby-Seite (siehe touchscreen.on_touch in packages/hardware.yaml und
+  # on_touch_release weiter unten), um Tippen und horizontales Wischen erst
+  # beim Loslassen zu unterscheiden.
+  - id: touch_start_x
+    type: int
+    restore_value: false
+    initial_value: "0"
+  - id: touch_start_y
+    type: int
+    restore_value: false
+    initial_value: "0"
+  - id: touch_last_x
+    type: int
+    restore_value: false
+    initial_value: "0"
+  - id: touch_last_y
+    type: int
+    restore_value: false
+    initial_value: "0"
+  - id: touch_deferred
+    type: bool
+    restore_value: false
+    initial_value: "false"
+
   # Ein Hinweis von aussen steht an (API-Aktion show_hint in
   # packages/core.yaml). Nur update_ui und show_hint fassen ihn an.
   - id: hint_active
@@ -1447,6 +1472,72 @@ script:
                                     - script.execute: sleep_display
                       else:
                         - script.execute: wake_display
+
+  # -------------------------------------- Wischen vs. Tippen beim Loslassen
+  # Gegenstueck zum aufgeschobenen Zweig in touchscreen.on_touch
+  # (packages/hardware.yaml): lag beim Aufsetzen eine Standby-Seite offen und
+  # sw_swipe_standby_page ist aktiv, faellt hier beim Loslassen die
+  # Entscheidung.
+  #
+  # Die Differenz wird exakt wie in LvglComponent::rotate_coordinates
+  # (lvgl_esphome.cpp) in die eingestellte Bildschirmrotation (sel_rotation:
+  # 0/90/180/270 Grad) gedreht, damit "links" und "rechts" in jeder Einbaulage
+  # zur sichtbaren Anzeige passen:
+  #   - Wischen nach links (dx < 0) schaltet eine Standby-Seite weiter
+  #     (Clock -> Dial -> Face -> Clock).
+  #   - Wischen nach rechts (dx > 0) schaltet eine zurueck
+  #     (Clock -> Face -> Dial -> Clock).
+  # Beides laeuft ueber sel_standby_page.make_call(), aktualisiert also
+  # zugleich Home Assistant und den Flash-Wert. War die Bewegung zu kurz oder
+  # vertikal, gilt sie ganz normal als Tippen (on_screen_touch + detect_tap).
+  - id: on_touch_release
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: return id(touch_deferred);
+          then:
+            - lambda: |-
+                id(touch_deferred) = false;
+                if (id(timer_ringing) || id(hint_active) ||
+                    id(voice_assistant_phase) != ${phase_idle}) {
+                  return;
+                }
+                const int32_t raw_dx = id(touch_last_x) - id(touch_start_x);
+                const int32_t raw_dy = id(touch_last_y) - id(touch_start_y);
+                int32_t dx = raw_dx;
+                int32_t dy = raw_dy;
+                switch (id(sel_rotation).active_index().value_or(0)) {
+                  case 1:  // 90°
+                    dx = raw_dy;
+                    dy = -raw_dx;
+                    break;
+                  case 2:  // 180°
+                    dx = -raw_dx;
+                    dy = -raw_dy;
+                    break;
+                  case 3:  // 270°
+                    dx = -raw_dy;
+                    dy = raw_dx;
+                    break;
+                  default:  // 0°
+                    break;
+                }
+                const int32_t adx = dx < 0 ? -dx : dx;
+                const int32_t ady = dy < 0 ? -dy : dy;
+                if (adx >= ${swipe_min_distance} && adx > ady &&
+                    !id(timer_active)) {
+                  auto call = id(sel_standby_page).make_call();
+                  if (dx < 0)
+                    call.select_next(true);
+                  else
+                    call.select_previous(true);
+                  call.perform();
+                  id(standby_return).execute();
+                } else {
+                  id(on_screen_touch).execute();
+                  id(detect_tap).execute();
+                }
 
   # ------------------------------------------------- Tipp / Doppeltipp an HA
   # Gestartet vom on_touch des Touchscreens (packages/hardware.yaml), parallel
