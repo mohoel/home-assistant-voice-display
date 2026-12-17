@@ -2297,7 +2297,7 @@ interval:
                               "QUIRK_DAUER passt nicht zu Q_ANZAHL");
 
                 // --- Zustand ueber die Takte hinweg ---
-                static uint16_t t = 0;              // Takte, seit es laeuft
+                static uint32_t t = 0;              // Takte, seit es laeuft
                 static int last_phase = -1;
                 static float ex = 0, ey = 0;        // Blickversatz, laufend
                 static float tx = 0, ty = 0;        //                 Ziel
@@ -2307,10 +2307,10 @@ interval:
                 static float mdy = ${face_mouth_dy};  // Mundmitte, laufend
                 static float talk_h = ${face_mouth_h};  // Mundziel beim Reden
                 static float lidl = 1.0f, lidr = 1.0f;  // 1 offen, 0.08 zu
-                static uint16_t look_at = 0, blink_at = 0, blink_bis = 0;
-                static uint16_t blink_again = 0;    // zweiter Lidschlag
-                static uint16_t quirk_at = 0, quirk_ab = 0, quirk_bis = 0;
-                static uint16_t talk_at = 0;
+                static uint32_t look_at = 0, blink_at = 0, blink_bis = 0;
+                static uint32_t blink_again = 0;    // zweiter Lidschlag
+                static uint32_t quirk_at = 0, quirk_ab = 0, quirk_bis = 0;
+                static uint32_t talk_at = 0;
                 static uint8_t quirk = 0;   // 0 keine, sonst Q_*
                 static int8_t seite = 1;    // Kopfneigung beim Denken
                 static int8_t qseite = 1;   // Seite der seitigen Marotten
@@ -2346,6 +2346,8 @@ interval:
                   blink_again = 0;
                   if (phase == ${phase_thinking})
                     seite = wuerfel(2) ? 1 : -1;
+                  if (phase == ${phase_replying})
+                    talk_at = t;
                   if (phase == ${phase_idle})
                     look_at = t;  // sofort einen neuen Blick werfen
 
@@ -2499,7 +2501,7 @@ interval:
                       look_at = t;
                     }
 
-                    const uint16_t qt = t - quirk_ab;  // Takte seit Beginn
+                    const uint32_t qt = t - quirk_ab;  // Takte seit Beginn
                     switch (quirk) {
                       case Q_ZUNGE:
                         zunge = true;
