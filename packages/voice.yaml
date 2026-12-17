@@ -709,14 +709,44 @@ switch:
     icon: mdi:microphone-off
     optimistic: true
     restore_mode: RESTORE_DEFAULT_OFF
+    # boot_done haelt den Aufruf waehrend TemplateSwitch::setup() zurueck:
+    # restore() ruft dort control() auf, bevor LVGL steht und bevor eine
+    # API-Verbindung existiert - ohne den Guard ueberschriebe das beim
+    # Hochfahren phase_not_ready mit phase_idle. Solange keine Verbindung
+    # besteht (phase_not_ready) oder ein Timer klingelt, bleibt deren Phase
+    # sichtbar; on_client_connected bzw. timer_stop_ringing werten den
+    # Schalterzustand danach ueber set_idle_or_muted selbst aus.
     on_turn_on:
-      - script.execute: stop_wake_word
-      - lambda: id(voice_assistant_phase) = ${phase_muted};
-      - script.execute: update_ui
+      - if:
+          condition:
+            lambda: return id(boot_done);
+          then:
+            - script.execute: stop_wake_word
+            - if:
+                condition:
+                  lambda: |-
+                    return !id(timer_ringing)
+                        && id(voice_assistant_phase) != ${phase_not_ready};
+                then:
+                  - script.stop: clear_error
+                  - lambda: id(voice_assistant_phase) = ${phase_muted};
+                  - script.execute: update_ui
     on_turn_off:
-      - script.execute: start_wake_word
-      - lambda: id(voice_assistant_phase) = ${phase_idle};
-      - script.execute: update_ui
+      - if:
+          condition:
+            lambda: return id(boot_done);
+          then:
+            - if:
+                condition:
+                  lambda: return id(voice_assistant_phase) != ${phase_not_ready};
+                then:
+                  - script.execute: start_wake_word
+                  - if:
+                      condition:
+                        lambda: return !id(timer_ringing);
+                      then:
+                        - lambda: id(voice_assistant_phase) = ${phase_idle};
+                        - script.execute: update_ui
 
 select:
   # Die vom Nutzer gewuenschte Umschaltung zwischen lokalem Wake Word und

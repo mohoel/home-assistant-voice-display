@@ -98,9 +98,7 @@ select:
                         - lvgl.page.is_showing: page_standby
                         - lvgl.page.is_showing: page_dial
                         - lvgl.page.is_showing: page_face
-                    - lambda: |-
-                        return id(voice_assistant_phase) == ${phase_idle}
-                            || id(voice_assistant_phase) == ${phase_muted};
+                    - lambda: return id(voice_assistant_phase) == ${phase_idle};
                 then:
                   - script.execute: show_standby_page
 
@@ -127,12 +125,14 @@ number:
     initial_value: 30
     unit_of_measurement: s
 
-  # Helligkeit des echten Standby - Uhr, Zifferblatt und das wartende Gesicht
-  # (phase_idle/phase_muted). Ausgewertet in on_screen_touch (Tippen aus dem
-  # Standby heraus) und im on_turn_on-Zweig von display_brightness
-  # (packages/hardware.yaml, wenn Home Assistant den Bildschirm manuell wieder
-  # einschaltet). light.turn_on/brightness ist templatable und erwartet dabei
-  # einen float zwischen 0.0 und 1.0, keinen Prozentstring.
+  # Helligkeit des echten Standby - Uhr, Zifferblatt, wartendes Gesicht
+  # (phase_idle) sowie die passiven Statusicons fuer Stummschaltung und
+  # fehlende Verbindung (phase_muted/phase_not_ready). Ausgewertet in
+  # update_ui, on_screen_touch (Tippen aus dem Standby heraus) und im
+  # on_turn_on-Zweig von display_brightness (packages/hardware.yaml, wenn
+  # Home Assistant den Bildschirm manuell wieder einschaltet).
+  # light.turn_on/brightness ist templatable und erwartet dabei einen float
+  # zwischen 0.0 und 1.0, keinen Prozentstring.
   #
   # Alles Sichtbare *ausser* dem Standby - Zuhoeren, Verarbeitung, Antwort,
   # Fehler, Hinweis, klingelnder Timer - laeuft seit der Aufteilung nicht mehr

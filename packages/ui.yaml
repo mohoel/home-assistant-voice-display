@@ -208,16 +208,18 @@ lvgl:
     then:
       # on_idle misst reine Touch-Untaetigkeit, nicht Untaetigkeit des
       # Assistenten. Ohne diese Bedingung faellt das Display mitten in einen
-      # laufenden Sprachvorgang in den Standby, sobald 30 s niemand den
-      # Bildschirm angefasst hat. Den Rueckweg in den Standby uebernimmt
-      # ohnehin update_ui, sobald die Phase wieder auf Idle steht.
+      # laufenden Sprachvorgang, eine Ergebnis-/Fehleranzeige oder einen
+      # Hinweis in den Standby, sobald niemand den Bildschirm angefasst hat.
       - if:
           condition:
             lambda: |-
               return id(voice_assistant_phase) != ${phase_listening}
                   && id(voice_assistant_phase) != ${phase_thinking}
                   && id(voice_assistant_phase) != ${phase_replying}
-                  && id(voice_assistant_phase) != ${phase_timer_ringing};
+                  && id(voice_assistant_phase) != ${phase_result}
+                  && id(voice_assistant_phase) != ${phase_error}
+                  && id(voice_assistant_phase) != ${phase_timer_ringing}
+                  && !id(hint_active);
           then:
             - script.execute: sleep_display
 
@@ -1318,30 +1320,35 @@ script:
                    !lv_obj_has_flag(id(box_weather), LV_OBJ_FLAG_HIDDEN),
                    !lv_obj_has_flag(id(lbl_icon), LV_OBJ_FLAG_HIDDEN));
 
-      # Im Leerlauf gibt es nichts anzuzeigen -> Standby-Seite (Uhr,
-      # Zifferblatt oder Gesicht, je nach sel_standby_page), nicht sofort aus.
-      # Bis hierhin ging update_ui beim Wechsel nach phase_idle direkt in
-      # sleep_display: nach einer Bestaetigung oder dem Ende der Sprachausgabe
-      # wurde das Display schwarz, bevor sich etwa das Gesicht sichtbar wieder
-      # in seinen wartenden Ausdruck haette zuruecknehmen koennen (der Takt in
-      # der Animationsschleife unten hatte die Farbe zwar schon zurueckgesetzt
-      # - man hat es nur nie gesehen). Jetzt zeigt es wie ein Tippen auf den
-      # dunklen Bildschirm zunaechst die Standby-Seite bei
-      # num_standby_brightness und faellt erst nach num_standby_timeout ueber
-      # standby_return in sleep_display. Das gilt fuer jeden Uebergang nach
-      # phase_idle - auch nach einem Abbruch per Antippen, nach einer
-      # Fehleranzeige und beim Hochfahren, wo das Display bis hierhin sofort
-      # dunkel blieb.
+      # Ruhezustaende (phase_idle, phase_muted, phase_not_ready) zeigen ihre
+      # Ansicht bei num_standby_brightness und blenden danach ueber
+      # standby_return nach num_standby_timeout von selbst in sleep_display
+      # (page_off) aus:
+      #   - phase_idle zeigt die gewaehlte Standby-Seite (Uhr, Zifferblatt
+      #     oder Gesicht).
+      #   - phase_muted und phase_not_ready zeigen ihr Statusicon (mic_off
+      #     bzw. wifi_off auf page_main), damit der Zustandswechsel sichtbar
+      #     wird, das AMOLED aber weder bei Stummschaltung noch bei einem
+      #     naechtlichen WLAN-/HA-Ausfall dauerhaft weiterleuchtet.
       #
-      # Alles andere weckt das Display, ein anstehender Hinweis eingeschlossen -
-      # sonst schoebe sleep_display die Standby-Seite darueber.
+      # Alles andere (aktiver Sprachvorgang, Ergebnis, Fehler, klingelnder
+      # Timer oder ein anstehender Hinweis) weckt das Display auf
+      # num_display_brightness.
       - if:
           condition:
             lambda: |-
-              return id(voice_assistant_phase) == ${phase_idle}
+              return (id(voice_assistant_phase) == ${phase_idle}
+                      || id(voice_assistant_phase) == ${phase_muted}
+                      || id(voice_assistant_phase) == ${phase_not_ready})
                   && !id(hint_active);
           then:
-            - script.execute: show_standby_page
+            - if:
+                condition:
+                  lambda: return id(voice_assistant_phase) == ${phase_idle};
+                then:
+                  - script.execute: show_standby_page
+                else:
+                  - lvgl.page.show: page_main
             - light.turn_on:
                 id: display_level
                 brightness: !lambda "return id(num_standby_brightness).state / 100.0f;"
@@ -1352,31 +1359,19 @@ script:
 
   # Antippen hat je nach Zustand vier Bedeutungen:
   #
-  # - Auf der Konfigurationsseite fuehrt es zurueck (update_ui waehlt die
-  #   richtige Seite, Standby oder Hauptseite); die Helligkeit setzt danach der
-  #   passende Zweig unten - wer gerade tippt, will nicht ins Dunkle zurueck.
+  # - Ein klingelnder Timer wird gestoppt.
   # - Waehrend Zuhoeren, Verarbeitung oder Sprachausgabe bricht es den Vorgang
-  #   ab (abort_session in packages/voice.yaml). Das Display ist in diesen
-  #   Phasen ohnehin schon wach, ein wake_display waere ueberfluessig -
-  #   abort_session endet selbst mit update_ui und damit im Standby-Zweig.
-  # - Zeigt der Bildschirm schon eine Standby-Seite (Uhr, Zifferblatt,
-  #   wartendes Gesicht), schaltet ein weiteres Tippen ihn aus (sleep_display)
-  #   statt nur die Helligkeit neu zu setzen - ein Nutzer, der den schon
-  #   sichtbaren Bildschirm antippt, will ihn in aller Regel loswerden, nicht
-  #   ihn ein zweites Mal wecken. Das war frueher gar nicht vorgesehen: bis
-  #   hierhin weckte jedes Tippen im Leerlauf/stumm nur, ohne Weg zurueck
-  #   außer der automatischen Standby-Zeit. Ein anstehender Hinweis
-  #   (hint_active, liegt auf page_main statt einer Standby-Seite) ist davon
-  #   ausgenommen - der soll seine volle Anzeigezeit behalten, nicht durch ein
-  #   Antippen vorzeitig verschwinden.
-  # - Sonst (Bildschirm aus, page_off) weckt es nur das Display und holt die
-  #   Standby-Seite zurueck, Helligkeit num_standby_brightness. Einen eigenen
-  #   Ruecksprung-Timer braucht das nicht: die Beruehrung hat LVGLs
-  #   Untaetigkeitszaehler zurueckgesetzt, on_idle oben faellt nach
-  #   num_standby_timeout von selbst wieder in sleep_display.
-  #
-  # Fehler und "nicht bereit" sind bewusst nicht abbrechbar: da laeuft nichts,
-  # was man abbrechen koennte, und clear_error raeumt von selbst auf.
+  #   ab (abort_session in packages/voice.yaml).
+  # - In den Ruhezustaenden (idle, muted, not_ready):
+  #   * Ist der Bildschirm aus (page_off), weckt Tippen ihn bei
+  #     num_standby_brightness und zeigt im Leerlauf die Standby-Seite bzw.
+  #     bei Stummschaltung / fehlender Verbindung erneut dasselbe Statusicon
+  #     (mic_off / wifi_off auf page_main), gefolgt von standby_return.
+  #   * Ist er schon an, schaltet ein weiteres Tippen ihn sofort aus
+  #     (sleep_display), ausser waehrend eines anstehenden Hinweises
+  #     (hint_active).
+  # - Fehler und Ergebnisanzeige sind bewusst nicht abbrechbar: clear_error
+  #   bzw. end_session raeumen von selbst auf.
   - id: on_screen_touch
     mode: restart
     then:
@@ -1408,7 +1403,8 @@ script:
                       condition:
                         lambda: |-
                           return id(voice_assistant_phase) == ${phase_idle}
-                              || id(voice_assistant_phase) == ${phase_muted};
+                              || id(voice_assistant_phase) == ${phase_muted}
+                              || id(voice_assistant_phase) == ${phase_not_ready};
                       then:
                         - if:
                             # War der Bildschirm schon aus, liegt page_off vorne
@@ -1416,34 +1412,27 @@ script:
                             condition:
                               lvgl.page.is_showing: page_off
                             then:
-                              # Wer tippt, will hinsehen: ein laufender
-                              # Rueckfall aus Home Assistant faellt weg. Ab
-                              # hier zaehlt wieder on_idle, das die Beruehrung
-                              # gerade zurueckgesetzt hat - der Bildschirm geht
-                              # also num_standby_timeout nach dieser
-                              # Beruehrung von selbst wieder aus.
-                              - script.stop: standby_return
-                              - script.execute: show_standby_page
-                              # Warten, nicht zuhoeren: num_standby_brightness
-                              # genuegt (packages/settings.yaml). Die
-                              # Displayhelligkeit gibt es erst, wenn ein Wake
-                              # Word den Vorgang startet - dann hellt
-                              # wake_display auf. display_level ist die
-                              # physische Dimmung, display_brightness nur die
-                              # Ein/Aus-Sicht fuer Home Assistant
-                              # (packages/hardware.yaml).
+                              - if:
+                                  condition:
+                                    lambda: return id(voice_assistant_phase) == ${phase_idle};
+                                  then:
+                                    - script.execute: show_standby_page
+                                  else:
+                                    - lvgl.page.show: page_main
                               - light.turn_on:
                                   id: display_level
                                   brightness: !lambda "return id(num_standby_brightness).state / 100.0f;"
                               - light.turn_on: display_brightness
+                              - script.execute: standby_return
                             else:
-                              # Zeigt schon eine Standby-Seite - ein weiteres
-                              # Tippen schaltet aus, ausser waehrend eines
-                              # anstehenden Hinweises (siehe Begruendung oben).
+                              # Zeigt schon Standby bzw. Statusicon - ein
+                              # weiteres Tippen schaltet aus, ausser waehrend
+                              # eines anstehenden Hinweises.
                               - if:
                                   condition:
                                     lambda: return !id(hint_active);
                                   then:
+                                    - script.stop: standby_return
                                     - script.execute: sleep_display
                       else:
                         - script.execute: wake_display
@@ -1680,9 +1669,7 @@ script:
       - if:
           condition:
             and:
-              - lambda: |-
-                  return id(voice_assistant_phase) == ${phase_idle}
-                      || id(voice_assistant_phase) == ${phase_muted};
+              - lambda: return id(voice_assistant_phase) == ${phase_idle};
               - or:
                   - lvgl.page.is_showing: page_dial
                   - lvgl.page.is_showing: page_face
