@@ -350,3 +350,16 @@ Gerät nur Name, Domain und Bereich mitgeteilt, nie die tatsächliche
 `entity_id` — eine geratene ID schlägt zuverlässig fehl (Home Assistant
 protokolliert das nur als stille `WARNING`, der Aufruf selbst meldet
 trotzdem Erfolg).
+
+## Standby-Seite per Sprachbefehl (lokal)
+
+Schaltet Lumis **Standby Page** per Sprache auf Clock, Dial oder Face.
+Blueprint importieren, Lumis **Standby Page**-Entity auswählen und für
+jede Seite einen oder mehrere eigene Satzauslöser festlegen. Die gewählte
+Automation für Assist freigeben, damit der Sprachassistent ihre Sätze erkennt.
+Die gewählte Seite erscheint, sobald Lumi das nächste Mal in den Standby
+zurückkehrt.
+
+🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fvivaeltopo%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fstandby_seite_auf_sprachbefehl.yaml)
+
+🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fvivaeltopo%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fen%2Fchoose_standby_page_by_voice.yaml)
