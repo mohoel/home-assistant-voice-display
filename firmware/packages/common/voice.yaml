@@ -785,12 +785,21 @@ voice_assistant:
 
   on_client_disconnected:
     # Laufende Aufraeum-Timer abbrechen, sonst ueberschreibt deren
-    # set_idle_or_muted spaeter die Not-Ready-Anzeige.
+    # set_idle_or_muted spaeter die Not-Ready-Anzeige. init_in_progress geht
+    # wieder auf true, damit Fehlerpfade, Engine-Wechsel und Wachhund bis zur
+    # naechsten Verbindung stillhalten. Klingelt gerade ein Timer, laeuft die
+    # Glocke weiter; timer_stop_ringing faellt danach ueber set_idle_or_muted
+    # von selbst nach phase_not_ready.
+    - lambda: id(init_in_progress) = true;
     - script.stop: end_session
     - script.stop: clear_error
     - script.execute: stop_wake_word
-    - lambda: id(voice_assistant_phase) = ${phase_not_ready};
-    - script.execute: update_ui
+    - if:
+        condition:
+          lambda: return !id(timer_ringing);
+        then:
+          - lambda: id(voice_assistant_phase) = ${phase_not_ready};
+          - script.execute: update_ui
 
 text_sensor:
   - platform: template
@@ -838,29 +847,23 @@ switch:
             - script.execute: stop_wake_word
             - if:
                 condition:
-                  lambda: |-
-                    return !id(timer_ringing)
-                        && id(voice_assistant_phase) != ${phase_not_ready};
+                  lambda: return !id(init_in_progress) && !id(timer_ringing);
                 then:
                   - script.stop: clear_error
-                  - lambda: id(voice_assistant_phase) = ${phase_muted};
+                  - script.execute: set_idle_or_muted
                   - script.execute: update_ui
     on_turn_off:
       - if:
           condition:
-            lambda: return id(boot_done);
+            lambda: return id(boot_done) && !id(init_in_progress);
           then:
+            - script.execute: start_wake_word
             - if:
                 condition:
-                  lambda: return id(voice_assistant_phase) != ${phase_not_ready};
+                  lambda: return !id(timer_ringing);
                 then:
-                  - script.execute: start_wake_word
-                  - if:
-                      condition:
-                        lambda: return !id(timer_ringing);
-                      then:
-                        - lambda: id(voice_assistant_phase) = ${phase_idle};
-                        - script.execute: update_ui
+                  - script.execute: set_idle_or_muted
+                  - script.execute: update_ui
 
 select:
   # Die vom Nutzer gewuenschte Umschaltung zwischen lokalem Wake Word und
@@ -891,7 +894,11 @@ select:
                 timeout: 30s
             - script.execute: stop_wake_word
             - delay: 500ms
-            - script.execute: start_wake_word
+            - if:
+                condition:
+                  lambda: return !id(init_in_progress);
+                then:
+                  - script.execute: start_wake_word
 
   - platform: template
     id: wake_word_sensitivity
@@ -937,7 +944,9 @@ script:
     then:
       - if:
           condition:
-            switch.is_off: mute
+            and:
+              - lambda: return !id(init_in_progress);
+              - switch.is_off: mute
           then:
             - if:
                 condition:
@@ -962,11 +971,17 @@ script:
     then:
       - if:
           condition:
-            switch.is_on: mute
+            lambda: return id(init_in_progress);
           then:
-            - lambda: id(voice_assistant_phase) = ${phase_muted};
+            - lambda: id(voice_assistant_phase) = ${phase_not_ready};
           else:
-            - lambda: id(voice_assistant_phase) = ${phase_idle};
+            - if:
+                condition:
+                  switch.is_on: mute
+                then:
+                  - lambda: id(voice_assistant_phase) = ${phase_muted};
+                else:
+                  - lambda: id(voice_assistant_phase) = ${phase_idle};
 
   # Abschluss eines Sprachvorgangs: Ausgabe abwarten, Balken mit dem Ton
   # beenden, Wake Word wieder scharfstellen, eine Ergebnisanzeige noch kurz
