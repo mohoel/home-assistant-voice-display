@@ -359,7 +359,7 @@ globals:
 # Schalter wie bei den uebrigen Diagnose-Entities in packages/core.yaml.
 sensor:
   - platform: template
-    name: "Akkustand"
+    name: "Battery"
     device_class: battery
     unit_of_measurement: "%"
     state_class: measurement
@@ -389,7 +389,7 @@ sensor:
 # anliegt UND der Akku 100% zeigt, und wieder an, sobald eine der beiden
 # Bedingungen nicht mehr gilt (Akku faellt unter 100%, oder USB-C wird
 # gezogen). Derselbe Durchlauf veroeffentlicht auch gleich den tatsaechlichen
-# Ladezustand an den binary_sensor "Lädt" unten - ein zweiter, eigener Takt
+# Ladezustand an den binary_sensor "Charging" unten - ein zweiter, eigener Takt
 # dafuer waere ein zweiter I2C-Poll fuer dieselbe Information.
 #
 # Gegen lewisxhe/XPowersLib verifiziert, dieselbe Referenz wie beim
@@ -423,7 +423,7 @@ sensor:
 # Akku einfach nie gleichzeitig 100% und USB-C erreicht.
 #
 # Derselbe Durchlauf setzt zusaetzlich das Global on_battery (oben) und den
-# binary_sensor "Netzbetrieb" (unten) aus demselben VBUS-Good-Bit, das hier
+# binary_sensor "Mains Power" (unten) aus demselben VBUS-Good-Bit, das hier
 # schon fuer den Ladestopp gelesen wird - wieder kein zweiter I2C-Poll fuer
 # dieselbe Information. Reaktionszeit ist dieser Takt selbst, also bis zu
 # 60 s nach dem Ziehen oder Stecken von USB-C; fuer eine Statusanzeige
@@ -479,7 +479,7 @@ interval:
 binary_sensor:
   - platform: template
     id: bin_charging
-    name: "Lädt"
+    name: "Charging"
     device_class: battery_charging
     entity_category: diagnostic
     disabled_by_default: true
@@ -490,10 +490,10 @@ binary_sensor:
   # umgekehrtem Namen: das Global on_battery (oben) traegt die invertierte
   # Bedeutung intern, die HA-Entity bleibt bei der natuerlichen Lesart eines
   # Netzteil-Sensors. disabled_by_default aus demselben Grund wie bei
-  # Akkustand/Lädt - ohne Akku liefe on_battery ohnehin immer false, dann ist
-  # die Entity bedeutungslos.
+  # Battery/Charging - ohne Akku liefe on_battery ohnehin immer false, dann
+  # ist die Entity bedeutungslos.
   - id: bin_mains_power
-    name: "Netzbetrieb"
+    name: "Mains Power"
     platform: template
     device_class: power
     entity_category: diagnostic

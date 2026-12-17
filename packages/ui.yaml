@@ -1878,24 +1878,40 @@ script:
                   return id(ha_time).now().is_valid()
                        ? id(ha_time).now().strftime("%H:%M")
                        : std::string("--:--");
-            # "Dienstag, 4. August" - strftime kennt nur die C-Locale, also
-            # englische Namen. Deshalb von Hand.
+            # Wochentag und Monat je nach sel_display_language ("Tuesday,
+            # August 4" bzw. "Dienstag, 4. August"). Beide Tabellen stehen
+            # explizit hier statt ueber strftime, damit weder C-Locale noch
+            # picolibc-Unterschiede hineinspielen.
             - lvgl.label.update:
                 id: lbl_date
                 text: !lambda |-
-                  static const char *const WOCHENTAG[] = {
+                  static const char *const WEEKDAY_EN[] = {
+                    "Sunday", "Monday", "Tuesday", "Wednesday",
+                    "Thursday", "Friday", "Saturday"};
+                  static const char *const MONTH_EN[] = {
+                    "January", "February", "March", "April", "May", "June",
+                    "July", "August", "September", "October", "November",
+                    "December"};
+                  static const char *const WOCHENTAG_DE[] = {
                     "Sonntag", "Montag", "Dienstag", "Mittwoch",
                     "Donnerstag", "Freitag", "Samstag"};
-                  static const char *const MONAT[] = {
+                  static const char *const MONAT_DE[] = {
                     "Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
                     "August", "September", "Oktober", "November", "Dezember"};
                   auto t = id(ha_time).now();
-                  if (!t.is_valid())
+                  if (!t.is_valid() || t.day_of_week < 1 || t.day_of_week > 7 ||
+                      t.month < 1 || t.month > 12)
                     return std::string("");
-                  return esphome::str_sprintf("%s, %d. %s",
-                                              WOCHENTAG[t.day_of_week - 1],
-                                              t.day_of_month,
-                                              MONAT[t.month - 1]);
+                  if (id(sel_display_language).active_index().value_or(0) == 1) {
+                    return esphome::str_sprintf("%s, %d. %s",
+                                                WOCHENTAG_DE[t.day_of_week - 1],
+                                                t.day_of_month,
+                                                MONAT_DE[t.month - 1]);
+                  }
+                  return esphome::str_sprintf("%s, %s %d",
+                                              WEEKDAY_EN[t.day_of_week - 1],
+                                              MONTH_EN[t.month - 1],
+                                              t.day_of_month);
 
   # ------------------------------------------------------------ Zifferblatt
   # Gegenstueck zu update_clock fuer page_dial. Laeuft beim Betreten des
