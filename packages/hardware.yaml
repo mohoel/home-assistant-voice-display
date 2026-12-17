@@ -150,7 +150,13 @@ light:
                 condition:
                   lvgl.page.is_showing: page_off
                 then:
-                  - script.execute: show_standby_page
+                  - if:
+                      condition:
+                        lambda: return id(voice_assistant_phase) == ${phase_idle};
+                      then:
+                        - script.execute: show_standby_page
+                      else:
+                        - lvgl.page.show: page_main
                   - script.execute: standby_return
                   - light.turn_on:
                       id: display_level
