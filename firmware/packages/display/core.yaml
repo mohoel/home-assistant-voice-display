@@ -209,6 +209,13 @@ time:
   - platform: homeassistant
     id: ha_time
     on_time:
+      - seconds: "*"
+        then:
+          - if:
+              condition:
+                lvgl.page.is_showing: page_binary
+              then:
+                - script.execute: update_binary
       # Die Uhr zeigt nur HH:MM, also genuegt die volle Minute - und zwar
       # punktgenau statt bis zu 10 s versetzt wie beim frueheren 10-s-Intervall
       # in ui.yaml. Die Seitenpruefung spart das Neuzeichnen des 108-px-Fonts,
