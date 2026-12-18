@@ -51,7 +51,7 @@ select:
       - script.execute: apply_rotation
 
   # Standby-Seite. Ausgewertet von show_standby_page in ui.yaml, und zwar
-  # ueber den Index: Clock 0, Dial 1, Face 2, Binary 3. Wer
+  # ueber den Index: Clock 0, Dial 1, Face 2, Binary 3, Segment 4. Wer
   # hier eine Option einschiebt statt anhaengt, verschiebt damit die Zuordnung.
   #
   # "Gesicht" ist mehr als eine Standby-Seite: die Auswahl ersetzt zusaetzlich
@@ -87,6 +87,7 @@ select:
       - "Dial"
       - "Face"
       - "Binary"
+      - "Segment"
     initial_option: "Clock"
     on_value:
       - if:
@@ -101,6 +102,7 @@ select:
                         - lvgl.page.is_showing: page_dial
                         - lvgl.page.is_showing: page_face
                         - lvgl.page.is_showing: page_binary
+                        - lvgl.page.is_showing: page_segment
                     - lambda: return id(voice_assistant_phase) == ${phase_idle};
                 then:
                   - script.execute: show_standby_page
@@ -206,7 +208,7 @@ number:
 
 switch:
   # Erlaubt horizontales Wischen (links/rechts) auf einer sichtbaren
-  # Standby-Seite (Clock, Dial, Face, Binary), um direkt am Geraet zwischen den
+  # Standby-Seite, um direkt am Geraet zwischen den
   # Ansichten zu wechseln. Aktualisiert dabei sel_standby_page inklusive
   # Speicherung im Flash und Synchronisation mit Home Assistant.
   - platform: template

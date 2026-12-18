@@ -94,17 +94,18 @@ fun with Lumi!
 - If the reply contains the German word „Nacht" ("night", e.g. from your own "Gute Nacht"/"Good Night" script), a sleepy cap appears on the Face page instead of the green checkmark — otherwise treated like any other confirmation. **This detection (the word „Nacht" as well as the German confirmation words „eingeschaltet"/„gestellt"/… and the German measurement units „Grad"/„Prozent"/…) only matches German words in the reply text** — it depends on the language of your own Assist pipeline, not on the display language of the entities. If your pipeline runs in English, measured values and confirmations stay at the equalizer, because the English reply text doesn't contain these German words. Bringing this heuristic up to English replies is a separate, larger piece of work not covered by this release — see [Background](#background) if you want to help.
 
 ### Standby Pages
-Four views, switchable via a select entity or by swiping left/right on the
+Five views, switchable via a select entity or by swiping left/right on the
 display (**Swipe Standby Pages**), takes effect immediately:
 
 - **Clock** — time of day with date
 - **Dial** — ring of tick marks without hands, hour and minute highlighted in color
 - **Face** — idly wandering eyes, thirteen random quirks
 - **Binary** — 24-hour HH MM SS, each digit encoded by dots (bottom to top: 1, 2, 4, 8), with decimal digits below; white on black, unset dots dimmed, no date
+- **Segment** — 24-hour HH:MM with white seven-segment digits and a steady colon on black; no date or seconds
 
 If **Face** is selected, it also takes over listening, processing, and
 replying (eyes focus, mouth moves, color changes per phase); with
-**Clock**, **Dial**, and **Binary** it stays with the microphone, dots, and bars.
+all other pages it stays with the microphone, dots, and bars.
 
 ### Timer
 - Ring around the screen edge, visible on every page — in standby, the countdown takes the clock's place
