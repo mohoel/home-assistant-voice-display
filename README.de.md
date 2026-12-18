@@ -229,7 +229,7 @@ rechts durch die Standby-Seiten.
 | **Microphone Muted**, **Wake Word Engine**, **Wake Word Sensitivity** | Sprachbetrieb. |
 | **Recognized Text**, **Response** | Frage und Antwort des letzten Vorgangs. |
 | **Next Timer**, **Next Timer Name** | Restzeit des nächstfälligen Timers als `H:MM:SS` (z. B. `0:09:58`) und dessen Name; beide leer, solange kein Timer läuft. |
-| **Display Touch** (Event) | `single_press` bei einem Tipp, `double_press` bei einem Doppeltipp — nur im Wartezustand, während eines Sprachvorgangs bricht Tippen stattdessen ab. |
+| **Display Touch** (Event) | `single_press` bei einem Tipp, `double_press` bei einem Doppeltipp sowie `swipe_left`/`swipe_right` beim Wischen auf einer Standby-Seite (bei aktiviertem **Swipe Standby Pages**) — nur im Wartezustand; während eines Sprachvorgangs bricht Tippen stattdessen ab. |
 
 Alle Einstellungen überstehen einen Neustart.
 

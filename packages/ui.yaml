@@ -1527,6 +1527,8 @@ script:
                 const int32_t ady = dy < 0 ? -dy : dy;
                 if (adx >= ${swipe_min_distance} && adx > ady &&
                     !id(timer_active)) {
+                  id(evt_display_touch).trigger(dx < 0 ? "swipe_left"
+                                                       : "swipe_right");
                   auto call = id(sel_standby_page).make_call();
                   if (dx < 0)
                     call.select_next(true);

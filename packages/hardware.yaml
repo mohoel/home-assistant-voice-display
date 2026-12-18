@@ -220,6 +220,8 @@ event:
     event_types:
       - "single_press"
       - "double_press"
+      - "swipe_left"
+      - "swipe_right"
 
 # ------------------------------------------------------------------ Audio ---
 # Ein einziger I2S-Bus fuer Mikrofon und Lautsprecher. Das Board hat laut BSP
