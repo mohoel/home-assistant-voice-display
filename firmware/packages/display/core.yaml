@@ -3,6 +3,8 @@
 esphome:
   name: ${name}
   friendly_name: ${friendly_name}
+  includes:
+    - voice_colors.h
   # Haengt zur Laufzeit die letzten 6 Hexzeichen der tatsaechlichen
   # Chip-MAC an den Namen an (z.B. lumi-a0d0a8) - nicht beim Compile,
   # sondern beim Booten auf dem jeweiligen Geraet gelesen. Das ist der
@@ -44,6 +46,9 @@ esphome:
             id: boot_done
             value: "true"
         - script.execute: apply_rotation
+        - component.update: txt_listening_color
+        - component.update: txt_replying_color
+        - script.execute: refresh_voice_colors
         - script.execute: update_ui
   # Hinweis: platformio_options (flash_mode, f_flash, f_cpu) aus der
   # Community-Config wirken beim nativen ESP-IDF-Toolchain nicht und wurden
