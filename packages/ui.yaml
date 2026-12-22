@@ -2194,9 +2194,11 @@ interval:
                 // nach 260 ms vorbei, das Muede-Werden darf 1,2 s stehen; ein
                 // herzhaftes Lachen bekommt mit 30 Takten (~1 s) etwas mehr
                 // Zeit als das kurze Grinsen.
-                static const uint8_t QUIRK_DAUER[Q_ANZAHL + 1] = {
-                  0, 20, 16, 20, 20, 36, 24, 28, 8, 27, 24, 24, 30
+                static constexpr uint8_t QUIRK_DAUER[] = {
+                  0, 20, 16, 20, 20, 36, 24, 28, 8, 27, 24, 24, 12, 30
                 };
+                static_assert(sizeof(QUIRK_DAUER) / sizeof(QUIRK_DAUER[0]) == Q_ANZAHL + 1,
+                              "QUIRK_DAUER passt nicht zu Q_ANZAHL");
 
                 // --- Zustand ueber die Takte hinweg ---
                 static uint16_t t = 0;              // Takte, seit es laeuft
