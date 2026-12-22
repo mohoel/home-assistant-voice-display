@@ -258,6 +258,17 @@ meetings. The model has its own non-commercial license; origin,
 measurements, and license are in
 [`wake_words/README.md`](wake_words/README.md) (German).
 
+### Home Assistant Voice Support
+
+With Home Assistant 2026.12 or later and **Next-generation voice** enabled
+under *Settings → System → Labs*, Lumi sends 1.5 seconds of pre-wake audio
+from both microphones so Voice Support can verify on-device detections.
+Keep **Wake Word Engine** on `On Device` and use **Okay Nabu**, **Hey
+Jarvis**, or **Hey Mycroft**. **Hey Lumi** is not supported by Voice Support;
+while it is enabled, Home Assistant does not verify any of the device's wake
+words. The feature is optional and Lumi works as before when it is off. See
+the [Voice support integration documentation](https://www.home-assistant.io/integrations/voice_support/).
+
 ## Blueprints
 
 Lumi needs no automation at all for normal operation — but anyone who
