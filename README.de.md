@@ -100,7 +100,7 @@ Ist **Face** gewählt, übernimmt es auch Zuhören, Verarbeiten und Antworten
 - Restzeit und Name des nächstfälligen Timers stehen auch als Text-Sensoren in Home Assistant, für Dashboards oder Automationen
 
 ### Display-Verhalten
-- Standby heißt aus: nach einstellbarer Zeit ohne Berührung schaltet sich der Bildschirm komplett ab
+- Standby heißt aus: nach einstellbarer Zeit ohne Berührung schaltet sich der Bildschirm komplett ab (auch bei Stummschaltung oder Verbindungsabbruch — das Statusicon erscheint beim Wechsel, blendet aus und zeigt sich beim Antippen erneut)
 - Volle Helligkeit nur beim Zuhören (100 % statt der **Standby Brightness**) — der Sprung ist selbst das Zeichen
 - Tipp und Doppeltipp lösen ein Event in Home Assistant aus
 - **Orientation**, **Standby Page**, **Microphone Muted**, Wake Word und Helligkeit als Entities

@@ -107,7 +107,7 @@ replying (eyes focus, mouth moves, color changes per phase); with
 - Remaining time and name of the next-due timer are also available as text sensors in Home Assistant, for dashboards or automations
 
 ### Display Behavior
-- Standby means off: after a configurable time without a touch, the screen switches off completely
+- Standby means off: after a configurable time without a touch, the screen switches off completely (including when muted or disconnected — the status icon appears on change, fades out, and reappears on tap)
 - Full brightness only while listening (100% instead of **Standby Brightness**) — the jump itself is the signal
 - Single and double tap trigger an event in Home Assistant
 - Orientation, standby page, mute, wake word, and brightness as entities
