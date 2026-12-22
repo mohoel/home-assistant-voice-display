@@ -196,9 +196,12 @@ timer_hour_shift: "48"
 ring_fade_steps: "14"
 ring_fade_step_time: 25ms
 # Klingeln: Laenge der Tondatei (2,73 s) plus eine kurze Pause. Nach
-# timer_ring_timeout gibt das Geraet von selbst Ruhe, falls niemand da ist.
+# timer_ring_timeout gibt das Geraet von selbst Ruhe - bewusst schon nach zwei
+# Toenen: die Varianten ohne Display haben kein Bedienelement zum Stoppen. Der
+# zweite Ton wird nur in seinem leisen Ausklang abgeschnitten. Die Zeit zaehlt
+# ab dem Ablauf, die 500 ms Bus-Pause vor dem ersten Ton sind also enthalten.
 timer_sound_repeat: 3.2s
-timer_ring_timeout: 2min
+timer_ring_timeout: 5s
 
 # Standby heisst aus: ohne Beruehrung schaltet sleep_display
 # (packages/ui.yaml) das Display nach einer einstellbaren Zeit komplett ab -

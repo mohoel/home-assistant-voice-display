@@ -1,0 +1,82 @@
+# "Oberflaeche" der Variante ohne Display. Display und Touch sind mit dem
+# AMOLED-Modul abgezogen, und die Tasten des Boards sind im Gehaeuse nicht
+# zugaenglich. Bedient wird nur per Sprache und ueber Home Assistant.
+# Rueckmeldung geben der Lautsprecher (Antwort, Bestaetigungston) und der
+# LED-Ring (packages/headless/led_ring.yaml). Dessen Effekt liest die Phase
+# bei jedem Takt selbst - update_ui muss deshalb nichts anstossen.
+#
+# Stellt die Skript-IDs bereit, die packages/voice.yaml aus packages/ui.yaml
+# aufruft - update_ui, update_timer_ui - plus show_hint fuer die API-Aktion.
+# Sie existieren nur, damit voice.yaml fuer alle Varianten identisch bleiben
+# kann.
+#
+# Was mit dem Display entfaellt:
+#   - Statusicons, Punkte, Balken, Gesicht, Standby-Seiten (Uhr, Zifferblatt)
+#     - der Ring zeigt die Phase nur noch als Farbe und Bewegung
+#   - Messwert-, Wetter- und Hinweistext - erkannt wird weiterhin, die
+#     "ergebnis"/"wetter"/"hinweis"-Logzeilen bleiben
+#   - Abbrechen eines Sprachvorgangs per Tippen, Tipp-Events an HA
+#   - packages/settings.yaml komplett (Ausrichtung, Standby-Seite,
+#     Standby-Zeit, beide Helligkeiten) und die Light-Entity "Display"
+
+globals:
+  # Ein Hinweis von show_hint steht an - gelesen vom Effekt des LED-Rings.
+  - id: hint_active
+    type: bool
+    restore_value: false
+    initial_value: "false"
+  # Gegenstueck zu boot_done in packages/settings.yaml. Der Schalter "mute" in
+  # packages/voice.yaml ignoriert damit den beim Setup wiederhergestellten
+  # Zustand; ausgewertet wird er erst in on_client_connected.
+  - id: boot_done
+    type: bool
+    restore_value: false
+    initial_value: "false"
+
+# Hier statt in den core.yaml der Varianten, damit es fuer alle displaylosen
+# Geraete nur einmal steht. on_boot-Listen fuehrt der Package-Merge zusammen.
+esphome:
+  on_boot:
+    - priority: -100
+      then:
+        - lambda: id(boot_done) = true;
+
+script:
+  # Von voice.yaml nach jedem Phasenwechsel gerufen. VERBOSE wird bei
+  # logger.level INFO gar nicht erst einkompiliert, kostet also nichts.
+  - id: update_ui
+    mode: restart
+    then:
+      - logger.log:
+          level: VERBOSE
+          format: "Phase %d"
+          args: [id(voice_assistant_phase)]
+
+  # Von allen on_timer_*-Triggern gerufen. Hier gibt es weder Ring noch
+  # Countdown: die Restzeit steht in HA ("Next Timer"), und das Klingeln zeigt
+  # der LED-Ring ueber die Phase.
+  - id: update_timer_ui
+    mode: restart
+    then:
+      - logger.log:
+          level: VERBOSE
+          format: "Timer-Anzeige: kein Display"
+
+  # Gegenstueck zu show_hint in packages/ui.yaml, gleiche Parameter. Ohne
+  # Display gibt es weder Icon noch Text: der Ring pulsiert, solange der
+  # Hinweis ansteht, und der Text landet im Log.
+  - id: show_hint
+    mode: restart
+    parameters:
+      icon: string
+      nachricht: string
+      sekunden: int
+    then:
+      - lambda: |-
+          ESP_LOGI("hinweis", "icon='%s' text='%s' sekunden=%d (LED-Ring pulsiert)",
+                   icon.c_str(), nachricht.c_str(), sekunden);
+          id(hint_active) = true;
+      # Wie in packages/ui.yaml: ohne sinnvolle Angabe zehn Sekunden.
+      - delay: !lambda |-
+          return (sekunden > 0 ? sekunden : 10) * 1000;
+      - lambda: id(hint_active) = false;

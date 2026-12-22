@@ -1,0 +1,64 @@
+# Lumi Radar - displayloser Sprachassistent mit Praesenzradar, gedacht fuers
+# Badezimmer. Eigene Hardware, nicht das Waveshare-Board:
+#
+#   ESP32-S3-DevKitC-1 N16R8 (Klon), INMP441 (Mikrofon), MAX98357A
+#   (Verstaerker) an zwei getrennten I2S-Bussen, LD2410C (Radar, UART),
+#   WS2812-Ring mit 8 LEDs an GPIO21. Stromversorgung nur ueber USB-C am ESP
+#   (5 V / 2 A), Loetbruecke IN-OUT geschlossen.
+#
+# Wie lumi-headless.yaml eine reine Offline-Variante: lokal auf dem Mac
+# gebaut, per USB bzw. `esphome run lumi-radar.yaml ...` geflasht, nicht im
+# Release-Workflow, nicht auf der Browser-Flash-Seite, ohne
+# packages/update.yaml (dessen Manifest zeigt auf die Display-Firmware).
+#
+# Geteilt: packages/wifi.yaml, packages/voice.yaml, packages/headless/ui.yaml
+# und packages/headless/led_ring.yaml, alle unveraendert. Eigen sind
+# packages/radar/core.yaml (Board ohne RTC), packages/radar/board.yaml
+# (Audio) und packages/radar/radar.yaml (LD2410C).
+
+substitutions:
+  <<: !include common-substitutions.yaml
+  name: lumi-radar
+  friendly_name: Lumi Radar
+
+  led_ring_pin: GPIO21
+  led_ring_count: "8"
+
+packages:
+  core: !include packages/radar/core.yaml
+  wifi: !include packages/wifi.yaml
+  board: !include packages/radar/board.yaml
+  voice: !include packages/voice.yaml
+  ui: !include packages/headless/ui.yaml
+  led_ring: !include packages/headless/led_ring.yaml
+  radar: !include packages/radar/radar.yaml
+
+# ------------------------------------------------------------ Mikrofon
+# Der INMP441 ist mono. voice.yaml gibt voice_assistant zwei Kanaele des
+# Dual-Mics vom Waveshare-Board (channels 0 und 1) - Kanal 1 gibt es hier
+# nicht. Ein Mapping ersetzt beim Package-Merge die Liste komplett
+# (config_helpers.merge_config: dict ueber list gewinnt), eine Liste wuerde
+# nur angehaengt.
+voice_assistant:
+  microphone:
+    microphone: mic
+    channels: 0
+  # voice.yaml faehrt 0, bestaetigt fuers Dual-Mic des Waveshare-Boards. Ein
+  # einzelner INMP441 im halligen Bad hat diesen Vorteil nicht - deshalb der
+  # Rueckfallwert, den voice.yaml selbst nennt (esp32-s3-box-3: 2). Laeuft
+  # serverseitig in HA, kostet auf dem Geraet nichts.
+  noise_suppression_level: 2
+  # Das allein reichte nicht: nach dem Befehl landeten noch Woerter vom
+  # Fernseher im erkannten Text, weil das empfindliche INMP441 ihn in der
+  # Sprechpause gut hoert. Geholfen hat (21.11.2026) die HA-Einstellung
+  # "Sprechpausen-Erkennung" (Finished speaking detection) auf "aggressive"
+  # - sie liegt in Home Assistant, nicht in der Firmware, und muss bei jedem
+  # neu eingebundenen Geraet von Hand gesetzt werden. Naechster Hebel, falls
+  # es wiederkommt: auto_gain hier auf 0dBFS (voice.yaml faehrt 31).
+
+# ------------------------------------------------------------ LED-Ring
+# 8 LEDs ziehen voll weiss rund 0,5 A aus demselben 5-V-Netz wie Verstaerker
+# und Radar. Auf die Haelfte begrenzt - wirkt auf Lampe und Statusanzeige.
+light:
+  - id: !extend led_ring_hw
+    color_correct: [50%, 50%, 50%]

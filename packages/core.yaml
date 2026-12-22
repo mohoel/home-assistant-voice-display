@@ -238,7 +238,7 @@ time:
 
   # Zeit-Fallback, falls das Geraet (noch) keine API-Verbindung hat - siehe
   # on_boot oben. Haengt am selben I2C-Bus wie Touch und die Audio-Codecs
-  # (packages/hardware.yaml), keine zusaetzliche Verdrahtung. Das Modul auf
+  # (packages/board.yaml), keine zusaetzliche Verdrahtung. Das Modul auf
   # dem Board hat keinen Adress-Pin, 0x51 ist der Schema-Default.
   #
   # update_interval bleibt beim 15-min-Default: ein zweites periodisches

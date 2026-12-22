@@ -104,9 +104,11 @@ replying (eyes focus, mouth moves, color changes per phase); with
 ### Timer
 - Ring around the screen edge, visible on every page — in standby, the countdown takes the clock's place
 - Overrides the selected standby page while it runs; during a voice interaction it stays with **Face**
-- Rings at the end and shows a bell; tapping stops both
+- Rings for five seconds at the end and shows a bell; tapping stops both early
 - Cancel by voice ("Timer abbrechen" — "Cancel timer") — no control on the device itself
 - Remaining time and name of the next-due timer are also available as text sensors in Home Assistant, for dashboards or automations
+- Every change to a timer is also sent to Home Assistant as an `esphome.assist_timer` event (`aktion`: `started`, `updated`, `cancelled`, or `finished`, plus `timer_id`, `name`, `total`, `left`, `aktiv`)
+- With the `esphome.<device-name>_hide_timer` action, Home Assistant hides a timer (`timer_id`) on the device: it keeps running but is neither shown nor rings
 
 ### Display Behavior
 - Standby means off: after a configurable time without a touch, the screen switches off completely (including when muted or disconnected — the status icon appears on change, fades out, and reappears on tap)

@@ -1,0 +1,126 @@
+# Basis der Variante ohne Display: SoC, API, OTA, Zeit, Diagnose.
+#
+# Abgeleitet von packages/core.yaml. Entfallen ist alles, was LVGL braucht
+# (die Minutentakte fuer Uhr und Zifferblatt, boot_done/apply_rotation),
+# sowie die Update-Entity (siehe lumi-headless.yaml, warum
+# packages/update.yaml hier fehlt). SoC, PSRAM, Logger und RTC sind
+# identisch zu packages/core.yaml - es ist dasselbe Board.
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  # Aus demselben Grund wie in packages/core.yaml: mehrere Geraete aus
+  # derselben Firmware bekommen zur Laufzeit einen eindeutigen Hostnamen
+  # (lumi-headless-a0d0a8.local).
+  name_add_mac_suffix: true
+  # Der CST9217-Grund aus packages/core.yaml gilt hier nicht, aber voice.yaml
+  # ist nur gegen diesen Stand getestet.
+  min_version: 2026.7.0
+  # Eigener Projektname, damit Home Assistant die Variante nicht fuer ein
+  # Update der Display-Firmware haelt.
+  project:
+    name: mohoel.lumi-headless
+    version: ${project_version}
+  on_boot:
+    # Zeit aus der RTC uebernehmen, wie in packages/core.yaml (Begruendung
+    # dort) - sonst kennt das Geraet die Uhrzeit erst nach der ersten
+    # API-Verbindung bzw. nach 15 min.
+    - priority: -100
+      then:
+        - pcf85063.read_time: rtc_time
+
+esp32:
+  variant: esp32s3
+  flash_size: 16MB
+  cpu_frequency: 240MHz
+  framework:
+    type: esp-idf
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+  level: INFO
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+  # Beide Aktionen bleiben mit identischer Signatur erhalten, damit die
+  # Blueprints unter blueprints/ unveraendert funktionieren und keine
+  # Automation in HA mit "Aktion nicht gefunden" abbricht. Ohne Display
+  # schreibt show_hint den Hinweis nur ins Log (packages/headless/ui.yaml);
+  # show_weather laeuft wie gewohnt durch stage_weather, die Temperatur kommt
+  # aber nur ueber die Sprachausgabe.
+  actions:
+    - action: show_hint
+      variables:
+        icon: string
+        message: string
+        seconds: int
+      then:
+        - script.execute:
+            id: show_hint
+            icon: !lambda return icon;
+            nachricht: !lambda return message;
+            sekunden: !lambda return seconds;
+
+    - action: show_weather
+      variables:
+        condition: string
+        temperature: float
+        unit: string
+      then:
+        - script.execute:
+            id: stage_weather
+            zustand: !lambda return condition;
+            temperatur: !lambda return temperature;
+            einheit: !lambda return unit;
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+# Wie in packages/core.yaml, nur ohne den Minutentakt fuer Uhr und
+# Zifferblatt - es gibt nichts mehr, das ihn anzeigt.
+time:
+  - platform: homeassistant
+    id: ha_time
+    on_time_sync:
+      - pcf85063.write_time:
+          id: rtc_time
+  - platform: pcf85063
+    id: rtc_time
+    i2c_id: bus_i2c
+
+debug:
+  update_interval: 60s
+
+sensor:
+  - platform: debug
+    free:
+      name: "Free Heap"
+      entity_category: diagnostic
+      disabled_by_default: true
+    psram:
+      name: "Free PSRAM"
+      entity_category: diagnostic
+      disabled_by_default: true
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    update_interval: 60s
+    entity_category: diagnostic
+    disabled_by_default: true
+
+text_sensor:
+  - platform: version
+    name: "ESPHome Version"
+    entity_category: diagnostic
+    disabled_by_default: true
+
+button:
+  - platform: restart
+    name: "Restart"
+    entity_category: config

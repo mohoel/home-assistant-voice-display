@@ -1,0 +1,230 @@
+# LED-Ring der Variante ohne Display: Lampe und Statusanzeige in einem.
+#
+# Ein WS2812-Ring an ${led_ring_pin} mit ${led_ring_count} LEDs (beides
+# Substitutions in lumi-headless.yaml). Zwei Rollen, sauber getrennt:
+#   - Lampe: Das Licht "LED Ring" in Home Assistant ist eine gewoehnliche
+#     RGB-Lampe - Ein/Aus, Farbe, Helligkeit, Uebergaenge. Die Firmware fasst
+#     ihren Zustand nie an.
+#   - Statusanzeige: Waehrend eines Sprachvorgangs (und bei Fehler, stumm,
+#     nicht bereit, Hinweis) legt sich die Anzeige darueber, immer in den
+#     festen Phasenfarben aus common-substitutions.yaml. Danach zeigt der Ring
+#     wieder genau die Lampe, so wie sie in HA steht - an oder aus.
+#   Schalter "LED Ring Status" schaltet nur die Statusanzeige ab (der Ring ist
+#   dann reine Lampe), "LED Ring Status Brightness" setzt ihre Helligkeit
+#   unabhaengig von der Lampe.
+#
+# Technisch sind das zwei Lichter: led_ring_hw ist der echte Streifen,
+# internal und dauerhaft an mit dem Effekt "Status", der jede LED selbst
+# schreibt. led_lamp ist die Lampe fuer HA - ein RGB-Licht auf drei leeren
+# Template-Outputs. Es erzeugt selbst kein Licht, sondern traegt nur den
+# Zustand (inklusive laufender Uebergaenge in current_values), und der Effekt
+# liest ihn im Leerlauf aus. Ein einziges sichtbares Licht ginge nicht: HA
+# saehe dann jeden Phasenwechsel als Zustandsaenderung der Lampe, und die
+# Farbe, die man dort einstellt, waere zugleich die der Statusanzeige.
+#
+# Phasen, immer in den festen Farben aus common-substitutions.yaml:
+#   Zuhoeren      blau, der ganze Ring atmet (1,6 s)
+#   Verarbeitung  orange, ein Komet mit Schweif laeuft um (0,9 s)
+#   Antwort       gruen, zwei Wellen laufen um (0,7 s)
+#   Bestaetigung  gruen, Dauerlicht (so lange wie result_hold_time)
+#   Fehler        rot (nicht verstanden: amber, HA weg: grau), Dauerlicht
+#   Timer         orange, blinkt, solange es klingelt
+#   Stumm         schwach rot, Dauerlicht
+#   Nicht bereit  ein schwacher weisser Punkt laeuft langsam um (3 s)
+#   Hinweis       weiss, langsames Atmen (show_hint, packages/headless/ui.yaml)
+# Zwischendurch gab es kurze Schweife ohne Grundpegel und langsamere
+# Runden - beides zurueckgenommen, das hier ist der gewollte Stand.
+
+output:
+  # Leere Outputs nur fuer led_lamp - siehe oben.
+  - platform: template
+    id: out_lamp_r
+    type: float
+    write_action:
+      - lambda: (void) state;
+  - platform: template
+    id: out_lamp_g
+    type: float
+    write_action:
+      - lambda: (void) state;
+  - platform: template
+    id: out_lamp_b
+    type: float
+    write_action:
+      - lambda: (void) state;
+
+light:
+  - platform: rgb
+    id: led_lamp
+    name: "LED Ring"
+    icon: mdi:led-strip-variant
+    red: out_lamp_r
+    green: out_lamp_g
+    blue: out_lamp_b
+    restore_mode: RESTORE_DEFAULT_OFF
+    default_transition_length: 1s
+
+  - platform: esp32_rmt_led_strip
+    id: led_ring_hw
+    internal: true
+    pin: ${led_ring_pin}
+    num_leds: ${led_ring_count}
+    chipset: WS2812
+    rgb_order: GRB
+    # Helligkeit und Gamma macht der Effekt selbst: fuer die Lampe mit Gamma
+    # 2.2 wie ein normales Licht, fuer die Statusanzeige linear, damit
+    # "schwach rot" (stumm) nicht auf null faellt.
+    gamma_correct: 1.0
+    default_transition_length: 0s
+    restore_mode: ALWAYS_ON
+    effects:
+      - addressable_lambda:
+          name: "Status"
+          update_interval: 30ms
+          lambda: |-
+            const int n = it.size();
+            if (n <= 0) return;
+            const uint32_t t = millis();
+
+            auto hex = [](uint32_t h) {
+              return Color((h >> 16) & 0xFF, (h >> 8) & 0xFF, h & 0xFF);
+            };
+            auto dimm = [](Color c, float f) {
+              if (f <= 0.0f) return Color(0, 0, 0);
+              if (f > 1.0f) f = 1.0f;
+              return Color((uint8_t) (c.r * f), (uint8_t) (c.g * f),
+                           (uint8_t) (c.b * f));
+            };
+            // Angehobene Kosinuswelle 0..1, wie bei Mikrofon, Punkten und
+            // Balken in packages/ui.yaml.
+            auto welle = [t](uint32_t periode, float versatz) {
+              const float p = (float) (t % periode) / (float) periode + versatz;
+              return 0.5f - 0.5f * cosf(2.0f * (float) M_PI * p);
+            };
+            auto alle = [&](Color c) {
+              for (int i = 0; i < n; i++) it[i] = c;
+            };
+            // Ein Kopf, der umlaeuft, mit Schweif ueber ein Drittel des Rings.
+            auto komet = [&](Color c, float hell, uint32_t periode, float boden) {
+              const float kopf = (float) (t % periode) / (float) periode * n;
+              const float laenge = n / 3.0f;
+              for (int i = 0; i < n; i++) {
+                float d = kopf - (float) i;
+                if (d < 0) d += n;
+                float g = 1.0f - d / laenge;
+                if (g < boden) g = boden;
+                it[i] = dimm(c, g * hell);
+              }
+            };
+
+            const float hell = id(num_led_status_brightness).state / 100.0f;
+            bool status = id(sw_led_status).state;
+            Color c(0, 0, 0);
+            float f = 1.0f;
+            switch (id(voice_assistant_phase)) {
+              // return statt break, wo die Animation die LEDs selbst schreibt.
+              case ${phase_listening}:
+                // Der ganze Ring atmet, wie das Mikrofon-Icon.
+                c = hex(${color_listening});
+                f = 0.3f + 0.7f * welle(1600, 0.0f);
+                break;
+              case ${phase_thinking}:
+                // Der Komet laeuft um - "es arbeitet", wie die drei Punkte.
+                if (status) {
+                  komet(hex(${color_thinking}), hell, 900, 0.05f);
+                  return;
+                }
+                break;
+              case ${phase_replying}:
+                // Zwei Wellen laufen um, wie die Balken beim Sprechen.
+                if (status) {
+                  const Color g = hex(${color_replying});
+                  for (int i = 0; i < n; i++)
+                    it[i] = dimm(g, (0.2f + 0.8f * welle(700, 2.0f * i / n)) * hell);
+                  return;
+                }
+                break;
+              case ${phase_result}:
+                c = hex(${color_result});
+                break;
+              case ${phase_error}:
+                if (id(error_kind) == 1) c = hex(${color_thinking});
+                else if (id(error_kind) == 2) c = hex(${color_text_dim});
+                else c = hex(${color_error});
+                break;
+              case ${phase_timer_ringing}:
+                // Blinkt, solange es klingelt (timer_ring_timeout).
+                c = hex(${color_timer});
+                f = (t % 1000) < 500 ? 1.0f : 0.0f;
+                break;
+              case ${phase_muted}:
+                c = hex(${color_error});
+                f = 0.15f;
+                break;
+              case ${phase_not_ready}:
+                // Ein einzelner, schwacher Punkt sucht langsam im Kreis.
+                if (status) {
+                  komet(hex(${color_text}), hell * 0.25f, 3000, 0.0f);
+                  return;
+                }
+                break;
+              default:
+                if (id(hint_active)) {
+                  c = hex(${color_text});
+                  f = 0.2f + 0.8f * welle(2000, 0.0f);
+                } else {
+                  status = false;  // Leerlauf: die Lampe hat das Wort
+                }
+                break;
+            }
+
+            if (status) {
+              alle(dimm(c, f * hell));
+              return;
+            }
+
+            // Lampe: der aktuelle Zustand von led_lamp, waehrend eines
+            // Uebergangs der Zwischenwert.
+            const auto &v = id(led_lamp).current_values;
+            const float b = v.get_state() * v.get_brightness() *
+                            v.get_color_brightness();
+            auto kanal = [b](float x) {
+              return (uint8_t) (powf(x * b, 2.2f) * 255.0f + 0.5f);
+            };
+            alle(Color(kanal(v.get_red()), kanal(v.get_green()),
+                       kanal(v.get_blue())));
+
+switch:
+  - platform: template
+    id: sw_led_status
+    name: "LED Ring Status"
+    icon: mdi:led-on
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+
+number:
+  - platform: template
+    id: num_led_status_brightness
+    name: "LED Ring Status Brightness"
+    icon: mdi:brightness-6
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    min_value: 10
+    max_value: 100
+    step: 5
+    initial_value: 60
+    unit_of_measurement: "%"
+
+esphome:
+  on_boot:
+    # Der Streifen laeuft immer mit dem Effekt, auch wenn die Lampe aus ist -
+    # sonst kaeme die Statusanzeige nie durch. Volle Helligkeit, weil der
+    # Effekt selbst dimmt.
+    - priority: -100
+      then:
+        - light.turn_on:
+            id: led_ring_hw
+            brightness: 100%
+            effect: "Status"

@@ -1,0 +1,181 @@
+# LD2410C, 24-GHz-mmWave-Praesenzradar am UART (lumi-radar.yaml).
+#
+#   LD2410C TX -> GPIO18 (ESP RX), LD2410C RX -> GPIO17 (ESP TX), 256000 Baud.
+#   Kommt nichts an, sind alle Radar-Entities "unknown" und das Log bleibt
+#   still. Schon ein einziges Byte Datenmuell meldete der Treiber nach rund
+#   45 Zeichen mit "Max command length exceeded" (ld2410.cpp, readline_).
+#   Stille heisst also: am RX-Pin kommt nichts an (Strom, Masse,
+#   Loetstelle), nicht falsche Baudrate. Am 21.11.2026 war es eine
+#   unterbrochene TX-Leitung vom Radar, obwohl das Modul lief (in der
+#   HLKRadarTool-App per Bluetooth sichtbar). Zum Eingrenzen hilft
+#   `debug: direction: BOTH` am uart-Block plus logger level DEBUG: ">>>"
+#   zeigt die Befehle des ESP, "<<<" die Antworten des Radars.
+#   OUT ist nicht angeschlossen - alles laeuft ueber UART.
+#
+# Einsatzort Badezimmer: Personen in der Dusche hinter Glas und auf der
+# Toilette sollen erkannt werden, der Bereich vor der Raumtuer nicht.
+#
+# Das Ausblenden der Tuer geschieht ueber die maximalen Distanz-Gates. Das
+# Radar teilt seinen Bereich in Gates zu je 0,75 m (bzw. 0,2 m bei
+# "Distance Resolution" 0.2m); alles jenseits von "Max Move/Still Distance
+# Gate" wird ignoriert. Beide Werte speichert das Radar selbst im eigenen
+# Flash - sie stehen bewusst nicht als feste Zahl in der Firmware, sondern
+# werden einmal in Home Assistant eingestellt und ueberleben jedes Update.
+# Vorgehen: "Detection Distance" (diagnostisch, standardmaessig deaktiviert)
+# kurz aktivieren, an der Tuer stehen, Abstand ablesen und das Max-Gate eins
+# darunter setzen. Glas daempft 24 GHz - erkennt das Radar in der Dusche
+# niemanden, die Still-Schwellen der betroffenen Gates senken (dafuer die
+# gN-Schwellen hier ergaenzen, siehe ESPHome-Doku zu ld2410 number).
+#
+# Bluetooth des Moduls wird beim Booten abgeschaltet, falls es an ist (die
+# Einstellung liegt im Radar und kostet einen Radar-Neustart, deshalb nur bei
+# Bedarf). Angelegt sind nur die Entities, die man braucht.
+
+uart:
+  - id: uart_radar
+    tx_pin: GPIO17
+    rx_pin: GPIO18
+    baud_rate: 256000
+    parity: NONE
+    stop_bits: 1
+
+ld2410:
+  id: radar
+  uart_id: uart_radar
+
+binary_sensor:
+  - platform: ld2410
+    ld2410_id: radar
+    has_target:
+      name: "Präsenz"
+      device_class: occupancy
+    has_still_target:
+      name: "Präsenz ruhend"
+      device_class: occupancy
+
+sensor:
+  # Nur zum Einmessen der Distanz-Gates. Gedrosselt, damit der Radarstrom
+  # (rund 10 Frames/s) nicht ungefiltert an HA geht.
+  - platform: ld2410
+    ld2410_id: radar
+    detection_distance:
+      name: "Radar Detection Distance"
+      entity_category: diagnostic
+      disabled_by_default: true
+      filters:
+        - throttle: 2s
+        - delta: 10
+    # Zum Ausblenden von Phantom-Zielen (28.11.2026: "Praesenz ruhend" blieb
+    # nach dem Verlassen des Raums an, Ziel stand ruhend bei 1,5-2 m).
+    # still_distance sagt, in welchem Gate das ruhende Ziel liegt
+    # (Gate = Abstand / 75 cm, abgerundet), still_energy, wie stark es ist.
+    # Bei leerem Raum die Still-Schwelle dieses Gates ueber die angezeigte
+    # Energie setzen (etwa +10), danach mit Person im Raum gegenpruefen.
+    # Gleiches gilt fuer bewegte Ziele (moving_*/Move-Schwellen), etwa einen
+    # Abluftventilator.
+    still_distance:
+      name: "Radar Still Distance"
+      entity_category: diagnostic
+      filters:
+        - throttle: 2s
+    still_energy:
+      name: "Radar Still Energy"
+      entity_category: diagnostic
+      filters:
+        - throttle: 2s
+    moving_distance:
+      name: "Radar Moving Distance"
+      entity_category: diagnostic
+      filters:
+        - throttle: 2s
+    moving_energy:
+      name: "Radar Moving Energy"
+      entity_category: diagnostic
+      filters:
+        - throttle: 2s
+
+number:
+  - platform: ld2410
+    ld2410_id: radar
+    timeout:
+      name: "Radar Timeout"
+    max_move_distance_gate:
+      name: "Radar Max Move Distance Gate"
+    max_still_distance_gate:
+      name: "Radar Max Still Distance Gate"
+    # Schwellen je Gate (0-100), gespeichert im Radar wie die Max-Gates.
+    # Werkseinstellung Move 50/50/40/30/20/15/15/15/15, Still
+    # 0/0/40/40/30/30/20/20/20. Die Still-Werte fuer g0 und g1 ignoriert das
+    # Radar laut Datenblatt.
+    g0:
+      move_threshold:
+        name: "Radar G0 Move Threshold"
+      still_threshold:
+        name: "Radar G0 Still Threshold"
+    g1:
+      move_threshold:
+        name: "Radar G1 Move Threshold"
+      still_threshold:
+        name: "Radar G1 Still Threshold"
+    g2:
+      move_threshold:
+        name: "Radar G2 Move Threshold"
+      still_threshold:
+        name: "Radar G2 Still Threshold"
+    g3:
+      move_threshold:
+        name: "Radar G3 Move Threshold"
+      still_threshold:
+        name: "Radar G3 Still Threshold"
+    g4:
+      move_threshold:
+        name: "Radar G4 Move Threshold"
+      still_threshold:
+        name: "Radar G4 Still Threshold"
+    g5:
+      move_threshold:
+        name: "Radar G5 Move Threshold"
+      still_threshold:
+        name: "Radar G5 Still Threshold"
+    g6:
+      move_threshold:
+        name: "Radar G6 Move Threshold"
+      still_threshold:
+        name: "Radar G6 Still Threshold"
+    g7:
+      move_threshold:
+        name: "Radar G7 Move Threshold"
+      still_threshold:
+        name: "Radar G7 Still Threshold"
+    g8:
+      move_threshold:
+        name: "Radar G8 Move Threshold"
+      still_threshold:
+        name: "Radar G8 Still Threshold"
+
+select:
+  - platform: ld2410
+    ld2410_id: radar
+    distance_resolution:
+      name: "Radar Distance Resolution"
+
+switch:
+  - platform: ld2410
+    ld2410_id: radar
+    bluetooth:
+      id: sw_radar_bluetooth
+      name: "Radar Bluetooth"
+
+esphome:
+  on_boot:
+    # Nach dem Setup: Erst wenn das Radar seine Parameter gemeldet hat, steht
+    # der Zustand des Bluetooth-Schalters fest.
+    - priority: -100
+      then:
+        - delay: 10s
+        - if:
+            condition:
+              switch.is_on: sw_radar_bluetooth
+            then:
+              - logger.log: "Radar-Bluetooth war an - wird abgeschaltet"
+              - switch.turn_off: sw_radar_bluetooth

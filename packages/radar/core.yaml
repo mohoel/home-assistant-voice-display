@@ -1,0 +1,105 @@
+# Basis der Radar-Variante: SoC, API, OTA, Zeit, Diagnose.
+#
+# Abgeleitet von packages/headless/core.yaml. Anders als dort: anderes Board
+# (ESP32-S3-DevKitC-1 N16R8 statt Waveshare), keine RTC (kein PCF85063, die
+# Zeit kommt nur aus Home Assistant), Logger auf UART0 (GPIO43/44, der
+# UART-USB-Anschluss des DevKits) statt USB_SERIAL_JTAG.
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  # Wie in packages/core.yaml: eindeutiger Hostname zur Laufzeit.
+  name_add_mac_suffix: true
+  # voice.yaml ist nur gegen diesen Stand getestet.
+  min_version: 2026.7.0
+  # Eigener Projektname, damit HA die Variante nicht fuer die Display-
+  # Firmware haelt.
+  project:
+    name: mohoel.lumi-radar
+    version: ${project_version}
+
+esp32:
+  board: esp32-s3-devkitc-1
+  flash_size: 16MB
+  cpu_frequency: 240MHz
+  framework:
+    type: esp-idf
+
+# N16R8: 8 MB Octal-PSRAM.
+psram:
+  mode: octal
+  speed: 80MHz
+
+logger:
+  hardware_uart: UART0
+  level: INFO
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+  # Dieselben Aktionen wie packages/headless/core.yaml, damit die Blueprints
+  # unveraendert funktionieren (show_hint pulsiert den Ring, show_weather
+  # laeuft durch stage_weather).
+  actions:
+    - action: show_hint
+      variables:
+        icon: string
+        message: string
+        seconds: int
+      then:
+        - script.execute:
+            id: show_hint
+            icon: !lambda return icon;
+            nachricht: !lambda return message;
+            sekunden: !lambda return seconds;
+
+    - action: show_weather
+      variables:
+        condition: string
+        temperature: float
+        unit: string
+      then:
+        - script.execute:
+            id: stage_weather
+            zustand: !lambda return condition;
+            temperatur: !lambda return temperature;
+            einheit: !lambda return unit;
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+time:
+  - platform: homeassistant
+    id: ha_time
+
+debug:
+  update_interval: 60s
+
+sensor:
+  - platform: debug
+    free:
+      name: "Free Heap"
+      entity_category: diagnostic
+      disabled_by_default: true
+    psram:
+      name: "Free PSRAM"
+      entity_category: diagnostic
+      disabled_by_default: true
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    update_interval: 60s
+    entity_category: diagnostic
+    disabled_by_default: true
+
+text_sensor:
+  - platform: version
+    name: "ESPHome Version"
+    entity_category: diagnostic
+    disabled_by_default: true
+
+button:
+  - platform: restart
+    name: "Restart"
+    entity_category: config

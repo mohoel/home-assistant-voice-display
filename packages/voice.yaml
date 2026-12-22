@@ -2,6 +2,35 @@
 # Logik uebernommen vom offiziellen esphome/wake-word-voice-assistants
 # (esp32-s3-box-3) und home-assistant-voice-pe.
 
+esphome:
+  includes:
+    # Fuer timers_hidden - <set> bringt die generierte main.cpp nicht mit.
+    - <set>
+
+# Blendet einen laufenden Timer auf dem Geraet aus: kein Ring, kein Countdown,
+# kein Klingeln, nicht in "Next Timer". Der Timer selbst laeuft weiter und
+# meldet sich ueber esphome.assist_timer - gedacht fuer Timer, die nur auf
+# einem Telefon erscheinen sollen. Welche das sind, entscheidet Home
+# Assistant; ohne Aufruf aendert sich nichts. Steht hier statt in den drei
+# core.yaml, weil api.actions beim Package-Merge aneinandergehaengt wird und
+# die Aktion so fuer alle Varianten gilt. Eine unbekannte ID (Timer schon
+# vorbei) wird verworfen, damit sich nichts ansammelt.
+api:
+  actions:
+    - action: hide_timer
+      variables:
+        timer_id: string
+      then:
+        - lambda: |-
+            const std::string gesucht = std::string(timer_id.c_str(), timer_id.size());
+            for (const auto &t : id(va).get_timers()) {
+              if (t.id != gesucht) continue;
+              id(timers_hidden).insert(gesucht);
+              ESP_LOGI("timer", "Timer '%s' ausgeblendet", t.name.c_str());
+              break;
+            }
+        - script.execute: select_next_timer
+
 globals:
   - id: init_in_progress
     type: bool
@@ -35,6 +64,13 @@ globals:
     initial_value: "0"
   - id: timer_name
     type: std::string
+    restore_value: false
+  # IDs der Timer, die Home Assistant per hide_timer ausgeblendet hat. Sie
+  # laufen ganz normal weiter (Sprache, esphome.assist_timer), erscheinen hier
+  # aber nicht und klingeln nicht. Cancelled und finished raeumen sie wieder
+  # heraus.
+  - id: timers_hidden
+    type: std::set<std::string>
     restore_value: false
   - id: timer_ringing
     type: bool
@@ -129,7 +165,7 @@ micro_wake_word:
   microphone:
     microphone: mic
     # channels default ist "0" - explizit hier, weil mic seit dem Dual-Mic-
-    # Umbau (packages/hardware.yaml) stereo liefert und die Wake-Word-Inferenz
+    # Umbau (packages/board.yaml) stereo liefert und die Wake-Word-Inferenz
     # bewusst nur auf einem Kanal laeuft.
     channels: 0
     gain_factor: 4
@@ -169,7 +205,7 @@ micro_wake_word:
 voice_assistant:
   id: va
   # Beide Kanaele des Dual-Mic-Arrays statt nur einem (siehe channel: stereo
-  # in packages/hardware.yaml) - genau das Muster aus dem offiziellen
+  # in packages/board.yaml) - genau das Muster aus dem offiziellen
   # home-assistant-voice-pe. Home Assistant bekommt damit zwei Audiostreams
   # statt einem; ob das beim Fernsehton-Problem tatsaechlich hilft (das Board
   # bewirbt die Dual-Mic-Faehigkeit primaer fuer Echo-Cancellation gegen den
@@ -638,63 +674,108 @@ voice_assistant:
   # Der Ring am Bildschirmrand und der Countdown in der Mitte haengen an diesen
   # fuenf Triggern. Allein ihre Anwesenheit schaltet den Timer-Support scharf
   # (set_has_timers im Codegen) - in Home Assistant ist dafuer nichts zu tun.
+  #
+  # Alle ausser on_timer_tick (feuert jede Sekunde) melden sich zusaetzlich als
+  # Ereignis esphome.assist_timer an Home Assistant, weil HA selbst fuer native
+  # Assist-Timer weder eine Entity noch ein Ereignis hat. Daran haengt z. B.
+  # eine Live-Aktivitaet auf dem Telefon. Ohne Automation, die darauf hoert,
+  # passiert nichts. Die Feldnamen sind damit eine Schnittstelle nach aussen
+  # und stehen so im README - alle Werte sind Strings. Ereignisse (anders als
+  # HA-Aktionen) brauchen keine Freigabe in der ESPHome-Integration.
+  # Ein Timer mit Namen wartet auf den naechsten Takt (hoechstens eine
+  # Sekunde), statt sofort zu erscheinen: solange kann Home Assistant ihn noch
+  # per hide_timer ausblenden, ohne dass der Ring kurz aufblitzt.
   on_timer_started:
-    - lambda: |-
-        id(timer_active) = true;
-        id(timer_total) = timer.total_seconds;
-        id(timer_left) = timer.seconds_left;
-        id(timer_name) = timer.name;
-    - script.execute: update_timer_ui
-    - script.execute: publish_next_timer
+    - if:
+        condition:
+          lambda: return timer.name.empty();
+        then:
+          - lambda: |-
+              id(timer_active) = true;
+              id(timer_total) = timer.total_seconds;
+              id(timer_left) = timer.seconds_left;
+              id(timer_name) = timer.name;
+          - script.execute: update_timer_ui
+          - script.execute: publish_next_timer
+    - homeassistant.event:
+        event: esphome.assist_timer
+        data:
+          aktion: started
+          timer_id: !lambda 'return timer.id;'
+          name: !lambda 'return timer.name;'
+          total: !lambda 'return std::to_string(timer.total_seconds);'
+          left: !lambda 'return std::to_string(timer.seconds_left);'
+          aktiv: !lambda 'return std::string(timer.is_active ? "true" : "false");'
 
   on_timer_updated:
-    - lambda: |-
-        id(timer_active) = timer.is_active;
-        id(timer_total) = timer.total_seconds;
-        id(timer_left) = timer.seconds_left;
-        id(timer_name) = timer.name;
-    - script.execute: update_timer_ui
-    - script.execute: publish_next_timer
+    - if:
+        condition:
+          lambda: return id(timers_hidden).count(timer.id) == 0;
+        then:
+          - lambda: |-
+              id(timer_active) = timer.is_active;
+              id(timer_total) = timer.total_seconds;
+              id(timer_left) = timer.seconds_left;
+              id(timer_name) = timer.name;
+          - script.execute: update_timer_ui
+          - script.execute: publish_next_timer
+    - homeassistant.event:
+        event: esphome.assist_timer
+        data:
+          aktion: updated
+          timer_id: !lambda 'return timer.id;'
+          name: !lambda 'return timer.name;'
+          total: !lambda 'return std::to_string(timer.total_seconds);'
+          left: !lambda 'return std::to_string(timer.seconds_left);'
+          aktiv: !lambda 'return std::string(timer.is_active ? "true" : "false");'
 
   # Der Takt korrigiert das gleich wieder, falls noch weitere Timer laufen -
   # er feuert weiter, solange die Liste in der Komponente nicht leer ist
   # (voice_assistant.cpp:1035). Der Ring kann dabei bis zu eine Sekunde lang
   # verschwinden; das ist der Preis dafuer, hier keine Liste mitzufuehren.
   on_timer_cancelled:
-    - lambda: id(timer_active) = false;
-    - script.execute: update_timer_ui
-    - script.execute: publish_next_timer
+    - if:
+        condition:
+          lambda: return id(timers_hidden).count(timer.id) == 0;
+        then:
+          - lambda: id(timer_active) = false;
+          - script.execute: update_timer_ui
+          - script.execute: publish_next_timer
+    - homeassistant.event:
+        event: esphome.assist_timer
+        data:
+          aktion: cancelled
+          timer_id: !lambda 'return timer.id;'
+          name: !lambda 'return timer.name;'
+          total: !lambda 'return std::to_string(timer.total_seconds);'
+          left: "0"
+          aktiv: "false"
+    - lambda: id(timers_hidden).erase(timer.id);
 
   on_timer_finished:
-    - lambda: id(timer_active) = false;
-    - script.execute: update_timer_ui
-    - script.execute: publish_next_timer
-    - script.execute: timer_start_ringing
+    - if:
+        condition:
+          lambda: return id(timers_hidden).count(timer.id) == 0;
+        then:
+          - lambda: id(timer_active) = false;
+          - script.execute: update_timer_ui
+          - script.execute: publish_next_timer
+          - script.execute: timer_start_ringing
+    - homeassistant.event:
+        event: esphome.assist_timer
+        data:
+          aktion: finished
+          timer_id: !lambda 'return timer.id;'
+          name: !lambda 'return timer.name;'
+          total: !lambda 'return std::to_string(timer.total_seconds);'
+          left: "0"
+          aktiv: "false"
+    - lambda: id(timers_hidden).erase(timer.id);
 
   # Quelle der Wahrheit: jede Sekunde kommt die vollstaendige Liste. Angezeigt
   # wird der naechstfaellige Timer.
   on_timer_tick:
-    # Ueber den Index statt ueber einen Zeiger, damit der Typ Timer hier nicht
-    # benannt werden muss - er liegt im Namensraum voice_assistant, der in der
-    # generierten main.cpp nicht offen ist.
-    - lambda: |-
-        int naechster = -1;
-        for (size_t i = 0; i < timers.size(); i++) {
-          if (!timers[i].is_active) continue;
-          if (naechster < 0 ||
-              timers[i].seconds_left < timers[naechster].seconds_left)
-            naechster = (int) i;
-        }
-        if (naechster < 0) {
-          id(timer_active) = false;
-        } else {
-          id(timer_active) = true;
-          id(timer_total) = timers[naechster].total_seconds;
-          id(timer_left) = timers[naechster].seconds_left;
-          id(timer_name) = timers[naechster].name;
-        }
-    - script.execute: update_timer_ui
-    - script.execute: publish_next_timer
+    - script.execute: select_next_timer
 
   on_client_connected:
     - lambda: id(init_in_progress) = false;
@@ -1170,7 +1251,7 @@ script:
                 announcement: true
             - delay: ${timer_sound_repeat}
 
-  # Nach ${timer_ring_timeout} von selbst Ruhe geben, falls niemand da ist.
+  # Nach ${timer_ring_timeout} von selbst Ruhe geben.
   - id: timer_ring_guard
     mode: restart
     then:
@@ -1225,6 +1306,36 @@ script:
                       level: ERROR
                       format: "LUMI-AUDIO: timer release blocked; I2S TX still active"
 
+  # Sucht aus der Liste der Komponente den naechstfaelligen Timer, den Home
+  # Assistant nicht ausgeblendet hat, und zeigt ihn an. Gerufen vom
+  # Sekundentakt (on_timer_tick) und von hide_timer.
+  #
+  # Ueber den Index statt ueber einen Zeiger, damit der Typ Timer hier nicht
+  # benannt werden muss - er liegt im Namensraum voice_assistant, der in der
+  # generierten main.cpp nicht offen ist.
+  - id: select_next_timer
+    then:
+      - lambda: |-
+          const auto &timers = id(va).get_timers();
+          int naechster = -1;
+          for (size_t i = 0; i < timers.size(); i++) {
+            if (!timers[i].is_active) continue;
+            if (id(timers_hidden).count(timers[i].id) > 0) continue;
+            if (naechster < 0 ||
+                timers[i].seconds_left < timers[naechster].seconds_left)
+              naechster = (int) i;
+          }
+          if (naechster < 0) {
+            id(timer_active) = false;
+          } else {
+            id(timer_active) = true;
+            id(timer_total) = timers[naechster].total_seconds;
+            id(timer_left) = timers[naechster].seconds_left;
+            id(timer_name) = timers[naechster].name;
+          }
+      - script.execute: update_timer_ui
+      - script.execute: publish_next_timer
+
   # Schreibt den naechstfaelligen Timer (Globals timer_active/timer_left/
   # timer_name) in die beiden HA-Entities sensor_next_timer/
   # sensor_next_timer_name, aufgerufen von jedem on_timer_*-Handler oben.
@@ -1248,7 +1359,7 @@ script:
           }
 
   # ------------------------------------------- Ansage aus Home Assistant
-  # Gerufen vom on_announcement des Media Players (packages/hardware.yaml),
+  # Gerufen vom on_announcement des Media Players (packages/board.yaml),
   # und zwar nur aus dem Leerlauf heraus - waehrend eines Sprachvorgangs ist
   # die Ansage die TTS-Antwort, um die sich end_session kuemmert.
   #

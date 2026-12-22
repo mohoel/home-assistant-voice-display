@@ -1,0 +1,128 @@
+# Platine der Radar-Variante (lumi-radar.yaml): ESP32-S3-DevKitC-1 N16R8
+# (Klon) mit diskreten Bausteinen statt des Waveshare-Boards.
+#
+#   INMP441    I2S-MEMS-Mikrofon, 3,3 V   SCK GPIO4, WS GPIO5, SD GPIO6
+#   MAX98357A  I2S-Verstaerker, 5 V       BCLK GPIO7, LRC GPIO15, DIN GPIO16
+#
+# Das Radar (UART) steht in packages/radar/radar.yaml, der LED-Ring kommt
+# unveraendert aus packages/headless/led_ring.yaml (Pin per Substitution).
+#
+# Gemieden: GPIO26-37 (Flash/Octal-PSRAM), GPIO0/3/45/46 (Strapping),
+# GPIO19/20 (native USB), GPIO43/44 (UART0, Logger), GPIO48 (Onboard-RGB laut Plan).
+#
+# Stellt dieselben IDs bereit wie packages/board.yaml - mic, spk, media_out,
+# snd_timer, snd_confirm, on_battery -, damit packages/voice.yaml
+# unveraendert bleibt.
+
+# ------------------------------------------------------------------ Audio ---
+# Zwei getrennte I2S-Busse, anders als beim Waveshare-Board. Damit entfaellt
+# hier die ganze "Parent bus is busy"-Klasse von Fehlern: Mikrofon und
+# Lautsprecher koennen gleichzeitig laufen. voice.yaml stoppt das Wake Word
+# vor eigenen Toenen trotzdem - das schadet nicht, ist hier nur unnoetig.
+i2s_audio:
+  - id: bus_i2s_in
+    i2s_bclk_pin: GPIO4
+    i2s_lrclk_pin: GPIO5
+  - id: bus_i2s_out
+    i2s_bclk_pin: GPIO7
+    i2s_lrclk_pin: GPIO15
+
+# INMP441: L/R liegt auf GND, also linker Kanal. Er liefert 24 Bit in einem
+# 32-Bit-Slot - deshalb 32bit hier; die Mikrofonquellen in voice.yaml
+# wandeln auf 16 Bit. Mono, also gibt es nur Kanal 0 (lumi-radar.yaml
+# ersetzt deshalb die Zwei-Kanal-Quelle von voice_assistant).
+# Bleibt das Mikrofon stumm, zuerst channel: right probieren - beim S3 sind
+# links/rechts bei manchen IDF-Staenden vertauscht.
+microphone:
+  - platform: i2s_audio
+    id: mic
+    i2s_audio_id: bus_i2s_in
+    i2s_din_pin: GPIO6
+    adc_type: external
+    pdm: false
+    sample_rate: 16000
+    bits_per_sample: 32bit
+    channel: left
+
+# MAX98357A: GAIN offen (9 dB), SD offen (an, Mittelwert L+R). Kein
+# Enable-Pin verdrahtet - der Verstaerker ist also immer an.
+speaker:
+  - platform: i2s_audio
+    id: spk
+    i2s_audio_id: bus_i2s_out
+    i2s_dout_pin: GPIO16
+    dac_type: external
+    sample_rate: 48000
+    bits_per_sample: 16bit
+    channel: mono
+    # Wie in packages/board.yaml: 500 ms gegen WLAN-Jitter beim TTS-Stream.
+    buffer_duration: 500ms
+
+# Wie packages/board.yaml (Begruendungen dort), nur ohne Codec. Dieselben
+# Grenzen wie dort. Ein Knarzen am 21.11.2026 lag nicht an der Lautstaerke,
+# sondern an einer zu schwachen 5-V-Versorgung (gleichzeitig zeigte der Ring
+# nur Rot und das Radar sendete nichts); eine Grenze von 0.6 half nicht und
+# machte das Geraet nur zu leise.
+media_player:
+  - platform: speaker
+    id: media_out
+    name: None
+    volume_min: 0.4
+    volume_max: 0.85
+    announcement_pipeline:
+      speaker: spk
+      format: FLAC
+      sample_rate: 48000
+      num_channels: 1
+    files:
+      - id: snd_timer
+        file: sounds/timer_finished.flac
+      - id: snd_confirm
+        file: sounds/center_button_press.flac
+    # Bei getrennten Bussen eigentlich unnoetig, aber harmlos: der Guard
+    # stellt nur micro_wake_word kurz ab und wieder an.
+    on_announcement:
+      # This event is raised as the media player begins an announcement.
+      # Restrict the marker to the current voice pipeline turn.
+      - if:
+          condition:
+            lambda: return id(pipeline_session) && id(had_tts);
+          then:
+            - lambda: id(tts_playback_seen) = true;
+            - logger.log:
+                level: INFO
+                format: "LUMI-AUDIO: media player accepted TTS announcement"
+      - script.execute: announcement_guard
+
+# Gegen Knistern im Leerlauf. Der MAX98357A ist immer an (SD offen, kein
+# Enable-Pin). Bis der Lautsprecher zum ersten Mal startet, fasst niemand
+# BCLK/LRC/DIN an - die Pins haengen offen, und der Verstaerker spielt das
+# eingestreute Rauschen als Audio ab (beobachtet am 21.11.2026, Knistern
+# direkt nach dem Flashen, bevor je ein Ton lief). Nach einem Stopp zieht
+# ESPHome DIN selbst auf Low (i2s_audio_speaker.cpp, stop_i2s_driver_); fuer
+# die Zeit davor tut das hier. Der I2S-Treiber uebernimmt die Pins beim Start
+# ueber die GPIO-Matrix ohnehin neu, es gibt also keinen Konflikt.
+esphome:
+  on_boot:
+    - priority: 800
+      then:
+        - lambda: |-
+            for (gpio_num_t p : {GPIO_NUM_7, GPIO_NUM_15, GPIO_NUM_16}) {
+              gpio_set_direction(p, GPIO_MODE_OUTPUT);
+              gpio_set_level(p, 0);
+            }
+
+# Onboard-LED des DevKit-Klons: laesst sich per Firmware NICHT abschalten.
+# Am 21.11.2026 getestet - als WS2812 an GPIO48 und GPIO38 (die beiden
+# Belegungen der DevKitC-1-Revisionen v1.0/v1.1), mit geschlossener
+# Loetbruecke "RGB": sie leuchtete weiter. Sie haengt auf diesem Klon also
+# fest an der Versorgung. Abhilfe nur mechanisch (abkleben, ausloeten).
+
+# Kein Akku, kein PMU - das Geraet laeuft immer am Netz. Das Global bleibt,
+# weil packages/board.yaml es bereitstellt und kuenftige Logik in
+# voice.yaml darauf pruefen soll (geplanter Batteriesparmodus).
+globals:
+  - id: on_battery
+    type: bool
+    restore_value: false
+    initial_value: "false"

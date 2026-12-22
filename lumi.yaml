@@ -32,6 +32,7 @@ substitutions:
 packages:
   core: !include packages/core.yaml
   wifi: !include packages/wifi.yaml
+  board: !include packages/board.yaml
   hardware: !include packages/hardware.yaml
   voice: !include packages/voice.yaml
   ui: !include packages/ui.yaml

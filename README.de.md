@@ -97,9 +97,11 @@ Ist **Face** gewählt, übernimmt es auch Zuhören, Verarbeiten und Antworten
 ### Timer
 - Ring am Bildschirmrand, sichtbar auf jeder Seite — im Standby tritt der Countdown an die Stelle der Uhr
 - Sticht die gewählte Standby-Seite aus, solange er läuft; während eines Sprachvorgangs bleibt es bei **Face**
-- Am Ende klingelt es und eine Glocke erscheint; Antippen beendet beides
+- Am Ende klingelt es fünf Sekunden lang und eine Glocke erscheint; Antippen beendet beides vorher
 - Abbrechen per Sprache ("Timer abbrechen") — kein Bedienelement am Gerät
 - Restzeit und Name des nächstfälligen Timers stehen auch als Text-Sensoren in Home Assistant, für Dashboards oder Automationen
+- Jede Änderung an einem Timer geht zusätzlich als Ereignis `esphome.assist_timer` an Home Assistant (`aktion`: `started`, `updated`, `cancelled` oder `finished`, dazu `timer_id`, `name`, `total`, `left`, `aktiv`)
+- Mit der Aktion `esphome.<gerätename>_hide_timer` blendet Home Assistant einen Timer (`timer_id`) auf dem Gerät aus: Er läuft weiter, wird aber nicht angezeigt und klingelt nicht
 
 ### Display-Verhalten
 - Standby heißt aus: nach einstellbarer Zeit ohne Berührung schaltet sich der Bildschirm komplett ab (auch bei Stummschaltung oder Verbindungsabbruch — das Statusicon erscheint beim Wechsel, blendet aus und zeigt sich beim Antippen erneut)
