@@ -101,7 +101,7 @@ Ist **Face** gewählt, übernimmt es auch Zuhören, Verarbeiten und Antworten
 
 ### Display-Verhalten
 - Standby heißt aus: nach einstellbarer Zeit ohne Berührung schaltet sich der Bildschirm komplett ab (auch bei Stummschaltung oder Verbindungsabbruch — das Statusicon erscheint beim Wechsel, blendet aus und zeigt sich beim Antippen erneut)
-- Volle Helligkeit nur beim Zuhören (100 % statt der **Standby Brightness**) — der Sprung ist selbst das Zeichen
+- Getrennte Helligkeitsstufen für den Standby (**Standby Brightness**) und aktive Zustände (**Display Brightness** bei Zuhören, Verarbeitung, Antwort, Ergebnis, Fehler, Hinweis und klingelndem Timer) — der Sprung ist selbst das Zeichen
 - Tipp und Doppeltipp lösen ein Event in Home Assistant aus
 - **Orientation**, **Standby Page**, **Microphone Muted**, Wake Word und Helligkeit als Entities
 
@@ -220,8 +220,9 @@ Sprachvorgang ab.
 | **Orientation** | Dreht das Bild in 90-Grad-Schritten (0/90/180/270), Touch-Koordinaten drehen mit. |
 | **Standby Page** | Clock, Dial oder Face. Läuft ein Timer, zeigt der Standby unabhängig davon den Countdown. |
 | **Standby Timeout** | Wie lange der Bildschirm nach der letzten Berührung anbleibt, bevor er ausgeht (Sekunden, 5–300). |
-| **Standby Brightness** | Helligkeit von Clock, Dial, Face, Verarbeitung, Antwort usw. — alles außer dem Zuhören, das fest auf 100 % läuft (Prozent, 10–100). |
-| **Display** | Helligkeit; Einschalten aus HA weckt den Bildschirm für die Standby-Zeit. |
+| **Standby Brightness** | Helligkeit von Clock, Dial, wartendem Face sowie den Statusicons bei Stummschaltung/Verbindungsabbruch (Prozent, 10–100, Standard 80). |
+| **Display Brightness** | Helligkeit in aktiven Zuständen: Zuhören, Verarbeitung, Antwort, Ergebnis, Fehler, Hinweis und klingelnder Timer (Prozent, 10–100, Standard 100). |
+| **Display** | Ein/Aus-Schalter des Bildschirms; Einschalten aus HA weckt den Bildschirm für die Standby-Zeit. |
 | **Microphone Muted**, **Wake Word Engine**, **Wake Word Sensitivity** | Sprachbetrieb. |
 | **Recognized Text**, **Response** | Frage und Antwort des letzten Vorgangs. |
 | **Next Timer**, **Next Timer Name** | Restzeit des nächstfälligen Timers als `H:MM:SS` (z. B. `0:09:58`) und dessen Name; beide leer, solange kein Timer läuft. |
