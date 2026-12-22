@@ -55,6 +55,21 @@ esp32:
   cpu_frequency: 240MHz
   framework:
     type: esp-idf
+    # Gegen Ueberlaeufe im 120-ms-Puffer von micro_wake_word ("Not enough free
+    # bytes in ring buffer"): solange das Gesicht gezeichnet wurde, kam die
+    # Erkennung nicht nach und verlor Ton. Gemessen am 22.12.2026 am Geraet,
+    # Gesicht dauernd sichtbar: vorher 24 Ueberlaeufe in 130 s, danach keiner.
+    # Dieselben Einstellungen faehrt home-assistant-voice-pe.
+    #
+    # Die Caches allein reichten in der Messung schon; Code und Konstanten aus
+    # dem PSRAM senken zusaetzlich die Spitzen beim Zeichnen. Preis: rund 48 kB
+    # internes RAM und 2,6 MB PSRAM.
+    advanced:
+      execute_from_psram: true
+    sdkconfig_options:
+      CONFIG_ESP32S3_DATA_CACHE_64KB: "y"
+      CONFIG_ESP32S3_DATA_CACHE_LINE_64B: "y"
+      CONFIG_ESP32S3_INSTRUCTION_CACHE_32KB: "y"
 
 psram:
   mode: octal
