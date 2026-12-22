@@ -181,7 +181,6 @@ voice_assistant:
     - microphone: mic
       channels: 1
   media_player: media_out
-  tts_playback_start_timeout: 18s
   micro_wake_word: mww
   use_wake_word: false
   # Laeuft nicht auf dem Geraet: der Wert geht nur als Zahl im API-Request an
