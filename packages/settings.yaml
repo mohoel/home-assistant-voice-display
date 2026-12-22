@@ -202,6 +202,19 @@ number:
     initial_value: 100
     unit_of_measurement: "%"
 
+switch:
+  # Erlaubt horizontales Wischen (links/rechts) auf einer sichtbaren
+  # Standby-Seite (Clock, Dial, Face), um direkt am Geraet zwischen den drei
+  # Ansichten zu wechseln. Aktualisiert dabei sel_standby_page inklusive
+  # Speicherung im Flash und Synchronisation mit Home Assistant.
+  - platform: template
+    id: sw_swipe_standby_page
+    name: "Swipe Standby Pages"
+    icon: mdi:gesture-swipe-horizontal
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+
 script:
   # Uebertraegt den Select-Wert an LVGL. lvgl.display.set_rotation nimmt einen
   # Laufzeitwert an: der Parameter geht durch LValidator, der eine Lambda mit

@@ -53,9 +53,10 @@ time, visible on every page.
 Demo: https://youtu.be/bsEPsiw8B5k
 
 Lumi is controlled entirely through Home Assistant — no web UI of its own,
-no cloud, no app. The touchscreen knows exactly one gesture: tapping wakes
-the display or cancels an ongoing voice interaction; a single tap and a
-double tap can additionally be used as events for your own automations.
+no cloud, no app. On the touchscreen, tapping wakes the display, dismisses a
+standby view, or cancels an ongoing voice interaction, swiping left or right
+switches between standby pages (configurable), and a single tap and a double
+tap can additionally be used as events for your own automations.
 **Orientation**, **Standby Page**, **Wake Word Engine**, **Microphone
 Muted**, and brightness are all ordinary Home Assistant entities (the
 entity names themselves are English, independent of Home Assistant's
@@ -89,7 +90,8 @@ fun with Lumi!
 - If the reply contains the German word „Nacht" ("night", e.g. from your own "Gute Nacht"/"Good Night" script), a sleepy cap appears on the Face page instead of the green checkmark — otherwise treated like any other confirmation. **This detection (the word „Nacht" as well as the German confirmation words „eingeschaltet"/„gestellt"/… and the German measurement units „Grad"/„Prozent"/…) only matches German words in the reply text** — it depends on the language of your own Assist pipeline, not on the display language of the entities. If your pipeline runs in English, measured values and confirmations stay at the equalizer, because the English reply text doesn't contain these German words. Bringing this heuristic up to English replies is a separate, larger piece of work not covered by this release — see [Background](#background) if you want to help.
 
 ### Standby Pages
-Three views, switchable via a select entity, takes effect immediately:
+Three views, switchable via a select entity or by swiping left/right on the
+display (**Swipe Standby Pages**), takes effect immediately:
 
 - **Clock** — time of day with date
 - **Dial** — ring of tick marks without hands, hour and minute highlighted in color
@@ -214,15 +216,17 @@ downloads it itself and restarts — no computer needed anymore.
 
 ## Usage
 
-Lumi is controlled entirely through Home Assistant. The touchscreen knows
-exactly one gesture: tapping wakes the display or cancels an ongoing voice
-interaction.
+Lumi is controlled through Home Assistant. On the touchscreen, tapping wakes
+or dismisses the display or cancels an ongoing voice interaction, and swiping
+left or right cycles through the standby pages when **Swipe Standby Pages** is
+enabled.
 
 | Entity (name in Home Assistant) | Effect |
 |---|---|
 | **Orientation** | Rotates the image in 90-degree steps (0/90/180/270), touch coordinates rotate along with it. |
 | **Standby Page** | Clock, Dial, or Face. While a timer runs, standby shows the countdown regardless of this setting. |
 | **Display Language** | Language of the date line on the Clock standby page (`English` or `German`, default `English`). |
+| **Swipe Standby Pages** | Allows swiping left or right on an active standby view to cycle through Clock, Dial, and Face (default on). |
 | **Standby Timeout** | How long the screen stays on after the last touch before it turns off (seconds, 5–300). |
 | **Standby Brightness** | Brightness of Clock, Dial, idle Face, and the muted/disconnected status icons (percent, 10–100, default 80). |
 | **Display Brightness** | Brightness during active states: listening, processing, reply, results, errors, hints, and a ringing timer (percent, 10–100, default 100). |
@@ -230,7 +234,7 @@ interaction.
 | **Microphone Muted**, **Wake Word Engine**, **Wake Word Sensitivity** | Voice operation. |
 | **Recognized Text**, **Response** | Question and answer of the last interaction. |
 | **Next Timer**, **Next Timer Name** | Remaining time of the next-due timer as `H:MM:SS` (e.g. `0:09:58`), and its name; both empty while no timer is running. |
-| **Display Touch** (event) | `single_press` on a tap, `double_press` on a double tap — only while idle; during a voice interaction, tapping cancels instead. |
+| **Display Touch** (event) | `single_press` on a tap, `double_press` on a double tap, and `swipe_left`/`swipe_right` when swiping on a standby page with **Swipe Standby Pages** enabled — only while idle; during a voice interaction, tapping cancels instead. |
 | **Battery**, **Charging**, **Mains Power** | Optional battery diagnostics for a connected Li-Ion cell (disabled by default in Home Assistant; charging automatically pauses at 100% on USB-C power). |
 
 All settings survive a restart.
