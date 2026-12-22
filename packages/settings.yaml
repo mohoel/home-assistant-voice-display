@@ -1,4 +1,5 @@
-# Einstellungen des Geraets: Ausrichtung und Standby-Seite.
+# Einstellungen des Geraets: Ausrichtung, Standby-Seite, Anzeigesprache und
+# Helligkeiten/Standby-Zeit.
 #
 # Beides sind Template-Entities ohne eigene Hardware - sie entstehen von selbst
 # in Home Assistant, sobald das Geraet dort eingebunden ist, und brauchen
@@ -101,6 +102,32 @@ select:
                     - lambda: return id(voice_assistant_phase) == ${phase_idle};
                 then:
                   - script.execute: show_standby_page
+
+  # Sprache der Datumszeile auf der Uhr-Standby-Seite (update_clock in
+  # packages/ui.yaml). Schaltet bei sichtbarer page_standby sofort um;
+  # update_clock prueft selbst auf !timer_active, ueberschreibt also keinen
+  # laufenden Timernamen.
+  - platform: template
+    id: sel_display_language
+    name: "Display Language"
+    icon: mdi:translate
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    options:
+      - "English"
+      - "German"
+    initial_option: "English"
+    on_value:
+      - if:
+          condition:
+            lambda: return id(boot_done);
+          then:
+            - if:
+                condition:
+                  lvgl.page.is_showing: page_standby
+                then:
+                  - script.execute: update_clock
 
 number:
   # Standby-Zeit in Sekunden: so lange bleibt Uhr/Zifferblatt/Gesicht nach
