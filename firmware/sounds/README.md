@@ -1,7 +1,8 @@
 # Töne
 
 Zwei Klänge, die als FLAC direkt in die Firmware eingebettet werden
-(`files:` am Media Player in [`packages/hardware.yaml`](../packages/hardware.yaml)).
+(`files:` am Media Player in [`packages/waveshare/board.yaml`](../packages/waveshare/board.yaml) und
+[`packages/devkit/board.yaml`](../packages/devkit/board.yaml)).
 Sie liegen bewusst im Repo und werden nicht beim Bauen heruntergeladen — so
 lässt sich die Firmware auch ohne Internetzugang und ohne fremde URL bauen.
 

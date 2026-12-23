@@ -4,10 +4,12 @@
 
 **A Home Assistant Voice Satellite with a face.**
 
-ESPHome firmware for the **Waveshare ESP32-S3-Touch-AMOLED-1.75**: a round
+ESPHome firmware, primarily for the **Waveshare ESP32-S3-Touch-AMOLED-1.75**: a round
 466×466 AMOLED with touchscreen and speaker. Instead of a blinking LED ring,
 Lumi shows what's happening right on the display — listening, thinking,
-replying — optionally with a small animated face.
+replying — optionally with a small animated face. There are also builds
+[without a display](#variants), with an LED ring and an optional presence
+sensor.
 
 <img width="4032" height="3024" alt="IMG_6913" src="https://github.com/user-attachments/assets/01953505-16d6-4f89-a1f1-64327d13944e" />
 
@@ -21,6 +23,7 @@ replying — optionally with a small animated face.
   - [Timer](#timer)
   - [Display Behavior](#display-behavior)
   - [Firmware Updates](#firmware-updates)
+- [Variants](#variants)
 - [Setup](#setup)
 - [Usage](#usage)
 - [Blueprints](#blueprints)
@@ -31,6 +34,7 @@ replying — optionally with a small animated face.
   - [Free-Form Weather Questions (not local)](#free-form-weather-questions-not-local)
   - [Music Request (not local)](#music-request-not-local)
   - [Delayed Actions (not local)](#delayed-actions-not-local)
+- [Repository Layout](#repository-layout)
 - [Background](#background)
 - [License](#license)
 
@@ -121,9 +125,35 @@ Appear under *Settings → Devices → Updates* like with any other Home
 Assistant integration — one click installs, no computer needed. Wi-Fi
 stays intact, because it was never part of the firmware image.
 
+## Variants
+
+The [flashing page](https://mohoel.github.io/home-assistant-voice-display/) asks a few questions and
+then shows the parts, the wiring, and the matching firmware.
+
+| Variant | Hardware | Display | Presence sensor |
+|---|---|---|---|
+| [`lumi`](https://mohoel.github.io/home-assistant-voice-display/#lumi) | Waveshare ESP32-S3-Touch-AMOLED-1.75 | yes | – |
+| [`lumi-devkit`](https://mohoel.github.io/home-assistant-voice-display/#lumi-devkit) | ESP32-S3-DevKitC-1 N16R8, INMP441, MAX98357A, LED ring | – | – |
+| [`lumi-radar`](https://mohoel.github.io/home-assistant-voice-display/#lumi-radar) | like `lumi-devkit`, plus LD2410C | – | yes |
+
+Without a display, an LED ring shows the phases: it breathes blue while
+listening, circles orange while processing and green while replying. In Home
+Assistant, the same ring is also an ordinary RGB lamp (**LED Ring**). Voice
+control, timers, and updates work the same in all variants. Everything in
+this README about the display, touch, and standby pages applies only to
+`lumi`.
+
+With `lumi-radar`, the presence sensor appears in Home Assistant as an
+occupancy sensor. Its range and sensitivity are set there as well (**Radar
+Max Move Distance Gate**, **Radar Max Still Distance Gate**, and the
+thresholds per gate).
+
 ## Setup
 
 ### Hardware
+
+This section covers the variant with a display. For the others, the
+[flashing page](https://mohoel.github.io/home-assistant-voice-display/) lists parts and wiring.
 
 You only need the **Waveshare ESP32-S3-Touch-AMOLED-1.75**. Display and
 microphones are on the board, and the speaker plugs into it, so there's
@@ -146,7 +176,7 @@ needed:
 | [`lumi-stand-front.stl`](stl/lumi-stand-front.stl) | Front mask | 61 × 78 × 11 |
 | [`lumi-stand-fabric-helper.stl`](stl/lumi-stand-fabric-helper.stl) | Helper for wrapping the fabric | 82 × 100 × 8 |
 
-[`Lumi Stand.stl`](Lumi%20Stand.stl) still contains all three parts in one
+[`lumi-stand-all-parts.stl`](stl/lumi-stand-all-parts.stl) still contains all three parts in one
 file. If you use that one, split it into separate objects in your slicer
 first.
 
@@ -175,7 +205,8 @@ female) fits through the enclosure, for example the
 Flashing happens right in the browser, no terminal required:
 [mohoel.github.io/home-assistant-voice-display](https://mohoel.github.io/home-assistant-voice-display/)
 via [ESP Web Tools](https://esphome.github.io/esp-web-tools/) over Web
-Serial in Chrome/Edge — connect the board via USB, click the button, done.
+Serial in Chrome/Edge — choose your variant, connect the board via USB,
+click the button, done.
 
 Right afterward, [Improv Wi-Fi](https://www.improv-wifi.com/) asks for your
 Wi-Fi over the same USB connection. If that's skipped, the device instead
@@ -188,7 +219,8 @@ release **BOOT** (download mode).
 
 ### 2. Add to Home Assistant
 
-The device announces itself via mDNS as `lumi` and shows up under
+The device announces itself via mDNS under the name of its variant (such as
+`lumi`) and shows up under
 *Settings → Devices & Services* as an ESPHome device. When adding it, Home
 Assistant asks for an encryption key — a fixed, non-secret placeholder
 (also shown on the flashing page in the "After Flashing" accordion), enter
@@ -202,8 +234,8 @@ Bw1nT2P6zfBP++xn1gTvfloJweHwPrXXRj0I01RdKZk=
 > same published OTA password. So anyone **on your local network** can
 > connect to the device or flash different firmware onto it. Nothing is
 > reachable from the internet. If that matters for your network, build
-> the firmware yourself with your own `secrets.yaml` (your own key and OTA
-> password). In that case, don't install updates through Home Assistant:
+> the firmware yourself with your own `firmware/secrets.yaml` (your own key
+> and OTA password). In that case, don't install updates through Home Assistant:
 > they would bring the published placeholders back. Rebuild each new
 > version yourself instead.
 
@@ -256,7 +288,7 @@ by mistake and then sends a few seconds of audio to the configured Assist
 pipeline — so it's best to turn on **Microphone Muted** during calls or
 meetings. The model has its own non-commercial license; origin,
 measurements, and license are in
-[`wake_words/README.md`](wake_words/README.md) (German).
+[`firmware/wake_words/README.md`](firmware/wake_words/README.md) (German).
 
 ## Blueprints
 
@@ -315,7 +347,7 @@ shows only the text, no icon:
 | `mdi:microphone`, `mdi:microphone-off` | Microphone on, microphone off |
 
 If an icon is missing, it can be added (details in
-[`packages/ui.yaml`](packages/ui.yaml), font `font_hint_icon`) — but that
+[`firmware/packages/display/ui.yaml`](firmware/packages/display/ui.yaml), font `font_hint_icon`) — but that
 requires rebuilding the firmware.
 
 ### Announcement on Event
@@ -535,6 +567,19 @@ only receives a device's name, domain, and area, never the actual
 `entity_id` — a guessed ID fails reliably (Home Assistant only logs that
 as a silent `WARNING`, the call itself still reports success).
 
+## Repository Layout
+
+| Folder | Contents |
+|---|---|
+| [`firmware/`](firmware/) | One device file per variant, plus `packages/`, sounds, and wake word |
+| [`firmware/packages/common/`](firmware/packages/common/) | Voice logic, Wi-Fi, updates, and settings shared by all variants |
+| [`firmware/packages/display/`](firmware/packages/display/) | Screen, touch, and user interface |
+| [`firmware/packages/headless/`](firmware/packages/headless/) | LED ring for the variants without a display |
+| [`firmware/packages/waveshare/`](firmware/packages/waveshare/), [`devkit/`](firmware/packages/devkit/) | The two boards |
+| [`blueprints/`](blueprints/) | Blueprints for Home Assistant |
+| [`stl/`](stl/) | Printed parts for the stand |
+| [`docs/`](docs/) | Flashing page and released firmware |
+
 ## Background
 
 Lumi is **not a fork** of Nabu Casa's official firmware, but an
@@ -546,14 +591,14 @@ following:
 - [`esphome/home-assistant-voice-pe`](https://github.com/esphome/home-assistant-voice-pe) — Nabu Casa's Home Assistant Voice Preview Edition
 - [`esphome/wake-word-voice-assistants`](https://github.com/esphome/wake-word-voice-assistants) — reference configuration for the ESP32-S3-Box-3
 
-Since `lumi.yaml` doesn't pull in any external package dependency, only
+Since the device files don't pull in any external package dependency, only
 local files from this repo, changes to the official repos don't
 automatically land here.
 
 ## License
 
 The code is under the [MIT license](LICENSE). The embedded sounds in
-`sounds/` have their own license (CC BY 4.0) — see
-[`sounds/README.md`](sounds/README.md). The "Hey Lumi" wake word model in
-`wake_words/` is under CC BY-NC 4.0, so it may only be used
-non-commercially — see [`wake_words/README.md`](wake_words/README.md).
+`firmware/sounds/` have their own license (CC BY 4.0) — see
+[`firmware/sounds/README.md`](firmware/sounds/README.md). The "Hey Lumi" wake word model in
+`firmware/wake_words/` is under CC BY-NC 4.0, so it may only be used
+non-commercially — see [`firmware/wake_words/README.md`](firmware/wake_words/README.md).

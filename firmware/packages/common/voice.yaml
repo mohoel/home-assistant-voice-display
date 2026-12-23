@@ -165,7 +165,7 @@ micro_wake_word:
   microphone:
     microphone: mic
     # channels default ist "0" - explizit hier, weil mic seit dem Dual-Mic-
-    # Umbau (packages/board.yaml) stereo liefert und die Wake-Word-Inferenz
+    # Umbau (packages/waveshare/board.yaml) stereo liefert und die Wake-Word-Inferenz
     # bewusst nur auf einem Kanal laeuft.
     channels: 0
     gain_factor: 4
@@ -205,7 +205,7 @@ micro_wake_word:
 voice_assistant:
   id: va
   # Beide Kanaele des Dual-Mic-Arrays statt nur einem (siehe channel: stereo
-  # in packages/board.yaml) - genau das Muster aus dem offiziellen
+  # in packages/waveshare/board.yaml) - genau das Muster aus dem offiziellen
   # home-assistant-voice-pe. Home Assistant bekommt damit zwei Audiostreams
   # statt einem; ob das beim Fernsehton-Problem tatsaechlich hilft (das Board
   # bewirbt die Dual-Mic-Faehigkeit primaer fuer Echo-Cancellation gegen den
@@ -533,7 +533,7 @@ voice_assistant:
                 // Alle anderen Eintraege sind bereits Symbole und bekommen
                 // wie bisher nur Grossbuchstaben fuers Design: die Einheit
                 // steht als kleine, grossgeschriebene Bildunterschrift unter
-                // der Trennlinie (packages/ui.yaml, font_unit). Dieselbe
+                // der Trennlinie (packages/display/ui.yaml, font_unit). Dieselbe
                 // ASCII-Schleife wie beim Kleinschreiben oben, nur
                 // andersherum.
                 std::string e_anzeige;
@@ -1169,7 +1169,7 @@ script:
           state: ""
 
   # Laufenden Sprachvorgang abbrechen. Aufgerufen aus on_screen_touch
-  # (packages/ui.yaml), und zwar nur aus den drei aktiven Phasen heraus.
+  # (packages/display/ui.yaml), und zwar nur aus den drei aktiven Phasen heraus.
   - id: abort_session
     mode: restart
     then:
@@ -1258,7 +1258,7 @@ script:
       - delay: ${timer_ring_timeout}
       - script.execute: timer_stop_ringing
 
-  # Aufgerufen vom Tippen (on_screen_touch in packages/ui.yaml), vom
+  # Aufgerufen vom Tippen (on_screen_touch in packages/display/ui.yaml), vom
   # on_listening (wer spricht, will die Glocke los) und vom Wachhund oben.
   # Laeuft ohne delay durch, ist also aus einem anderen Skript heraus synchron.
   - id: timer_stop_ringing
@@ -1359,7 +1359,7 @@ script:
           }
 
   # ------------------------------------------- Ansage aus Home Assistant
-  # Gerufen vom on_announcement des Media Players (packages/board.yaml),
+  # Gerufen vom on_announcement des Media Players (packages/waveshare/board.yaml),
   # und zwar nur aus dem Leerlauf heraus - waehrend eines Sprachvorgangs ist
   # die Ansage die TTS-Antwort, um die sich end_session kuemmert.
   #
@@ -1455,7 +1455,7 @@ script:
       - script.execute: update_ui
 
   # ------------------------------------------------- Wetter auf Nachfrage
-  # Gegenstueck zur optionalen API-Aktion show_weather (packages/core.yaml).
+  # Gegenstueck zur optionalen API-Aktion show_weather (packages/display/core.yaml).
   # Setzt nur State, fasst kein Widget an - das uebernimmt update_ui weiter
   # oben ueber on_tts_start, sobald die gesprochene Antwort einsetzt (siehe
   # dort, weather_shown). Ohne einen Aufruf aus Home Assistant (README,
@@ -1473,7 +1473,7 @@ script:
           // um sie unterscheidbar zu zeigen. Unbekannte/kuenftige Zustaende
           // (auch "exceptional" und "fog") fallen auf bewoelkt zurueck.
           // Codepoints aus demselben Material-Symbols-Codepoint-Register wie
-          // font_icon (Link dort, packages/ui.yaml).
+          // font_icon (Link dort, packages/display/ui.yaml).
           struct Eintrag { const char *ha; const char *glyph; };
           static const char *const G_SONNIG     = "\U0000E81A"; // sunny
           static const char *const G_KLAR_NACHT = "\U0000F159"; // clear_night

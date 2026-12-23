@@ -10,12 +10,12 @@
 # und `ota:` unten.
 #
 # Warum ein Selbst-Flash hier gefahrlos ist: die Firmware hat nie
-# WLAN-Zugangsdaten einkompiliert (siehe packages/wifi.yaml) - sie werden zur
+# WLAN-Zugangsdaten einkompiliert (siehe packages/common/wifi.yaml) - sie werden zur
 # Laufzeit per Improv/Captive-Portal in den Flash-Speicher des jeweiligen
 # Geraets geschrieben, nicht ins Firmware-Image. Das Firmware-Image, das das
 # Geraet sich selbst herunterlaedt (dasselbe, das
 # .github/workflows/release.yml bei jedem v*.*.*-Tag nach
-# docs/firmware.ota.bin baut und ueber ota-manifest.json ankuendigt), enthaelt
+# docs/firmware/<variante>/firmware.ota.bin baut und ueber ota-manifest.json ankuendigt), enthaelt
 # also kein Geheimnis. Ein Selbst-Flash trennt das Geraet deshalb nicht vom
 # WLAN - die naechste Firmware liest dieselben, schon im Flash gespeicherten
 # Zugangsdaten erneut. Wer stattdessen eine eigene SSID einkompiliert, nimmt
@@ -27,7 +27,7 @@
 # Vergleichsschicht (Version, "Installieren"-Knopf) - und taucht darueber
 # automatisch auch in Home Assistants eigenem Update-Dashboard auf.
 #
-# ota: platform: esphome (packages/core.yaml, fuer `esphome run` beim
+# ota: platform: esphome (packages/display/core.yaml, fuer `esphome run` beim
 # Entwickeln am Quelltext) bleibt parallel bestehen - ESPHome fuehrt mehrere
 # ota:-Eintraege aus verschiedenen Packages zu einer gemeinsamen Liste
 # zusammen, das eine stoert das andere nicht.

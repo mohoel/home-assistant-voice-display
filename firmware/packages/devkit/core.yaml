@@ -1,6 +1,6 @@
-# Basis der Radar-Variante: SoC, API, OTA, Zeit, Diagnose.
+# Basis der DevKit-Varianten (lumi-devkit.yaml, lumi-radar.yaml): SoC, API, OTA, Zeit, Diagnose.
 #
-# Abgeleitet von packages/headless/core.yaml. Anders als dort: anderes Board
+# Abgeleitet von packages/waveshare/headless-core.yaml. Anders als dort: anderes Board
 # (ESP32-S3-DevKitC-1 N16R8 statt Waveshare), keine RTC (kein PCF85063, die
 # Zeit kommt nur aus Home Assistant), Logger auf UART0 (GPIO43/44, der
 # UART-USB-Anschluss des DevKits) statt USB_SERIAL_JTAG.
@@ -8,14 +8,14 @@
 esphome:
   name: ${name}
   friendly_name: ${friendly_name}
-  # Wie in packages/core.yaml: eindeutiger Hostname zur Laufzeit.
+  # Wie in packages/display/core.yaml: eindeutiger Hostname zur Laufzeit.
   name_add_mac_suffix: true
   # voice.yaml ist nur gegen diesen Stand getestet.
   min_version: 2026.7.0
   # Eigener Projektname, damit HA die Variante nicht fuer die Display-
   # Firmware haelt.
   project:
-    name: mohoel.lumi-radar
+    name: mohoel.${variant}
     version: ${project_version}
 
 esp32:
@@ -38,7 +38,7 @@ api:
   encryption:
     key: !secret api_encryption_key
 
-  # Dieselben Aktionen wie packages/headless/core.yaml, damit die Blueprints
+  # Dieselben Aktionen wie packages/waveshare/headless-core.yaml, damit die Blueprints
   # unveraendert funktionieren (show_hint pulsiert den Ring, show_weather
   # laeuft durch stage_weather).
   actions:

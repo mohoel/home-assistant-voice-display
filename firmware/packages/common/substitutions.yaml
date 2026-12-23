@@ -4,18 +4,18 @@
 #
 # name/friendly_name stehen bewusst NICHT hier, sondern in lumi.yaml (per
 # YAML-Merge-Key, siehe dort): esphome.name ist zugleich mDNS-Hostname und
-# Build-Ordner-Name. packages/core.yaml setzt zusaetzlich
+# Build-Ordner-Name. packages/display/core.yaml setzt zusaetzlich
 # name_add_mac_suffix: true, damit mehrere aus derselben Firmware geflashte
 # Geraete trotz gleichem kompiliertem Namen einen eindeutigen Hostnamen
 # bekommen (Details und die Historie der frueheren Kollision siehe
 # CLAUDE.md).
 # Muss zu jedem Release-Tag passen - Home Assistants Update-Entity
-# (packages/update.yaml) vergleicht diesen Wert als reinen String gegen
+# (packages/common/update.yaml) vergleicht diesen Wert als reinen String gegen
 # ota-manifest.json.
 # War lange nicht synchron gehalten (stand auf "0.1.0", obwohl der letzte Tag
 # v0.4.1 war) - das faellt jetzt sofort auf, weil das Geraet sonst dauerhaft
 # "Update verfuegbar" zeigt.
-project_version: "0.5.16"
+project_version: "0.6.0"
 
 # Voice-Assistant-Phasen. Die IDs entsprechen dem offiziellen
 # ESP32-S3-Box-3-Projekt, damit spaeter Code von dort uebernommen werden kann.
@@ -24,7 +24,7 @@ phase_listening: "2"
 phase_thinking: "3"
 phase_replying: "4"
 # Ergebnisanzeige statt Balken: ein Messwert oder ein Haken. Welches von
-# beidem, entscheidet result_kind (packages/voice.yaml) aus dem Antworttext.
+# beidem, entscheidet result_kind (packages/common/voice.yaml) aus dem Antworttext.
 phase_result: "5"
 phase_not_ready: "10"
 phase_error: "11"
@@ -74,7 +74,7 @@ mic_cycle_steps: "22"
 # Der Takt ist dot_step_time * dot_cycle_steps = ein kompletter Durchlauf.
 #
 # Die Gruppe ist genau so breit wie das Mikrofon-Icon hoch ist (216 px, siehe
-# font_icon in packages/ui.yaml): 2 * dot_gap + dot_size_max = 158 + 58 = 216.
+# font_icon in packages/display/ui.yaml): 2 * dot_gap + dot_size_max = 158 + 58 = 216.
 # Wer font_icon aendert, muss dot_gap mitziehen.
 dot_size: "42"
 dot_size_max: "58"
@@ -90,7 +90,7 @@ dot_cycle_steps: "12"
 #
 # Die Hoehe laeuft als angehobene Kosinuswelle zwischen bar_size_min und
 # bar_size_max, jeder Balken ein Fuenftel Zyklus versetzt; die Amplitude ist
-# zur Mitte hin am groessten (Skala im Lambda in packages/ui.yaml), damit die
+# zur Mitte hin am groessten (Skala im Lambda in packages/display/ui.yaml), damit die
 # Gruppe rund im Display sitzt. Ein Zyklus dauert
 # bar_step_time * bar_cycle_steps = 40ms * 20 = 800ms.
 bar_width: "24"
@@ -104,7 +104,7 @@ bar_cycle_steps: "20"
 # Wie lange ein Ergebnis (Messwert oder Haken) nach dem Ende der
 # Sprachausgabe stehen bleibt. Die fuenf Balken der Sprachausgabe bekommen
 # diese Nachlaufzeit bewusst *nicht*: sie sind die Visualisierung des Tons
-# und enden mit ihm - siehe end_session in packages/voice.yaml.
+# und enden mit ihm - siehe end_session in packages/common/voice.yaml.
 result_hold_time: 3s
 
 # Messwertanzeige (page_main, phase_result, result_kind == 1): Zahl oben,
@@ -115,7 +115,7 @@ result_hold_time: 3s
 # Ersetzt die fruehere Reihen-Anordnung mit einem Icon *ueber* der Zahl, das
 # aus der Einheit erschlossen wurde (Thermometer, Blitz, ...). Dieses Design
 # braucht kein Icon mehr - deshalb muss keine Einheit mehr vorab auf ein Icon
-# festgelegt werden, jede von der Erkennung in packages/voice.yaml gelieferte
+# festgelegt werden, jede von der Erkennung in packages/common/voice.yaml gelieferte
 # Einheit laesst sich einfach als Text anzeigen.
 result_divider_width: "47"
 result_divider_height: "2"
@@ -128,7 +128,7 @@ result_unit_letter_space: "5"
 # Geraet wirkte der Messwert damit deutlich kleiner und nicht mittig, als das
 # Mockup vorgab. 150 px ist bewusst NICHT fuer den kuerzesten Fall gewaehlt
 # (eine runde Zahl wie "22"), sondern fuer den Regelfall mit einer
-# Nachkommastelle ("22,4"), da on_tts_start (packages/voice.yaml) den Wert
+# Nachkommastelle ("22,4"), da on_tts_start (packages/common/voice.yaml) den Wert
 # immer auf eine Nachkommastelle rundet und anzeigt - "22" allein kommt gar
 # nicht mehr vor. Nach den echten Zeichenbreiten aus der Figtree-Bold-Datei
 # (kein Tabellensatz, "0" ist breiter als "1") passt selbst der breiteste
@@ -138,7 +138,7 @@ result_value_font_size: "150"
 
 # Icon-Groesse der optionalen Wetteranzeige (result_kind == 3, box_weather in
 # ui.yaml, gefuellt ueber die API-Aktion show_weather -> stage_weather in
-# packages/voice.yaml). Kleiner als font_icon (216 px, dort fest auf die
+# packages/common/voice.yaml). Kleiner als font_icon (216 px, dort fest auf die
 # Statusicons in der Bildschirmmitte ausgelegt) und kleiner als der Messwert
 # selbst, weil hier zusaetzlich Zahl, Trennlinie und Einheit darunter Platz
 # brauchen - Ueberschlagsrechnung 96 (Icon) + 18 (Gap) + 150 (Zahl) + 2
@@ -148,7 +148,7 @@ result_value_font_size: "150"
 weather_icon_font_size: "96"
 
 # Timer. Home Assistant schickt Timer-Ereignisse von sich aus an den
-# Satelliten (on_timer_* in packages/voice.yaml) - dafuer braucht es keine
+# Satelliten (on_timer_* in packages/common/voice.yaml) - dafuer braucht es keine
 # Automation in HA. Waehrend ein Timer laeuft, liegt ein Ring am
 # Bildschirmrand, der sich im Sekundentakt leert; er haengt im top_layer von
 # LVGL und ist deshalb auf jeder Seite sichtbar, auch im Standby.
@@ -204,18 +204,18 @@ timer_sound_repeat: 3.2s
 timer_ring_timeout: 5s
 
 # Standby heisst aus: ohne Beruehrung schaltet sleep_display
-# (packages/ui.yaml) das Display nach einer einstellbaren Zeit komplett ab -
+# (packages/display/ui.yaml) das Display nach einer einstellbaren Zeit komplett ab -
 # leere Seite page_off *und* Helligkeit 0. Eine gedimmte Zwischenstufe gibt es
 # bewusst nicht mehr; auf AMOLED waere eine dauerhaft gedimmte Uhr der einzige
 # staendig leuchtende Inhalt.
 #
 # Diese Zeit stand frueher hier als Substitution standby_timeout (nur per
 # Neubau aenderbar) und ist jetzt die HA-Entity num_standby_timeout
-# (packages/settings.yaml) - so lange ist die Uhr bzw. das Zifferblatt nach
+# (packages/display/settings.yaml) - so lange ist die Uhr bzw. das Zifferblatt nach
 # einem Tippen zu sehen, zur Laufzeit einstellbar.
 #
 # Zwei Stufen, wenn der Bildschirm an ist, beide als HA-Entity in
-# packages/settings.yaml und nicht mehr hier als Substitution: der echte
+# packages/display/settings.yaml und nicht mehr hier als Substitution: der echte
 # Standby (Uhr, Zifferblatt, wartendes Gesicht) laeuft auf
 # num_standby_brightness, alles andere Sichtbare (Zuhoeren, Verarbeitung,
 # Antwort, Fehler, Hinweis, klingelnder Timer) auf num_display_brightness
@@ -232,7 +232,7 @@ timer_ring_timeout: 5s
 # ueber sel_standby_page auf der Web-Bedienseite.
 #
 # dial_radius, dial_mark_len und dial_num_radius beschreiben die Marken, die
-# update_dial (packages/ui.yaml) zur Laufzeit setzt. Die 60 festen Striche
+# update_dial (packages/display/ui.yaml) zur Laufzeit setzt. Die 60 festen Striche
 # und die zwoelf Ziffern sind mit denselben Werten erzeugt worden und stehen
 # als Literale im YAML - wer hier dreht, muss sie neu erzeugen. Die Formel
 # dafuer steht im Kopfkommentar von page_dial.
@@ -299,12 +299,12 @@ face_tongue_h: "34"
 face_tongue_dy: "124"
 # Schlafmuetze (Paket 4, "Gute-Nacht-Miene fuers Gesicht", nur ausgeloest
 # durch die Antwort des eigenen "Gute Nacht"-Skripts in Home Assistant -
-# result_kind == 4, siehe on_tts_start in packages/voice.yaml). Zwei feste
+# result_kind == 4, siehe on_tts_start in packages/common/voice.yaml). Zwei feste
 # Formen statt einer echten Kegelform, die LVGLs einheitlicher Eckenradius
 # nicht hergibt: ein Bund quer ueber die Stirn (face_cap_band_*) plus ein
 # Bommel seitlich-tiefer (face_cap_pom_*) als Andeutung der schlaff
 # haengenden Spitze. Beide sitzen ueber den Augen (face_eye_dy) und sind nur
-# waehrend der Anzeige sichtbar, siehe packages/ui.yaml.
+# waehrend der Anzeige sichtbar, siehe packages/display/ui.yaml.
 face_cap_band_w: "200"
 face_cap_band_h: "30"
 face_cap_band_radius: "15"
@@ -315,7 +315,7 @@ face_cap_pom_dx: "90"
 face_cap_pom_dy: "128"
 # Zuhoeren (blau) und Verarbeitung (orange) faerben Augen, Mund und Zunge
 # direkt ein (siehe die Farbwahl im `if (phase != last_phase)`-Zweig,
-# packages/ui.yaml) - Ersatz fuer das fruehere Fragezeichen beim Denken, das
+# packages/display/ui.yaml) - Ersatz fuer das fruehere Fragezeichen beim Denken, das
 # als zu unruhig empfunden wurde. Sonst gilt wieder color_face.
 #
 # Eine separate farbige "Wolke" hinter dem Gesicht (eigenes Objekt, nur
@@ -340,20 +340,23 @@ face_glow_opa: 55%
 # solange page_face vorne liegt.
 face_step_time: 33ms
 
-# Wartezeit nach einem Tipp, bevor detect_tap (packages/ui.yaml) ihn als
+# Wartezeit nach einem Tipp, bevor detect_tap (packages/display/ui.yaml) ihn als
 # "single_press" an Home Assistant meldet statt auf einen zweiten Tipp zu
 # warten. Bekannt aus mobilen Betriebssystemen als Doppeltipp-Fenster.
 double_tap_window: 350ms
 # Mindestweg (in Pixeln auf dem 466x466-Display) fuer ein horizontales
 # Wischen zum Blaettern zwischen den Standby-Seiten (sw_swipe_standby_page in
-# packages/settings.yaml, ausgewertet in on_touch_release in packages/ui.yaml).
+# packages/display/settings.yaml, ausgewertet in on_touch_release in packages/display/ui.yaml).
 swipe_min_distance: "60"
 
-# Firmware-Update ueber Home Assistant (packages/update.yaml). Kein
+# Firmware-Update ueber Home Assistant (packages/common/update.yaml). Kein
 # Bedienelement am Geraet - Anzeige und
 # "Installieren"-Knopf laufen ausschliesslich ueber HAs eigenes
 # Update-Dashboard. Keine CNAME im Repo -> die Standard-GitHub-Pages-Adresse.
-update_manifest_url: "https://mohoel.github.io/home-assistant-voice-display/ota-manifest.json"
+# Jede Geraetedatei setzt `variant` selbst; daran haengt, dass sich jede
+# Variante nur ihre eigene Firmware holt. Bewusst nicht ${name}: den darf man
+# beim lokalen Bauen frei waehlen.
+update_manifest_url: "https://mohoel.github.io/home-assistant-voice-display/firmware/${variant}/ota-manifest.json"
 # Default von update: http_request waere ohnehin 6h - hier trotzdem explizit
 # als Erweiterungspunkt, falls das mal haeufiger geprueft werden soll.
 update_check_interval: 6h

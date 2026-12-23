@@ -1,7 +1,7 @@
 # Display-Teil des Waveshare ESP32-S3-Touch-AMOLED-1.75: QSPI-Display,
 # Helligkeit, Touch. Der Touchcontroller sitzt auf dem AMOLED-Modul und
-# faellt mit ihm weg - deshalb steht er hier und nicht in packages/board.yaml.
-# I2C, Audio und AXP2101 stehen in packages/board.yaml.
+# faellt mit ihm weg - deshalb steht er hier und nicht in packages/waveshare/board.yaml.
+# I2C, Audio und AXP2101 stehen in packages/waveshare/board.yaml.
 # Pins verifiziert gegen das Waveshare-BSP
 # (components/esp32_s3_touch_amoled_1_75/include/bsp/esp32_s3_touch_amoled_1_75.h)
 # und die ESPHome-Device-Seite.
@@ -27,7 +27,7 @@ display:
     # Achtung, historische Fehldiagnose: dieses offset_width: 6 war NICHT die
     # Ursache des verschobenen Rings. Der Wechsel aufs Board-Modell wurde
     # dafuer geflasht und aenderte am Symptom nichts; die echte Ursache lag
-    # im LVGL-Codegen und ist in packages/ui.yaml dokumentiert. Das Modell
+    # im LVGL-Codegen und ist in packages/display/ui.yaml dokumentiert. Das Modell
     # bleibt trotzdem, weil es sachlich richtig und wartungsaermer ist.
     model: WAVESHARE-ESP32-S3-TOUCH-AMOLED-1.75
     spi_id: bus_qspi
@@ -60,10 +60,10 @@ display:
 # - display_level: die eigentliche Dimmung. internal: true - dieses Licht
 #   taucht in Home Assistant nicht auf. Es gab hier einmal eine einzelne
 #   dimmbare Entity fuer beides, und ihr Helligkeitsregler war fuer einen
-#   Nutzer wertlos: jeder Phasenwechsel in packages/ui.yaml ueberschreibt den
+#   Nutzer wertlos: jeder Phasenwechsel in packages/display/ui.yaml ueberschreibt den
 #   Wert binnen Millisekunden wieder, der Regler "springt" nur. Die echten,
 #   von Hand sinnvoll einstellbaren Helligkeiten sind seither die beiden
-#   HA-Number-Entities in packages/settings.yaml: num_standby_brightness fuer
+#   HA-Number-Entities in packages/display/settings.yaml: num_standby_brightness fuer
 #   den echten Standby (Uhr, Zifferblatt, wartendes Gesicht) und
 #   num_display_brightness ("Displayhelligkeit") fuer alles Sichtbare
 #   darueber hinaus - Zuhoeren, Verarbeitung, Antwort, Fehler, Hinweis,
@@ -96,7 +96,7 @@ output:
 
 light:
   # Physische Dimmung, nicht in Home Assistant sichtbar (internal: true,
-  # siehe Begruendung oben). Alle Aufrufer stehen in packages/ui.yaml.
+  # siehe Begruendung oben). Alle Aufrufer stehen in packages/display/ui.yaml.
   - platform: monochromatic
     id: display_level
     internal: true
@@ -113,13 +113,13 @@ light:
     name: "Display"
     output: out_display_power
     restore_mode: ALWAYS_ON
-    # Der Standby (sleep_display in packages/ui.yaml) schaltet das Licht ganz
+    # Der Standby (sleep_display in packages/display/ui.yaml) schaltet das Licht ganz
     # aus und legt die leere page_off vor. Wer es danach aus Home Assistant
     # heraus wieder einschaltet, saehe sonst einen hellen, leeren Bildschirm -
     # und nichts wuerde ihn je wieder ausschalten, weil der Rueckweg sonst nur
     # ueber on_idle fuehrt und das eine Beruehrung braucht. Deshalb hier
     # zusaetzlich standby_return, das nach num_standby_timeout
-    # (packages/settings.yaml) von selbst wieder ausschaltet.
+    # (packages/display/settings.yaml) von selbst wieder ausschaltet.
     #
     # Die geraeteeigenen Weckwege laufen hier bewusst ins Leere: wake_display
     # und on_screen_touch schalten die Seite *vor* dem Einschalten um, page_off
@@ -169,7 +169,7 @@ touchscreen:
     # Wischgeste reagieren on_screen_touch und detect_tap sofort beim
     # Aufsetzen. Liegt dagegen bereits eine Standby-Seite (Clock, Dial, Face)
     # offen und sw_swipe_standby_page ist aktiv, wartet die Entscheidung bis
-    # zum Loslassen (on_release -> on_touch_release in packages/ui.yaml),
+    # zum Loslassen (on_release -> on_touch_release in packages/display/ui.yaml),
     # damit ein horizontales Wischen die Seite wechselt statt den Bildschirm
     # sofort beim ersten Kontakt auszuschalten.
     on_touch:
@@ -207,7 +207,7 @@ touchscreen:
 
 # Meldet einfachen und doppelten Tipp auf den Bildschirm an Home Assistant -
 # wie bei einem smarten Schalter mit Klick-Events. Ausgeloest von detect_tap
-# (packages/ui.yaml), das beide Gesten an der Zeit zwischen zwei Beruehrungen
+# (packages/display/ui.yaml), das beide Gesten an der Zeit zwischen zwei Beruehrungen
 # unterscheidet. Ersetzt die frühere Gedrückthalten-Geste zur Konfigurations-
 # seite; die Geräteadresse zeigt Home Assistant am Geräteeintrag ohnehin an.
 event:

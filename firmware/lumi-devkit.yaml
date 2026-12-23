@@ -1,37 +1,35 @@
-# Lumi Radar - displayloser Sprachassistent mit Praesenzradar, gedacht fuers
-# Badezimmer. Eigene Hardware, nicht das Waveshare-Board:
+# Lumi DevKit - displayloser Sprachassistent auf eigener Hardware statt des
+# Waveshare-Boards:
 #
 #   ESP32-S3-DevKitC-1 N16R8 (Klon), INMP441 (Mikrofon), MAX98357A
-#   (Verstaerker) an zwei getrennten I2S-Bussen, LD2410C (Radar, UART),
-#   WS2812-Ring mit 8 LEDs an GPIO21. Stromversorgung nur ueber USB-C am ESP
-#   (5 V / 2 A), Loetbruecke IN-OUT geschlossen.
+#   (Verstaerker) an zwei getrennten I2S-Bussen, WS2812-Ring mit 8 LEDs an
+#   GPIO21. Stromversorgung nur ueber USB-C am ESP (5 V / 2 A), Loetbruecke
+#   IN-OUT geschlossen.
 #
-# Wie lumi-headless.yaml eine reine Offline-Variante: lokal auf dem Mac
-# gebaut, per USB bzw. `esphome run lumi-radar.yaml ...` geflasht, nicht im
-# Release-Workflow, nicht auf der Browser-Flash-Seite, ohne
-# packages/update.yaml (dessen Manifest zeigt auf die Display-Firmware).
+# lumi-radar.yaml baut hierauf auf und ergaenzt nur den Praesenzmelder. Wer
+# hier etwas aendert, aendert also beide Varianten.
 #
-# Geteilt: packages/wifi.yaml, packages/voice.yaml, packages/headless/ui.yaml
-# und packages/headless/led_ring.yaml, alle unveraendert. Eigen sind
-# packages/radar/core.yaml (Board ohne RTC), packages/radar/board.yaml
-# (Audio) und packages/radar/radar.yaml (LD2410C).
+# Geteilt: packages/common/ und packages/headless/, alle unveraendert. Eigen
+# sind packages/devkit/core.yaml (Board ohne RTC) und
+# packages/devkit/board.yaml (Audio).
 
 substitutions:
-  <<: !include common-substitutions.yaml
-  name: lumi-radar
-  friendly_name: Lumi Radar
+  <<: !include packages/common/substitutions.yaml
+  variant: lumi-devkit
+  name: lumi-devkit
+  friendly_name: Lumi DevKit
 
   led_ring_pin: GPIO21
   led_ring_count: "8"
 
 packages:
-  core: !include packages/radar/core.yaml
-  wifi: !include packages/wifi.yaml
-  board: !include packages/radar/board.yaml
-  voice: !include packages/voice.yaml
+  core: !include packages/devkit/core.yaml
+  wifi: !include packages/common/wifi.yaml
+  board: !include packages/devkit/board.yaml
+  voice: !include packages/common/voice.yaml
   ui: !include packages/headless/ui.yaml
   led_ring: !include packages/headless/led_ring.yaml
-  radar: !include packages/radar/radar.yaml
+  update: !include packages/common/update.yaml
 
 # ------------------------------------------------------------ Mikrofon
 # Der INMP441 ist mono. voice.yaml gibt voice_assistant zwei Kanaele des

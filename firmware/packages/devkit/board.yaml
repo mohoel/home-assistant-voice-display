@@ -1,17 +1,17 @@
-# Platine der Radar-Variante (lumi-radar.yaml): ESP32-S3-DevKitC-1 N16R8
+# Platine der DevKit-Varianten (lumi-devkit.yaml, lumi-radar.yaml): ESP32-S3-DevKitC-1 N16R8
 # (Klon) mit diskreten Bausteinen statt des Waveshare-Boards.
 #
 #   INMP441    I2S-MEMS-Mikrofon, 3,3 V   SCK GPIO4, WS GPIO5, SD GPIO6
 #   MAX98357A  I2S-Verstaerker, 5 V       BCLK GPIO7, LRC GPIO15, DIN GPIO16
 #
-# Das Radar (UART) steht in packages/radar/radar.yaml, der LED-Ring kommt
+# Das Radar (UART) steht in packages/devkit/radar.yaml, der LED-Ring kommt
 # unveraendert aus packages/headless/led_ring.yaml (Pin per Substitution).
 #
 # Gemieden: GPIO26-37 (Flash/Octal-PSRAM), GPIO0/3/45/46 (Strapping),
 # GPIO19/20 (native USB), GPIO43/44 (UART0, Logger), GPIO48 (Onboard-RGB laut Plan).
 #
-# Stellt dieselben IDs bereit wie packages/board.yaml - mic, spk, media_out,
-# snd_timer, snd_confirm, on_battery -, damit packages/voice.yaml
+# Stellt dieselben IDs bereit wie packages/waveshare/board.yaml - mic, spk, media_out,
+# snd_timer, snd_confirm, on_battery -, damit packages/common/voice.yaml
 # unveraendert bleibt.
 
 # ------------------------------------------------------------------ Audio ---
@@ -29,7 +29,7 @@ i2s_audio:
 
 # INMP441: L/R liegt auf GND, also linker Kanal. Er liefert 24 Bit in einem
 # 32-Bit-Slot - deshalb 32bit hier; die Mikrofonquellen in voice.yaml
-# wandeln auf 16 Bit. Mono, also gibt es nur Kanal 0 (lumi-radar.yaml
+# wandeln auf 16 Bit. Mono, also gibt es nur Kanal 0 (lumi-devkit.yaml
 # ersetzt deshalb die Zwei-Kanal-Quelle von voice_assistant).
 # Bleibt das Mikrofon stumm, zuerst channel: right probieren - beim S3 sind
 # links/rechts bei manchen IDF-Staenden vertauscht.
@@ -55,10 +55,10 @@ speaker:
     sample_rate: 48000
     bits_per_sample: 16bit
     channel: mono
-    # Wie in packages/board.yaml: 500 ms gegen WLAN-Jitter beim TTS-Stream.
+    # Wie in packages/waveshare/board.yaml: 500 ms gegen WLAN-Jitter beim TTS-Stream.
     buffer_duration: 500ms
 
-# Wie packages/board.yaml (Begruendungen dort), nur ohne Codec. Dieselben
+# Wie packages/waveshare/board.yaml (Begruendungen dort), nur ohne Codec. Dieselben
 # Grenzen wie dort. Ein Knarzen am 21.11.2026 lag nicht an der Lautstaerke,
 # sondern an einer zu schwachen 5-V-Versorgung (gleichzeitig zeigte der Ring
 # nur Rot und das Radar sendete nichts); eine Grenze von 0.6 half nicht und
@@ -119,7 +119,7 @@ esphome:
 # fest an der Versorgung. Abhilfe nur mechanisch (abkleben, ausloeten).
 
 # Kein Akku, kein PMU - das Geraet laeuft immer am Netz. Das Global bleibt,
-# weil packages/board.yaml es bereitstellt und kuenftige Logik in
+# weil packages/waveshare/board.yaml es bereitstellt und kuenftige Logik in
 # voice.yaml darauf pruefen soll (geplanter Batteriesparmodus).
 globals:
   - id: on_battery

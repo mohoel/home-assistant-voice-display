@@ -10,7 +10,7 @@
 # HTTP-Anfragen mehr ausser dem captive_portal im AP-Fallback.
 #
 # Farben sind keine Einstellung: Symbol- und Akzentfarben stehen als
-# Substitutions in common-substitutions.yaml und sind reine Compile-Zeit-Werte. Eine
+# Substitutions in packages/common/substitutions.yaml und sind reine Compile-Zeit-Werte. Eine
 # Aenderung braucht immer einen Neubau - genau deshalb kam die Bedienseite ohne
 # Farbfelder aus und war am Ende nur noch eine zweite Oberflaeche fuer diese
 # beiden Selects.
@@ -57,7 +57,7 @@ select:
   # "Gesicht" ist mehr als eine Standby-Seite: die Auswahl ersetzt zusaetzlich
   # die drei Phasenanimationen auf page_main (Mikrofon, Punkte, Balken) durch
   # dasselbe Gesicht. Bei "Uhr" und "Zifferblatt" bleibt es bei den bisherigen
-  # Animationen. Ausgewertet wird das in wake_display (packages/ui.yaml).
+  # Animationen. Ausgewertet wird das in wake_display (packages/display/ui.yaml).
   #
   # Solange ein Timer laeuft, sticht der Countdown alle drei aus - dann zeigt
   # der Standby immer page_standby, siehe show_standby_page.
@@ -104,7 +104,7 @@ select:
                   - script.execute: show_standby_page
 
   # Sprache der Datumszeile auf der Uhr-Standby-Seite (update_clock in
-  # packages/ui.yaml). Schaltet bei sichtbarer page_standby sofort um;
+  # packages/display/ui.yaml). Schaltet bei sichtbarer page_standby sofort um;
   # update_clock prueft selbst auf !timer_active, ueberschreibt also keinen
   # laufenden Timernamen.
   - platform: template
@@ -132,7 +132,7 @@ select:
 number:
   # Standby-Zeit in Sekunden: so lange bleibt Uhr/Zifferblatt/Gesicht nach
   # einem Tippen sichtbar, bevor sleep_display den Bildschirm ganz ausschaltet
-  # (packages/ui.yaml). War frueher die Substitution standby_timeout und damit
+  # (packages/display/ui.yaml). War frueher die Substitution standby_timeout und damit
   # nur per Neubau aenderbar; ausgewertet wird der Wert jetzt zur Laufzeit an
   # den beiden Stellen, die vorher ${standby_timeout} nutzten: der
   # on_idle-Trigger von LVGL und der delay in standby_return. Beide nehmen
@@ -156,7 +156,7 @@ number:
   # (phase_idle) sowie die passiven Statusicons fuer Stummschaltung und
   # fehlende Verbindung (phase_muted/phase_not_ready). Ausgewertet in
   # update_ui, on_screen_touch (Tippen aus dem Standby heraus) und im
-  # on_turn_on-Zweig von display_brightness (packages/hardware.yaml, wenn
+  # on_turn_on-Zweig von display_brightness (packages/display/hardware.yaml, wenn
   # Home Assistant den Bildschirm manuell wieder einschaltet).
   # light.turn_on/brightness ist templatable und erwartet dabei einen float
   # zwischen 0.0 und 1.0, keinen Prozentstring.
@@ -183,7 +183,7 @@ number:
 
   # Helligkeit von allem Sichtbaren ausser dem Standby: Zuhoeren, Verarbeitung,
   # Antwort, Fehler, Hinweis, klingelnder Timer - ausgewertet in wake_display
-  # (packages/ui.yaml), der einzigen Stelle, die all diese Phasen aufweckt.
+  # (packages/display/ui.yaml), der einzigen Stelle, die all diese Phasen aufweckt.
   # Ersetzt die fruehere Substitution active_brightness (fest 100 %, nur
   # waehrend des Zuhoerens): die galt nur fuer eine einzelne Phase und war
   # nicht zur Laufzeit aenderbar, alle anderen wachen Phasen fielen mangels

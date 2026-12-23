@@ -1,19 +1,17 @@
 # Basis der Variante ohne Display: SoC, API, OTA, Zeit, Diagnose.
 #
-# Abgeleitet von packages/core.yaml. Entfallen ist alles, was LVGL braucht
-# (die Minutentakte fuer Uhr und Zifferblatt, boot_done/apply_rotation),
-# sowie die Update-Entity (siehe lumi-headless.yaml, warum
-# packages/update.yaml hier fehlt). SoC, PSRAM, Logger und RTC sind
-# identisch zu packages/core.yaml - es ist dasselbe Board.
+# Abgeleitet von packages/display/core.yaml. Entfallen ist alles, was LVGL braucht
+# (die Minutentakte fuer Uhr und Zifferblatt, boot_done/apply_rotation). SoC, PSRAM, Logger und RTC sind
+# identisch zu packages/display/core.yaml - es ist dasselbe Board.
 
 esphome:
   name: ${name}
   friendly_name: ${friendly_name}
-  # Aus demselben Grund wie in packages/core.yaml: mehrere Geraete aus
+  # Aus demselben Grund wie in packages/display/core.yaml: mehrere Geraete aus
   # derselben Firmware bekommen zur Laufzeit einen eindeutigen Hostnamen
   # (lumi-headless-a0d0a8.local).
   name_add_mac_suffix: true
-  # Der CST9217-Grund aus packages/core.yaml gilt hier nicht, aber voice.yaml
+  # Der CST9217-Grund aus packages/display/core.yaml gilt hier nicht, aber voice.yaml
   # ist nur gegen diesen Stand getestet.
   min_version: 2026.7.0
   # Eigener Projektname, damit Home Assistant die Variante nicht fuer ein
@@ -22,7 +20,7 @@ esphome:
     name: mohoel.lumi-headless
     version: ${project_version}
   on_boot:
-    # Zeit aus der RTC uebernehmen, wie in packages/core.yaml (Begruendung
+    # Zeit aus der RTC uebernehmen, wie in packages/display/core.yaml (Begruendung
     # dort) - sonst kennt das Geraet die Uhrzeit erst nach der ersten
     # API-Verbindung bzw. nach 15 min.
     - priority: -100
@@ -83,7 +81,7 @@ ota:
   - platform: esphome
     password: !secret ota_password
 
-# Wie in packages/core.yaml, nur ohne den Minutentakt fuer Uhr und
+# Wie in packages/display/core.yaml, nur ohne den Minutentakt fuer Uhr und
 # Zifferblatt - es gibt nichts mehr, das ihn anzeigt.
 time:
   - platform: homeassistant

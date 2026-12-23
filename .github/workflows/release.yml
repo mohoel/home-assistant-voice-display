@@ -1,42 +1,39 @@
 name: Firmware-Release
 
-# Baut die Firmware ausschliesslich bei getaggten Versionen (v*.*.*) und
-# haengt firmware.factory.bin als Release-Asset an - passend zur Regel aus
-# der README. Kompiliert wird lumi.yaml mit den Platzhalter-Werten aus
-# secrets.public.yaml - die Firmware kompiliert bewusst keine WLAN-SSID ein
-# (siehe packages/wifi.yaml), das Netz traegt jedes Geraet spaeter selbst per
-# Improv oder Captive Portal ein.
+# Baut bei getaggten Versionen (v*.*.*) alle Firmware-Varianten und
+# veroeffentlicht sie gemeinsam. Die Varianten stehen in der Matrix unten;
+# jede entspricht einer Geraetedatei firmware/<variante>.yaml und einem Ordner
+# docs/firmware/<variante>/. Kompiliert wird mit den Platzhalter-Werten aus
+# firmware/secrets.public.yaml - die Firmware enthaelt bewusst keine
+# WLAN-SSID (siehe firmware/packages/common/wifi.yaml).
 #
-# Zusaetzlich zum Release-Asset wird dieselbe Datei nach docs/ committet:
-# GitHub-Release-Assets senden kein Access-Control-Allow-Origin, ein
-# fetch() von der Pages-Seite darauf scheitert im Browser immer mit
-# "Failed to fetch" (CORS), unabhaengig vom Tag-Stand. manifest.json
-# referenziert deshalb einen relativen, same-origin Pfad statt der
-# Release-URL. Der ?v=-Parameter am manifest-Attribut in docs/index.html
-# wird dabei auf den Tag-Namen gesetzt, damit GitHub Pages' eigener
-# Cache (Cache-Control: max-age=600) nach einem Release nie eine
-# veraltete manifest.json/firmware.factory.bin ausliefert.
+# Schlaegt eine Variante fehl, erscheint gar nichts: der Job "publish" haengt
+# an allen Builds. So tragen immer alle Varianten dieselbe Version.
 #
-# Manuelles Anstossen (workflow_dispatch) dient nur dem Testen des Builds
-# ohne einen Tag zu setzen - dabei wird kein Release veroeffentlicht und
-# auch nichts nach docs/ committet.
+# Je Variante landen in docs/firmware/<variante>/:
+#   manifest.json         Browser-Flash (ESP Web Tools), von Hand gepflegt
+#   firmware.factory.bin  Image fuer den Browser-Flash
+#   ota-manifest.json     Selbst-Update ueber Home Assistants Update-Entity
+#   firmware.ota.bin      Image fuer das Selbst-Update
 #
-# Zusaetzlich zu firmware.factory.bin/manifest.json (Browser-Flash) erzeugt
-# dieser Workflow docs/firmware.ota.bin + docs/ota-manifest.json fuer die
-# Selbst-Installation ueber Home Assistants normale Update-Entity
-# (packages/update.yaml, update:/ota: platform: http_request) - kein
-# Bedienelement am Geraet, HA ruft das Manifest selbst periodisch ab und
-# zeigt "Installieren" in seinem eigenen Update-Dashboard. Andere Schema,
-# anderer Zweck als manifest.json/parts: (das ist fuer den einmaligen
-# Browser-Flash per ESP Web Tools). Dieselbe same-origin-Begruendung wie oben
-# gilt auch hier - deshalb landet auch dieses Manifest in docs/, nicht nur am
-# Release.
+# Warum nach docs/ und nicht nur ans Release: GitHub-Release-Assets senden
+# kein Access-Control-Allow-Origin, ein fetch() von der Pages-Seite darauf
+# scheitert im Browser immer an CORS. FIRMWARE_VERSION in docs/index.html wird
+# auf den Tag gesetzt und haengt als ?v= am Manifest, damit der Pages-Cache
+# (max-age=600) nach einem Release keine alten Dateien liefert.
 #
-# WICHTIG: "version" in ota-manifest.json muss exakt der einkompilierten
-# ${project_version} entsprechen (common-substitutions.yaml), nicht dem
-# Tag-Namen mit "v"-Praefix - Home Assistant vergleicht als reinen String.
-# Vor jedem Tag also erst project_version anpassen und committen, dann erst
-# taggen.
+# docs/ota-manifest.json (ohne Unterordner) MUSS bleiben: alle Display-Geraete
+# bis einschliesslich v0.5.16 fragen genau diese Adresse ab. Ohne sie bekaemen
+# sie nie wieder ein Update. Neuere Firmware nutzt den Unterordner.
+#
+# WICHTIG: Home Assistant vergleicht "version" als reinen String mit der
+# einkompilierten ${project_version}
+# (firmware/packages/common/substitutions.yaml). Vor jedem Tag also erst
+# project_version anpassen und committen, dann taggen. Der erste Schritt
+# bricht ab, wenn beides nicht zusammenpasst.
+#
+# Manuelles Anstossen (workflow_dispatch) testet nur den Build, es wird
+# nichts veroeffentlicht.
 
 on:
   push:
@@ -45,15 +42,30 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      matrix:
+        variante: [lumi, lumi-headless, lumi-devkit, lumi-radar]
+    defaults:
+      run:
+        working-directory: firmware
     steps:
       - name: Repo auschecken
         uses: actions/checkout@v4
+
+      - name: Tag gegen project_version pruefen
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(sed -n 's/^project_version: "\(.*\)"$/\1/p' packages/common/substitutions.yaml)
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::project_version ist ${version}, der Tag aber ${GITHUB_REF_NAME}"
+            exit 1
+          fi
 
       - name: Python einrichten
         uses: actions/setup-python@v5
@@ -70,58 +82,82 @@ jobs:
         run: cp secrets.public.yaml secrets.yaml
 
       - name: Firmware kompilieren
-        run: esphome compile lumi.yaml
+        run: esphome compile ${{ matrix.variante }}.yaml
 
-      - name: Firmware-Datei einsammeln
-        run: cp .esphome/build/lumi/build/firmware.factory.bin firmware.factory.bin
-
-      - name: OTA-Manifest fuer die Selbst-Installation erzeugen
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Firmware-Dateien einsammeln
         run: |
-          cp .esphome/build/lumi/build/firmware.ota.bin firmware.ota.bin
-          md5=$(md5sum firmware.ota.bin | cut -d' ' -f1)
+          mkdir -p out
+          cp .esphome/build/${{ matrix.variante }}/build/firmware.factory.bin out/
+          cp .esphome/build/${{ matrix.variante }}/build/firmware.ota.bin out/
+
+      - name: Firmware-Dateien weiterreichen
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.variante }}
+          path: firmware/out/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: main auschecken
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Firmware aller Varianten holen
+        uses: actions/download-artifact@v4
+        with:
+          path: builds
+
+      - name: Dateien nach docs/ legen und Manifeste erzeugen
+        run: |
           version="${GITHUB_REF_NAME#v}"
-          cat > ota-manifest.json <<EOF
-          {
-            "name": "Lumi",
-            "version": "${version}",
-            "builds": [
-              {
-                "chipFamily": "ESP32-S3",
-                "ota": {
-                  "path": "firmware.ota.bin",
-                  "md5": "${md5}",
-                  "release_url": "https://github.com/${{ github.repository }}/releases/tag/${{ github.ref_name }}"
-                }
-              }
-            ]
+          release_url="https://github.com/${GITHUB_REPOSITORY}/releases/tag/${GITHUB_REF_NAME}"
+
+          # ota_manifest <name> <pfad relativ zum Manifest> <md5>
+          ota_manifest() {
+            jq -n --arg name "$1" --arg path "$2" --arg md5 "$3" \
+              --arg version "$version" --arg url "$release_url" \
+              '{name: $name, version: $version, builds: [{chipFamily: "ESP32-S3",
+                ota: {path: $path, md5: $md5, release_url: $url}}]}'
           }
-          EOF
+
+          mkdir -p assets
+          for quelle in builds/*/; do
+            variante=$(basename "$quelle")
+            ziel="docs/firmware/${variante}"
+            cp "${quelle}firmware.factory.bin" "${quelle}firmware.ota.bin" "$ziel/"
+            cp "${quelle}firmware.factory.bin" "assets/${variante}.factory.bin"
+            cp "${quelle}firmware.ota.bin" "assets/${variante}.ota.bin"
+            name=$(jq -r .name "$ziel/manifest.json")
+            md5=$(md5sum "$ziel/firmware.ota.bin" | cut -d' ' -f1)
+            ota_manifest "$name" firmware.ota.bin "$md5" > "$ziel/ota-manifest.json"
+            if [ "$variante" = lumi ]; then
+              # Alte Adresse fuer Geraete bis v0.5.16, siehe Kopfkommentar.
+              ota_manifest "$name" firmware/lumi/firmware.ota.bin "$md5" > docs/ota-manifest.json
+            fi
+          done
+          sed -i -E "s/FIRMWARE_VERSION = '[^']*'/FIRMWARE_VERSION = '${GITHUB_REF_NAME}'/" docs/index.html
 
       - name: Release veroeffentlichen
-        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            firmware.factory.bin
-            firmware.ota.bin
+          files: assets/*
           generate_release_notes: true
 
-      - name: Firmware same-origin nach docs/ committen (Browser-Flash + Selbst-Update)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: docs/ committen (Browser-Flash + Selbst-Update)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git fetch origin main
-          git checkout main
-          cp firmware.factory.bin docs/firmware.factory.bin
-          cp firmware.ota.bin docs/firmware.ota.bin
-          cp ota-manifest.json docs/ota-manifest.json
-          sed -i -E 's/manifest="manifest\.json(\?v=[^"]*)?"/manifest="manifest.json?v=${{ github.ref_name }}"/' docs/index.html
-          git add -f docs/firmware.factory.bin docs/firmware.ota.bin docs/ota-manifest.json docs/index.html
+          git add docs/firmware docs/ota-manifest.json docs/index.html
           if git diff --cached --quiet; then
             echo "docs/ unveraendert, kein Commit noetig"
           else
-            git commit -m "docs: Firmware und Cache-Busting auf ${{ github.ref_name }} aktualisieren"
+            git commit -m "docs: Firmware und Cache-Busting auf ${GITHUB_REF_NAME} aktualisieren"
             git push origin main
           fi

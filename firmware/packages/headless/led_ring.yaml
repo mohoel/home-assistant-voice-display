@@ -7,7 +7,7 @@
 #     ihren Zustand nie an.
 #   - Statusanzeige: Waehrend eines Sprachvorgangs (und bei Fehler, stumm,
 #     nicht bereit, Hinweis) legt sich die Anzeige darueber, immer in den
-#     festen Phasenfarben aus common-substitutions.yaml. Danach zeigt der Ring
+#     festen Phasenfarben aus packages/common/substitutions.yaml. Danach zeigt der Ring
 #     wieder genau die Lampe, so wie sie in HA steht - an oder aus.
 #   Schalter "LED Ring Status" schaltet nur die Statusanzeige ab (der Ring ist
 #   dann reine Lampe), "LED Ring Status Brightness" setzt ihre Helligkeit
@@ -22,7 +22,7 @@
 # saehe dann jeden Phasenwechsel als Zustandsaenderung der Lampe, und die
 # Farbe, die man dort einstellt, waere zugleich die der Statusanzeige.
 #
-# Phasen, immer in den festen Farben aus common-substitutions.yaml:
+# Phasen, immer in den festen Farben aus packages/common/substitutions.yaml:
 #   Zuhoeren      blau, der ganze Ring atmet (1,6 s)
 #   Verarbeitung  orange, ein Komet mit Schweif laeuft um (0,9 s)
 #   Antwort       gruen, zwei Wellen laufen um (0,7 s)
@@ -96,7 +96,7 @@ light:
                            (uint8_t) (c.b * f));
             };
             // Angehobene Kosinuswelle 0..1, wie bei Mikrofon, Punkten und
-            // Balken in packages/ui.yaml.
+            // Balken in packages/display/ui.yaml.
             auto welle = [t](uint32_t periode, float versatz) {
               const float p = (float) (t % periode) / (float) periode + versatz;
               return 0.5f - 0.5f * cosf(2.0f * (float) M_PI * p);

@@ -6,9 +6,9 @@
 # und die ESPHome-Device-Seite.
 #
 # Eigenes Package, weil es zwei Einstiegspunkte teilen: lumi.yaml (mit
-# Display, dazu packages/hardware.yaml) und lumi-headless.yaml (dasselbe
+# Display, dazu packages/display/hardware.yaml) und lumi-headless.yaml (dasselbe
 # Board mit abgezogenem AMOLED-Modul). Hier darf deshalb nichts stehen, das
-# Display, Touch oder LVGL braucht - das gehoert nach packages/hardware.yaml.
+# Display, Touch oder LVGL braucht - das gehoert nach packages/display/hardware.yaml.
 
 i2c:
   - id: bus_i2c
@@ -49,7 +49,7 @@ audio_dac:
 # selben I2S-Frame. Mit "left" ging das zweite ungenutzt verloren. Genau wie
 # im offiziellen home-assistant-voice-pe (dort i2s_mics mit channel: stereo)
 # liest dieser eine Mic-Component beide Kanaele; wer welchen Kanal daraus
-# will, entscheidet sich erst bei den Konsumenten (packages/voice.yaml):
+# will, entscheidet sich erst bei den Konsumenten (packages/common/voice.yaml):
 # micro_wake_word bleibt bei Kanal 0, voice_assistant bekommt beide.
 microphone:
   - platform: i2s_audio
@@ -95,7 +95,7 @@ media_player:
     # darueber, es wird also nichts resampelt. Gespielt werden sie ueber
     # media_player.speaker.play_on_device_media_file mit announcement: true,
     # damit sie denselben Weg nehmen wie die TTS-Antwort und sich nicht mit ihr
-    # um den I2S-Bus streiten. Die Skripte dazu stehen in packages/voice.yaml.
+    # um den I2S-Bus streiten. Die Skripte dazu stehen in packages/common/voice.yaml.
     #
     # Die Pfade sind relativ zum Verzeichnis von lumi.yaml, nicht zu
     # dieser Datei: cv.file_ loest ueber CORE.relative_config_path auf, und das
@@ -110,7 +110,7 @@ media_player:
     # aus Home Assistant (tts.speak, assist_satellite.announce/ask_question).
     # Dann laeuft gerade die Wake-Word-Erkennung und haelt den einzigen
     # I2S-Bus - der Lautsprecher bekaeme ihn nicht. announcement_guard
-    # (packages/voice.yaml) raeumt ihn und stellt danach wieder scharf.
+    # (packages/common/voice.yaml) raeumt ihn und stellt danach wieder scharf.
     #
     # Ohne Phasenpruefung, und das ist der Kern der Sache: hier stand einmal
     # eine auf phase_idle/phase_muted, und genau daran ist der erste Versuch
@@ -199,7 +199,7 @@ globals:
 # disabled_by_default, weil das Geraet im Normalbetrieb am Netzteil haengt und
 # ohne Akku isBatteryConnect() ohnehin dauerhaft false liefert (NAN). Wer
 # einen Akku nutzt, aktiviert die Entity in Home Assistant von Hand - derselbe
-# Schalter wie bei den uebrigen Diagnose-Entities in packages/core.yaml.
+# Schalter wie bei den uebrigen Diagnose-Entities in packages/display/core.yaml.
 sensor:
   - platform: template
     name: "Battery"

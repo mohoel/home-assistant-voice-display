@@ -1,21 +1,22 @@
 # Lumi - Home Assistant Voice Satellite fuer den Waveshare
 # ESP32-S3-Touch-AMOLED-1.75 (rundes AMOLED 466x466, CO5300 + CST9217).
 #
-# Die einzige Geraetedatei des Projekts: kompiliert von
+# Die Variante mit Display. Daneben gibt es lumi-headless.yaml,
+# lumi-devkit.yaml und lumi-radar.yaml; alle vier werden kompiliert von
 # .github/workflows/release.yml mit secrets.public.yaml und ueber die
 # Browser-Flash-Seite (docs/index.html) installiert.
 #
 # WLAN-Zugangsdaten sind bewusst nicht einkompiliert (siehe
-# packages/wifi.yaml): ohne einkompilierte SSID meldet das Geraet Improv
+# packages/common/wifi.yaml): ohne einkompilierte SSID meldet das Geraet Improv
 # gegenueber ehrlich "nicht eingerichtet" und zeigt im Browser sofort die
 # Netzwerkauswahl, statt gegen eine Platzhalter-SSID zu laufen, die nie
 # existiert. Genau daran haengt auch, dass sich das Geraet ueber Home
 # Assistants Update-Entity gefahrlos selbst neu flashen darf
-# (packages/update.yaml) - im Firmware-Image steckt kein Geheimnis, das
+# (packages/common/update.yaml) - im Firmware-Image steckt kein Geheimnis, das
 # dabei verloren gehen koennte.
 #
 # name ist zugleich mDNS-Hostname (lumi.local) und Name des Build-Ordners.
-# packages/core.yaml setzt zusaetzlich name_add_mac_suffix: true - dadurch
+# packages/display/core.yaml setzt zusaetzlich name_add_mac_suffix: true - dadurch
 # haengt jedes Geraet zur Laufzeit die letzten 6 Hexzeichen seiner eigenen
 # Chip-MAC an (z.B. lumi-a0d0a8.local). Mehrere aus derselben Browser-Flash-
 # Firmware geflashte Geraete kollidieren dadurch nicht mehr im Netz - jedes
@@ -25,16 +26,17 @@
 # CLAUDE.md.
 
 substitutions:
-  <<: !include common-substitutions.yaml
+  <<: !include packages/common/substitutions.yaml
+  variant: lumi
   name: lumi
   friendly_name: Lumi
 
 packages:
-  core: !include packages/core.yaml
-  wifi: !include packages/wifi.yaml
-  board: !include packages/board.yaml
-  hardware: !include packages/hardware.yaml
-  voice: !include packages/voice.yaml
-  ui: !include packages/ui.yaml
-  settings: !include packages/settings.yaml
-  update: !include packages/update.yaml
+  core: !include packages/display/core.yaml
+  wifi: !include packages/common/wifi.yaml
+  board: !include packages/waveshare/board.yaml
+  hardware: !include packages/display/hardware.yaml
+  voice: !include packages/common/voice.yaml
+  ui: !include packages/display/ui.yaml
+  settings: !include packages/display/settings.yaml
+  update: !include packages/common/update.yaml

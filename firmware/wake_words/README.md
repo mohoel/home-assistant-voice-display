@@ -8,7 +8,7 @@ komplett auf dem Gerät, genau wie Okay Nabu, Hey Jarvis und Hey Mycroft.
 | `hey_lumi.tflite` | das Modell (rund 135 KB) |
 | `hey_lumi.json` | Manifest für ESPHome: Schwelle, Fenster, Speicherbedarf |
 
-Eingebunden ist es in [`packages/voice.yaml`](../packages/voice.yaml), und
+Eingebunden ist es in [`packages/common/voice.yaml`](../packages/common/voice.yaml), und
 zwar bewusst als **letzter** Eintrag der Modellliste: ESPHome aktiviert ab
 Werk nur den ersten Eintrag. Neue Geräte starten deshalb weiter mit
 Okay Nabu, und auf bestehenden Geräten ändert sich nichts, bis jemand

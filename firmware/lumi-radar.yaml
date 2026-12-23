@@ -1,0 +1,16 @@
+# Lumi Radar - lumi-devkit.yaml plus Praesenzmelder (LD2410C am UART),
+# gedacht fuers Badezimmer. Hardware, Audio und LED-Ring stehen komplett in
+# lumi-devkit.yaml; hier kommt nur packages/devkit/radar.yaml dazu.
+#
+# Die Substitutions hier gewinnen gegen die gleichnamigen aus
+# lumi-devkit.yaml (beim Package-Merge schlaegt die aeussere Datei die
+# innere).
+
+substitutions:
+  variant: lumi-radar
+  name: lumi-radar
+  friendly_name: Lumi Radar
+
+packages:
+  devkit: !include lumi-devkit.yaml
+  radar: !include packages/devkit/radar.yaml

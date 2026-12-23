@@ -8,13 +8,13 @@
 #   page_off       leer und schwarz - Bildschirm aus
 #
 # Der Standby ist der ausgeschaltete Bildschirm, nicht ein gedimmter: nach
-# num_standby_timeout (packages/settings.yaml, HA-Entity in Sekunden) ohne
+# num_standby_timeout (packages/display/settings.yaml, HA-Entity in Sekunden) ohne
 # Beruehrung legt sleep_display die leere page_off vor und schaltet das Licht
 # aus. page_standby, page_dial und page_face sind deshalb keine
 # Dauerzustaende, sondern das, was ein Tippen zeigt - welche von den dreien,
-# entscheidet sel_standby_page (packages/settings.yaml) ueber
+# entscheidet sel_standby_page (packages/display/settings.yaml) ueber
 # show_standby_page. Ihre Helligkeit dabei ist num_standby_brightness
-# (ebenfalls packages/settings.yaml, in Prozent).
+# (ebenfalls packages/display/settings.yaml, in Prozent).
 #
 # Mit einer Ausnahme: laeuft ein Timer, zeigt der Standby immer page_standby
 # mit dem Countdown, egal was gewaehlt ist. Das Zifferblatt hat keinen
@@ -29,7 +29,7 @@
 # Der Touchscreen kennt eine Geste: Tippen weckt bzw. bricht einen laufenden
 # Sprachvorgang ab. Im Wartezustand (idle/muted) meldet detect_tap zusaetzlich
 # Tipp und Doppeltipp als Event an Home Assistant (evt_display_touch in
-# packages/hardware.yaml) - wie bei einem smarten Schalter. Waehrend eines
+# packages/display/hardware.yaml) - wie bei einem smarten Schalter. Waehrend eines
 # Sprachvorgangs bleibt das aus, weil dieselbe Beruehrung dort schon
 # "abbrechen" bedeutet.
 #
@@ -55,9 +55,9 @@ font:
   # Konzepte" (Konzept 1a): in Grossbuchstaben und mit Laufweite als
   # Bildunterschrift unter der Trennlinie - nicht mehr die grosse Einheit
   # neben der Zahl aus dem fruehesten Entwurf. Die Grossschreibung setzt
-  # packages/voice.yaml selbst (ASCII-Schleife wie beim Kleinschreiben der
+  # packages/common/voice.yaml selbst (ASCII-Schleife wie beim Kleinschreiben der
   # Bestaetigungswoerter dort), die Laufweite result_unit_letter_space
-  # (common-substitutions.yaml) das Widget in packages/ui.yaml.
+  # (packages/common/substitutions.yaml) das Widget in packages/display/ui.yaml.
   # Gradzeichen und Schraegstrich ("km/h") liegen ausserhalb von
   # GF_Latin_Core; glyphs und glyphsets werden vereinigt (font/__init__.py:563),
   # die Angabe ergaenzt den Satz nur.
@@ -100,7 +100,7 @@ font:
 
   # Zahl eines Messwerts (lbl_value, box_result). Eigene, groessere Schrift
   # statt Wiederverwendung von font_timer - Begruendung und Zeichenbreiten-
-  # Rechnung stehen bei result_value_font_size in common-substitutions.yaml.
+  # Rechnung stehen bei result_value_font_size in packages/common/substitutions.yaml.
   # Kein Doppelpunkt im Zeichensatz: der kommt hier nie vor, "Uhr" ist keine
   # erkannte Einheit mehr.
   - file: "gfonts://Figtree@700"
@@ -116,7 +116,7 @@ font:
   # 216 px = 300% der urspruenglichen 72 px. Die Groesse gilt fuer alle vier
   # Glyphen. Auf sie beziehen sich `lbl_icon` (Box 240x240), die Punktbreite
   # der Verarbeitung (dot_gap/dot_size_max) und die Balkenbreite der
-  # Sprachausgabe (bar_gap/bar_width) - alle in common-substitutions.yaml.
+  # Sprachausgabe (bar_gap/bar_width) - alle in packages/common/substitutions.yaml.
   - file: "gfonts://Material+Symbols+Outlined"
     id: font_icon
     size: 216
@@ -201,7 +201,7 @@ lvgl:
   buffer_size: 12%
   bg_color: 0x000000
   on_idle:
-    # Laufzeitwert statt Substitution: num_standby_timeout (packages/settings.yaml),
+    # Laufzeitwert statt Substitution: num_standby_timeout (packages/display/settings.yaml),
     # per HA-Entity einstellbar. IdleTrigger::timeout_ ist ein TemplatableFn und
     # wird bei jedem Poll neu ausgewertet - eine Aenderung greift ohne Neubau.
     timeout: !lambda "return (uint32_t) id(num_standby_timeout).state * 1000;"
@@ -453,7 +453,7 @@ lvgl:
 
         # --- Messwert: Zahl, Trennlinie und Einheit ---
         # Gefuellt aus dem Antworttext (result_value/result_unit, gesetzt in
-        # on_tts_start in packages/voice.yaml). Ersetzt in phase_result die
+        # on_tts_start in packages/common/voice.yaml). Ersetzt in phase_result die
         # fuenf Balken, wenn die Antwort eine Zahl mit bekannter Einheit war.
         #
         # Design "Rundes Display Konzepte" (Claude-Design-Projekt "Rundes
@@ -462,7 +462,7 @@ lvgl:
         # mehr die fruehere Reihe mit einem Icon zur Einheit obendrueber.
         # Ohne Icon muss keine Einheit mehr vorab auf ein Icon festgelegt
         # werden; jede von der Erkennung gelieferte Einheit laesst sich
-        # einfach als Text anzeigen, siehe common-substitutions.yaml.
+        # einfach als Text anzeigen, siehe packages/common/substitutions.yaml.
         #
         # Die drei Kinder liegen in einem Flex-Container mit COLUMN statt ROW,
         # damit die Gruppe als Ganzes zentriert bleibt, egal wie breit Zahl
@@ -529,7 +529,7 @@ lvgl:
                   width: 440
 
         # --- Hinweis von aussen ---
-        # Nur fuer die optionale API-Aktion show_hint (packages/core.yaml).
+        # Nur fuer die optionale API-Aktion show_hint (packages/display/core.yaml).
         # Eigene Widgets statt einer Zweitverwendung von lbl_icon, damit der
         # Hinweis nichts mit der Phasenanzeige zu tun hat: das Icon sitzt
         # hoeher, weil darunter eine Textzeile steht.
@@ -1044,7 +1044,7 @@ globals:
     initial_value: "0"
 
   # Start- und Endpunkt einer aufgeschobenen Beruehrung auf einer sichtbaren
-  # Standby-Seite (siehe touchscreen.on_touch in packages/hardware.yaml und
+  # Standby-Seite (siehe touchscreen.on_touch in packages/display/hardware.yaml und
   # on_touch_release weiter unten), um Tippen und horizontales Wischen erst
   # beim Loslassen zu unterscheiden.
   - id: touch_start_x
@@ -1069,7 +1069,7 @@ globals:
     initial_value: "false"
 
   # Ein Hinweis von aussen steht an (API-Aktion show_hint in
-  # packages/core.yaml). Nur update_ui und show_hint fassen ihn an.
+  # packages/display/core.yaml). Nur update_ui und show_hint fassen ihn an.
   - id: hint_active
     type: bool
     restore_value: false
@@ -1234,7 +1234,7 @@ script:
 
           // Glyph und Farbe des Statusicons. Seit dem Wegfall des Rings traegt
           // das Icon die Farbcodierung; Farben und Phasen sind beide feste
-          // Substitutions aus common-substitutions.yaml.
+          // Substitutions aus packages/common/substitutions.yaml.
           const char *glyph = nullptr;
           int farbe = ${color_text_dim};
 
@@ -1257,7 +1257,7 @@ script:
               if (id(result_kind) == 1) {
                 // Zahl (schon auf eine Nachkommastelle gerundet) und Einheit
                 // (schon grossgeschrieben) kommen fertig aus on_tts_start in
-                // packages/voice.yaml - hier wird nur noch gesetzt und
+                // packages/common/voice.yaml - hier wird nur noch gesetzt und
                 // gezeigt. Kein Icon mehr zur Einheit: das Design "Rundes
                 // Display Konzepte" traegt die Messwertanzeige allein ueber
                 // Zahl, Trennlinie und Einheitstext.
@@ -1267,7 +1267,7 @@ script:
               } else if (id(result_kind) == 3) {
                 // Wetter auf Nachfrage (show_weather -> stage_weather). Icon,
                 // Zahl und Einheit kommen fertig aus stage_weather in
-                // packages/voice.yaml - hier wird nur noch gesetzt und
+                // packages/common/voice.yaml - hier wird nur noch gesetzt und
                 // gezeigt, wie beim Messwert oben.
                 lv_label_set_text(id(lbl_weather_icon),
                                    id(weather_icon_glyph).c_str());
@@ -1333,7 +1333,7 @@ script:
             lv_obj_remove_flag(id(lbl_icon), LV_OBJ_FLAG_HIDDEN);
           }
 
-          // Gegenstueck zur Logzeile in on_tts_start (packages/voice.yaml):
+          // Gegenstueck zur Logzeile in on_tts_start (packages/common/voice.yaml):
           // dort steht, was erkannt wurde, hier, was daraus auf dem Schirm
           // wurde. Erst beides zusammen trennt "falsch erkannt" von "nicht
           // angezeigt" - ohne das kostet die Unterscheidung eine Runde aus
@@ -1386,7 +1386,7 @@ script:
   #
   # - Ein klingelnder Timer wird gestoppt.
   # - Waehrend Zuhoeren, Verarbeitung oder Sprachausgabe bricht es den Vorgang
-  #   ab (abort_session in packages/voice.yaml).
+  #   ab (abort_session in packages/common/voice.yaml).
   # - In den Ruhezustaenden (idle, muted, not_ready):
   #   * Ist der Bildschirm aus (page_off), weckt Tippen ihn bei
   #     num_standby_brightness und zeigt im Leerlauf die Standby-Seite bzw.
@@ -1464,7 +1464,7 @@ script:
 
   # -------------------------------------- Wischen vs. Tippen beim Loslassen
   # Gegenstueck zum aufgeschobenen Zweig in touchscreen.on_touch
-  # (packages/hardware.yaml): lag beim Aufsetzen eine Standby-Seite offen und
+  # (packages/display/hardware.yaml): lag beim Aufsetzen eine Standby-Seite offen und
   # sw_swipe_standby_page ist aktiv, faellt hier beim Loslassen die
   # Entscheidung.
   #
@@ -1531,7 +1531,7 @@ script:
                 }
 
   # ------------------------------------------------- Tipp / Doppeltipp an HA
-  # Gestartet vom on_touch des Touchscreens (packages/hardware.yaml), parallel
+  # Gestartet vom on_touch des Touchscreens (packages/display/hardware.yaml), parallel
   # zu on_screen_touch - das eine reagiert sofort (wecken/abbrechen), das hier
   # meldet erst nach ${double_tap_window} ohne weitere Beruehrung, was daraus
   # geworden ist. Genau das ist der Grund fuer den eigenen Takt statt eines
@@ -1581,7 +1581,7 @@ script:
   #
   # Jede hier aufgeweckte Phase (Zuhoeren, Verarbeitung, Antwort, Fehler,
   # Hinweis, klingelnder Timer) laeuft auf derselben Helligkeit:
-  # num_display_brightness ("Displayhelligkeit", packages/settings.yaml). Der
+  # num_display_brightness ("Displayhelligkeit", packages/display/settings.yaml). Der
   # Sprung von der Standby-Helligkeit auf diesen Wert ist selbst Teil der
   # Rueckmeldung - er faellt aus dem Augenwinkel auf, noch bevor Mikrofon-Icon
   # oder Gesicht gelesen sind.
@@ -1594,7 +1594,7 @@ script:
   # num_display_brightness deckt jetzt alle diese Phasen einheitlich ab.
   #
   # display_level ist die physische Dimmung, display_brightness nur die
-  # Ein/Aus-Sicht fuer Home Assistant (packages/hardware.yaml) - deshalb immer
+  # Ein/Aus-Sicht fuer Home Assistant (packages/display/hardware.yaml) - deshalb immer
   # beide Lichter anfassen.
   #
   # Hier faellt ausserdem die eine Entscheidung des Gesichtsmodus: Welche Seite traegt die
@@ -1661,10 +1661,10 @@ script:
 
   # --------------------------------------- Rueckfall ohne Beruehrung
   # Nur fuer einen Weckweg noetig: das Einschalten der Lichtentity aus Home
-  # Assistant (on_turn_on in packages/hardware.yaml). Alle anderen Wege gehen
+  # Assistant (on_turn_on in packages/display/hardware.yaml). Alle anderen Wege gehen
   # ueber den Touchscreen, und der setzt LVGLs Untaetigkeitszaehler zurueck -
   # dort holt on_idle den Bildschirm nach num_standby_timeout von selbst
-  # wieder ab (packages/settings.yaml, ersetzt die fruehere Substitution
+  # wieder ab (packages/display/settings.yaml, ersetzt die fruehere Substitution
   # standby_timeout).
   #
   # Ein zweites on_idle waere der naheliegende Weg und ist falsch: der Trigger
@@ -1684,11 +1684,11 @@ script:
       - script.execute: sleep_display
 
   # Welche Standby-Seite gezeigt wird, entscheidet sel_standby_page aus
-  # packages/settings.yaml, und zwar ueber den Index: 0 Uhr, 1 Zifferblatt,
+  # packages/display/settings.yaml, und zwar ueber den Index: 0 Uhr, 1 Zifferblatt,
   # 2 Gesicht. Wer eine weitere hinzufuegt, muss drei Stellen anfassen: eine
   # Option am *Ende* von sel_standby_page, einen Zweig hier und - sofern die
   # Seite Zeit anzeigt - die is_showing-Bedingung des Minutentakts in
-  # packages/core.yaml.
+  # packages/display/core.yaml.
   #
   # Ein laufender Timer sticht die Auswahl aus: dann ist immer page_standby
   # dran, weil nur sie den Countdown traegt. Das Zifferblatt kann ihn nicht
@@ -1730,7 +1730,7 @@ script:
       - script.execute: update_timer_ui
 
   # ------------------------------------------------------------- Timer-Anzeige
-  # Aufgerufen aus allen fuenf on_timer_*-Triggern (packages/voice.yaml), im
+  # Aufgerufen aus allen fuenf on_timer_*-Triggern (packages/common/voice.yaml), im
   # laufenden Betrieb also einmal pro Sekunde. Zwei Dinge haengen daran:
   #
   #   - der Ring im top_layer, sichtbar auf jeder Seite
@@ -1944,7 +1944,7 @@ script:
   # ---------------------------------------------------------------- Uhrzeit
   # Steigt aus, solange ein Timer laeuft: dann gehoeren beide Labels dem
   # Countdown (lbl_date traegt dessen Namen), und der Minutentakt aus
-  # packages/core.yaml wuerde sie sonst jede Minute kurz mit Uhrzeit und Datum
+  # packages/display/core.yaml wuerde sie sonst jede Minute kurz mit Uhrzeit und Datum
   # ueberschreiben, bis update_timer_ui eine Sekunde spaeter zurueckschreibt.
   - id: update_clock
     then:

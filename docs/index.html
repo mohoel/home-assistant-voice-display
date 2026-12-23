@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Lumi – Install Firmware in Your Browser</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Flash Home Assistant Voice Satellite firmware onto the Waveshare ESP32-S3-Touch-AMOLED-1.75 straight from your browser.">
+<meta name="description" content="Choose your Lumi, with or without a display and presence sensor, and flash the matching Home Assistant voice satellite firmware straight from your browser.">
 <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js"></script>
 <style>
 /* ============================================================
@@ -176,6 +176,55 @@ details .chev { transition: transform 0.15s ease; }
 details[open] .chev { transform: rotate(90deg); }
 
 /* ============================================================
+   Auswahlfragen: Karten (Display ja/nein), Umschalter
+   (Präsenzmelder) und Inhalte, die sich mit data-if anpassen.
+   ============================================================ */
+[hidden] { display: none !important; }
+.step { gap: var(--space-4); padding: 20px; margin-top: 16px; }
+.step h2 { font-size: 20px; margin: 2px 0 0; }
+.step .sub { font-size: 13px; opacity: 0.7; margin: 0; }
+.kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kind {
+  display: flex; flex-direction: column; gap: 6px; text-align: left; cursor: pointer;
+  font: inherit; color: inherit; padding: 16px;
+  background: var(--color-bg); border: 1px solid var(--color-divider);
+  border-radius: var(--radius-lg);
+}
+.kind svg { color: var(--color-accent); margin-bottom: 4px; }
+.kind b { font-weight: 500; font-size: 16px; }
+.kind small { font-size: 13px; line-height: 1.45; opacity: 0.7; }
+.kind:hover { border-color: var(--color-neutral-500); }
+.kind[aria-pressed="true"] { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
+.question {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  border-top: 1px solid var(--color-divider); padding-top: var(--space-4);
+}
+.question > div:first-child { flex: 1; min-width: 0; }
+.question b { font-weight: 500; }
+.seg { display: flex; flex: none; padding: 3px; gap: 2px; background: var(--color-bg); border-radius: var(--radius-md); }
+.seg button {
+  font: inherit; font-size: 13px; color: inherit; cursor: pointer;
+  background: transparent; border: 0; border-radius: 6px; padding: 8px 14px;
+}
+.seg button[aria-pressed="true"] { background: var(--color-accent-800); color: var(--color-accent-100); }
+.summary { border-top: 1px solid var(--color-divider); padding-top: var(--space-4); font-size: 14px; }
+.summary b { color: var(--color-accent-300); font-weight: 500; }
+.parts { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; }
+.wires { width: 100%; border-collapse: collapse; font-size: 13px; }
+.wires caption { text-align: left; font-weight: 500; font-size: 14px; padding: 6px 0; }
+.wires th { text-align: left; font-weight: 500; opacity: 0.6; }
+.wires th, .wires td { padding: 5px 8px 5px 0; border-top: 1px solid var(--color-divider); vertical-align: top; width: 50%; }
+.note {
+  margin: 0; font-size: 13px; padding: 10px 12px; border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+@media (max-width: 540px) {
+  .kinds { grid-template-columns: 1fr; }
+  .question { flex-direction: column; align-items: stretch; }
+  .seg button { flex: 1; }
+}
+
+/* ============================================================
    Sprachumschalter — rein clientseitig, kein Server-Rendering
    nötig wie beim README auf GitHub. Standard ist Englisch (auch
    ganz ohne JavaScript), Deutsch nur nach explizitem Umschalten
@@ -216,35 +265,99 @@ html:not([data-lang="de"]) .lang-de { display: none; }
   <h1 class="lang-de" style="font-size: 28px; margin-top: 10px;">Lumi im Browser installieren</h1>
   <h1 class="lang-en" style="font-size: 28px; margin-top: 10px;">Install Lumi in Your Browser</h1>
   <p class="lang-de" style="opacity: 0.7; font-size: 14px; margin-bottom: 28px;">
-    Home-Assistant-Voice-Satellit-Firmware für das
-    <a href="https://www.waveshare.com/esp32-s3-touch-amoled-1.75.htm" target="_blank" rel="noopener">Waveshare ESP32-S3-Touch-AMOLED-1.75</a>
-    — Quelltext auf
+    Sprachassistent für Home Assistant, mit oder ohne Display. Beantworte ein paar
+    Fragen, und du bekommst Teile, Verkabelung und die passende Firmware.
+    Quelltext auf
     <a href="https://github.com/mohoel/home-assistant-voice-display" target="_blank" rel="noopener">github.com/mohoel/home-assistant-voice-display</a>.
     Läuft über <a href="https://esphome.github.io/esp-web-tools/" target="_blank" rel="noopener">ESP Web Tools</a> (Web Serial) in Chrome oder Edge am Desktop — ohne Installation, ohne Terminal.
   </p>
   <p class="lang-en" style="opacity: 0.7; font-size: 14px; margin-bottom: 28px;">
-    Home Assistant Voice Satellite firmware for the
-    <a href="https://www.waveshare.com/esp32-s3-touch-amoled-1.75.htm" target="_blank" rel="noopener">Waveshare ESP32-S3-Touch-AMOLED-1.75</a>
-    — source code at
+    A voice satellite for Home Assistant, with or without a display. Answer a few
+    questions to get the parts, the wiring and the matching firmware.
+    Source code at
     <a href="https://github.com/mohoel/home-assistant-voice-display" target="_blank" rel="noopener">github.com/mohoel/home-assistant-voice-display</a>.
     Runs via <a href="https://esphome.github.io/esp-web-tools/" target="_blank" rel="noopener">ESP Web Tools</a> (Web Serial) in Chrome or Edge on desktop — no install, no terminal.
   </p>
 
-  <div class="card elev-md" style="gap: var(--space-4);">
-    <div style="display: flex; align-items: center; justify-content: space-between;">
-      <div class="card-kicker lang-de" style="font-size: 11px;">Voraussetzungen</div>
-      <div class="card-kicker lang-en" style="font-size: 11px;">Requirements</div>
+  <section class="card elev-md step">
+    <div>
+      <div class="card-kicker" style="font-size: 11px;"><span class="lang-de">Schritt 1</span><span class="lang-en">Step 1</span></div>
+      <h2><span class="lang-de">Wähle deinen Lumi</span><span class="lang-en">Choose your Lumi</span></h2>
     </div>
-    <div class="row" style="display: flex; flex-wrap: wrap; gap: 6px;">
-      <span class="tag tag-neutral lang-de">Chrome oder Edge (Desktop)</span>
-      <span class="tag tag-neutral lang-en">Chrome or Edge (desktop)</span>
-      <span class="tag tag-neutral lang-de">USB-C-Kabel mit Datenleitung</span>
-      <span class="tag tag-neutral lang-en">USB-C cable with data lines</span>
-      <span class="tag tag-neutral lang-de">Waveshare-Board per USB</span>
-      <span class="tag tag-neutral lang-en">Waveshare board via USB</span>
+    <div class="kinds" role="group" aria-label="Display">
+      <button type="button" class="kind" data-q="display" data-v="1" aria-pressed="false">
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="17" cy="17" r="14"/><path d="M12 13v3M22 13v3M12 21c2.5 2.5 7.500 2.5 10 0"/></svg>
+        <b><span class="lang-de">Mit Display</span><span class="lang-en">With display</span></b>
+        <small><span class="lang-de">Rundes Touch-Display mit Uhr, Timer-Ring und Gesicht. Ein fertiges Board, nichts zu löten.</span><span class="lang-en">Round touch display with clock, timer ring and face. One ready-made board, nothing to solder.</span></small>
+      </button>
+      <button type="button" class="kind" data-q="display" data-v="0" aria-pressed="false">
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="17" cy="17" r="13" stroke-dasharray="3 7.21"/><path d="M12 15v4M17 12v10M22 15v4"/></svg>
+        <b><span class="lang-de">Ohne Display</span><span class="lang-en">Without display</span></b>
+        <small><span class="lang-de">Rückmeldung über Lautsprecher und einen LED-Ring, der auch als Lampe dient. Zum Selbstbauen.</span><span class="lang-en">Feedback through the speaker and an LED ring that doubles as a lamp. A build-it-yourself project.</span></small>
+      </button>
     </div>
+    <div class="question" data-if="devkit">
+      <div><b id="q-radar"><span class="lang-de">Präsenzmelder</span><span class="lang-en">Presence sensor</span></b><p class="sub"><span class="lang-de">Ein Radarmodul meldet Home Assistant, ob jemand im Raum ist, auch wenn die Person still sitzt.</span><span class="lang-en">A radar module tells Home Assistant whether someone is in the room, even when sitting still.</span></p></div>
+      <div class="seg" role="group" aria-labelledby="q-radar"><button type="button" data-q="radar" data-v="1" aria-pressed="false"><span class="lang-de">Ja</span><span class="lang-en">Yes</span></button><button type="button" data-q="radar" data-v="0" aria-pressed="false"><span class="lang-de">Nein</span><span class="lang-en">No</span></button></div>
+    </div>
+    <div class="summary" aria-live="polite"><span class="lang-de">Dein Lumi:</span><span class="lang-en">Your Lumi:</span> <b id="summary"></b></div>
+  </section>
 
-    <esp-web-install-button manifest="manifest.json?v=v0.5.16" style="display: block; margin-top: 4px;">
+  <section class="card elev-md step">
+    <div>
+      <div class="card-kicker" style="font-size: 11px;"><span class="lang-de">Schritt 2</span><span class="lang-en">Step 2</span></div>
+      <h2><span class="lang-de">Teile besorgen</span><span class="lang-en">Get the parts</span></h2>
+    </div>
+    <ul class="parts">
+      <li data-if="waveshare"><span class="lang-de"><a href="https://www.waveshare.com/esp32-s3-touch-amoled-1.75.htm" target="_blank" rel="noopener">Waveshare ESP32-S3-Touch-AMOLED-1.75</a> mit eingestecktem Lautsprecher</span><span class="lang-en"><a href="https://www.waveshare.com/esp32-s3-touch-amoled-1.75.htm" target="_blank" rel="noopener">Waveshare ESP32-S3-Touch-AMOLED-1.75</a> with its speaker plugged in</span></li>
+      <li data-if="devkit"><span class="lang-de">ESP32-S3-DevKitC-1 in der Ausführung <strong>N16R8</strong> (16 MB Flash, 8 MB PSRAM). Mit anderen Ausführungen läuft die Firmware nicht.</span><span class="lang-en">ESP32-S3-DevKitC-1, version <strong>N16R8</strong> (16 MB flash, 8 MB PSRAM). The firmware does not run on other versions.</span></li>
+      <li data-if="devkit"><span class="lang-de">INMP441 (Mikrofon)</span><span class="lang-en">INMP441 (microphone)</span></li>
+      <li data-if="devkit"><span class="lang-de">MAX98357A (Verstärker) und ein passender Lautsprecher</span><span class="lang-en">MAX98357A (amplifier) and a matching speaker</span></li>
+      <li data-if="headless"><span class="lang-de">LED-Ring mit 8 LEDs, WS2812</span><span class="lang-en">LED ring with 8 WS2812 LEDs</span></li>
+      <li data-if="radar"><span class="lang-de">LD2410C (Präsenzradar)</span><span class="lang-en">LD2410C (presence radar)</span></li>
+      <li><span class="lang-de">USB-C-Kabel mit Datenleitung</span><span class="lang-en">USB-C cable with data lines</span></li>
+      <li data-if="devkit"><span class="lang-de">USB-Netzteil mit 5 V und mindestens 2 A</span><span class="lang-en">USB power supply, 5 V and at least 2 A</span></li>
+    </ul>
+    <details data-if="headless">
+      <summary style="display: flex; align-items: center; gap: 8px;">
+        <svg class="chev" width="12" height="12" viewBox="0 0 256 256" fill="currentColor"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg>
+        <span class="card-title" style="font-size: 15px;"><span class="lang-de">Verkabelung anzeigen</span><span class="lang-en">Show wiring</span></span>
+      </summary>
+      <div style="display: grid; gap: 14px; margin-top: 12px;">
+    <table class="wires" data-if="devkit">
+      <caption><span class="lang-de">Mikrofon INMP441</span><span class="lang-en">INMP441 microphone</span></caption>
+      <tr><th><span class="lang-de">Pin am Modul</span><span class="lang-en">Module pin</span></th><th><span class="lang-de">Pin am Board</span><span class="lang-en">Board pin</span></th></tr>
+      <tr><td>SCK</td><td>GPIO4</td></tr><tr><td>WS</td><td>GPIO5</td></tr><tr><td>SD</td><td>GPIO6</td></tr><tr><td>L/R</td><td>GND</td></tr><tr><td>VDD</td><td>3V3</td></tr><tr><td>GND</td><td>GND</td></tr>
+    </table>
+    <table class="wires" data-if="devkit">
+      <caption><span class="lang-de">Verstärker MAX98357A</span><span class="lang-en">MAX98357A amplifier</span></caption>
+      <tr><th><span class="lang-de">Pin am Modul</span><span class="lang-en">Module pin</span></th><th><span class="lang-de">Pin am Board</span><span class="lang-en">Board pin</span></th></tr>
+      <tr><td>BCLK</td><td>GPIO7</td></tr><tr><td>LRC</td><td>GPIO15</td></tr><tr><td>DIN</td><td>GPIO16</td></tr><tr><td>GAIN, SD</td><td><span class="lang-de">frei lassen</span><span class="lang-en">leave open</span></td></tr><tr><td>VIN</td><td>5V</td></tr><tr><td>GND</td><td>GND</td></tr>
+    </table>
+    <table class="wires" data-if="radar">
+      <caption><span class="lang-de">Präsenzradar LD2410C</span><span class="lang-en">LD2410C presence radar</span></caption>
+      <tr><th><span class="lang-de">Pin am Modul</span><span class="lang-en">Module pin</span></th><th><span class="lang-de">Pin am Board</span><span class="lang-en">Board pin</span></th></tr>
+      <tr><td>TX</td><td>GPIO18</td></tr><tr><td>RX</td><td>GPIO17</td></tr><tr><td>OUT</td><td><span class="lang-de">frei lassen</span><span class="lang-en">leave open</span></td></tr><tr><td>VCC</td><td>5V</td></tr><tr><td>GND</td><td>GND</td></tr>
+    </table>
+    <table class="wires" data-if="devkit">
+      <caption><span class="lang-de">LED-Ring</span><span class="lang-en">LED ring</span></caption>
+      <tr><th><span class="lang-de">Pin am Modul</span><span class="lang-en">Module pin</span></th><th><span class="lang-de">Pin am Board</span><span class="lang-en">Board pin</span></th></tr>
+      <tr><td>DI</td><td>GPIO21</td></tr><tr><td>5V</td><td>5V</td></tr><tr><td>GND</td><td>GND</td></tr>
+    </table>
+      </div>
+    </details>
+    <p class="note" data-if="devkit"><span class="lang-de">Bei manchen DevKits liegt am 5V-Pin erst Spannung an, wenn die Lötbrücke IN-OUT geschlossen ist. Knarzt der Ton, leuchtet der Ring nur rot oder bleibt das Radar stumm, ist fast immer die 5-V-Versorgung zu schwach.</span><span class="lang-en">On some DevKits the 5V pin only carries voltage once the IN-OUT solder jumper is closed. If the sound crackles, the ring only shows red or the radar stays silent, the 5 V supply is almost always too weak.</span></p>
+  </section>
+
+  <section class="card elev-md step">
+    <div>
+      <div class="card-kicker" style="font-size: 11px;"><span class="lang-de">Schritt 3</span><span class="lang-en">Step 3</span></div>
+      <h2><span class="lang-de">Firmware flashen</span><span class="lang-en">Flash the firmware</span></h2>
+    </div>
+    <p class="sub"><span class="lang-de">Mit Chrome oder Edge am Desktop. Die Firmware passt zu deiner Auswahl:</span><span class="lang-en">With Chrome or Edge on desktop. The firmware matches your choice:</span> <code id="variant"></code></p>
+    <p class="note" data-if="devkit"><span class="lang-de">Das DevKit hat zwei USB-Buchsen. Nimm die mit der Beschriftung <strong>UART</strong> oder <strong>COM</strong>, nur darüber klappt danach auch die WLAN-Einrichtung.</span><span class="lang-en">The DevKit has two USB ports. Use the one labelled <strong>UART</strong> or <strong>COM</strong>: Wi-Fi setup afterwards only works through that one.</span></p>
+
+    <esp-web-install-button id="install" manifest="firmware/lumi/manifest.json" style="display: block; margin-top: 4px;">
       <button slot="activate" class="btn btn-primary btn-block" style="font-size: 15px; padding: 12px 20px;">
         <span class="lang-de">Gerät verbinden &amp; flashen</span>
         <span class="lang-en">Connect Device &amp; Flash</span>
@@ -268,7 +381,7 @@ html:not([data-lang="de"]) .lang-de { display: none; }
         <code>https://</code> (not as a downloaded file).
       </span>
     </esp-web-install-button>
-  </div>
+  </section>
 
   <details class="card" style="margin-top: 16px;">
     <summary style="display: flex; align-items: center; gap: 8px;">
@@ -467,6 +580,76 @@ html:not([data-lang="de"]) .lang-de { display: none; }
     }
   });
 
+  // ------------------------------------------------------ Auswahlfragen
+  // Die Antworten ergeben genau eine Variante. Ihr Name ist zugleich der
+  // Ordner unter docs/firmware/ und die Geraetedatei firmware/<name>.yaml.
+  // Die Variante steht auch im Hash der Adresse (…/#lumi-radar), damit das
+  // README direkt auf eine Auswahl verlinken kann.
+  (function () {
+    // Setzt .github/workflows/release.yml bei jedem Release auf den Tag und
+    // umgeht damit den Pages-Cache.
+    var FIRMWARE_VERSION = 'v0.5.16';
+    // lumi-headless (Waveshare-Board ohne Display) fehlt hier bewusst: ein
+    // Einzelstueck aus Resten, keine Bauempfehlung.
+    var VARIANTS = {
+      'lumi': { display: '1' },
+      'lumi-devkit': { display: '0', radar: '0' },
+      'lumi-radar': { display: '0', radar: '1' }
+    };
+    var LABELS = {
+      'lumi': ['mit Display', 'with display'],
+      'lumi-devkit': ['ohne Display', 'without display'],
+      'lumi-radar': ['ohne Display, mit Präsenzmelder', 'without display, with presence sensor']
+    };
+    var answers = { display: '1', radar: '1' };
+
+    function variant() {
+      if (answers.display === '1') return 'lumi';
+      return answers.radar === '1' ? 'lumi-radar' : 'lumi-devkit';
+    }
+
+    function render() {
+      var v = variant();
+      var flags = {
+        'headless': v !== 'lumi',
+        'waveshare': v === 'lumi',
+        'devkit': v === 'lumi-devkit' || v === 'lumi-radar',
+        'radar': v === 'lumi-radar'
+      };
+      document.querySelectorAll('[data-if]').forEach(function (el) {
+        el.hidden = !flags[el.dataset.if];
+      });
+      document.querySelectorAll('[data-q]').forEach(function (el) {
+        el.setAttribute('aria-pressed', String(answers[el.dataset.q] === el.dataset.v));
+      });
+      ['de', 'en'].forEach(function (lang, i) {
+        var span = document.querySelector('#summary .lang-' + lang) || document.createElement('span');
+        span.className = 'lang-' + lang;
+        span.textContent = LABELS[v][i];
+        document.getElementById('summary').appendChild(span);
+      });
+      document.getElementById('variant').textContent = v;
+      document.getElementById('install').setAttribute(
+        'manifest', 'firmware/' + v + '/manifest.json?v=' + FIRMWARE_VERSION);
+    }
+
+    function fromHash() {
+      var preset = VARIANTS[location.hash.slice(1)];
+      if (preset) Object.assign(answers, preset);
+      render();
+    }
+
+    document.querySelectorAll('[data-q]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        answers[el.dataset.q] = el.dataset.v;
+        render();
+        history.replaceState(null, '', '#' + variant());
+      });
+    });
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
+  })();
+
   // ------------------------------------------------------ Sprachumschalter
   // Rein clientseitig: anders als beim README auf GitHub laeuft diese Seite
   // im Browser der Besucherin und kann sich deshalb tatsaechlich selbst
@@ -479,8 +662,8 @@ html:not([data-lang="de"]) .lang-de { display: none; }
       en: 'Lumi – Install Firmware in Your Browser'
     };
     var DESCRIPTIONS = {
-      de: 'Home-Assistant-Voice-Satellit-Firmware direkt aus dem Browser aufs Waveshare ESP32-S3-Touch-AMOLED-1.75 flashen.',
-      en: 'Flash Home Assistant Voice Satellite firmware onto the Waveshare ESP32-S3-Touch-AMOLED-1.75 straight from your browser.'
+      de: 'Lumi mit oder ohne Display und Präsenzmelder auswählen und die passende Home-Assistant-Firmware direkt aus dem Browser flashen.',
+      en: 'Choose your Lumi, with or without a display and presence sensor, and flash the matching Home Assistant voice satellite firmware straight from your browser.'
     };
 
     function setLang(lang) {

@@ -5,7 +5,7 @@
 # LED-Ring (packages/headless/led_ring.yaml). Dessen Effekt liest die Phase
 # bei jedem Takt selbst - update_ui muss deshalb nichts anstossen.
 #
-# Stellt die Skript-IDs bereit, die packages/voice.yaml aus packages/ui.yaml
+# Stellt die Skript-IDs bereit, die packages/common/voice.yaml aus packages/display/ui.yaml
 # aufruft - update_ui, update_timer_ui - plus show_hint fuer die API-Aktion.
 # Sie existieren nur, damit voice.yaml fuer alle Varianten identisch bleiben
 # kann.
@@ -16,7 +16,7 @@
 #   - Messwert-, Wetter- und Hinweistext - erkannt wird weiterhin, die
 #     "ergebnis"/"wetter"/"hinweis"-Logzeilen bleiben
 #   - Abbrechen eines Sprachvorgangs per Tippen, Tipp-Events an HA
-#   - packages/settings.yaml komplett (Ausrichtung, Standby-Seite,
+#   - packages/display/settings.yaml komplett (Ausrichtung, Standby-Seite,
 #     Standby-Zeit, beide Helligkeiten) und die Light-Entity "Display"
 
 globals:
@@ -25,8 +25,8 @@ globals:
     type: bool
     restore_value: false
     initial_value: "false"
-  # Gegenstueck zu boot_done in packages/settings.yaml. Der Schalter "mute" in
-  # packages/voice.yaml ignoriert damit den beim Setup wiederhergestellten
+  # Gegenstueck zu boot_done in packages/display/settings.yaml. Der Schalter "mute" in
+  # packages/common/voice.yaml ignoriert damit den beim Setup wiederhergestellten
   # Zustand; ausgewertet wird er erst in on_client_connected.
   - id: boot_done
     type: bool
@@ -62,7 +62,7 @@ script:
           level: VERBOSE
           format: "Timer-Anzeige: kein Display"
 
-  # Gegenstueck zu show_hint in packages/ui.yaml, gleiche Parameter. Ohne
+  # Gegenstueck zu show_hint in packages/display/ui.yaml, gleiche Parameter. Ohne
   # Display gibt es weder Icon noch Text: der Ring pulsiert, solange der
   # Hinweis ansteht, und der Text landet im Log.
   - id: show_hint
@@ -76,7 +76,7 @@ script:
           ESP_LOGI("hinweis", "icon='%s' text='%s' sekunden=%d (LED-Ring pulsiert)",
                    icon.c_str(), nachricht.c_str(), sekunden);
           id(hint_active) = true;
-      # Wie in packages/ui.yaml: ohne sinnvolle Angabe zehn Sekunden.
+      # Wie in packages/display/ui.yaml: ohne sinnvolle Angabe zehn Sekunden.
       - delay: !lambda |-
           return (sekunden > 0 ? sekunden : 10) * 1000;
       - lambda: id(hint_active) = false;
