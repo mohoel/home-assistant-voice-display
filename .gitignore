@@ -21,6 +21,7 @@ CLAUDE.md
 # den Browser-Flash aus (GitHub-Release-Assets senden kein CORS, siehe
 # .github/workflows/release.yml)
 !docs/firmware/**/*.bin
+!docs/beta/**/*.bin
 *.elf
 
 # macOS

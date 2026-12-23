@@ -246,6 +246,24 @@ Ab hier reicht Home Assistant: Neue Firmware-Versionen erscheinen unter
 *Einstellungen → Geräte → Updates* mit „Installieren"-Knopf, das Gerät lädt
 sie selbst herunter und startet neu — kein Rechner mehr nötig.
 
+### Beta-Programm
+
+Neue Funktionen gibt es für Lumi mit Display zuerst als Beta. Betas können
+Fehler enthalten. Wer nicht mitmacht, bekommt nie eine angeboten.
+
+- **Einsteigen über WLAN:** Auf der Geräteseite in Home Assistant unter den
+  deaktivierten Entitäten **Install Beta Version** aktivieren und nach etwa
+  einer Minute drücken. Den Knopf gibt es ab Version 0.7.0.
+- **Einsteigen per USB:** Läuft gerade eine Beta, zeigt die
+  [Flash-Seite](https://mohoel.github.io/home-assistant-voice-display/) dafür
+  einen eigenen Button. Dabei wird das Gerät gelöscht, das WLAN trägst du
+  danach neu ein.
+- **Updates:** Weitere Betas kommen wie gewohnt über Home Assistant.
+- **Zurück:** **Install Stable Version** auf der Geräteseite drücken. Reagiert
+  das Gerät nicht mehr, hilft ein normaler Flash.
+
+Beide Knöpfe starten sofort, ohne Rückfrage. Das WLAN bleibt dabei erhalten.
+
 ## Bedienung
 
 Bedient wird Lumi über Home Assistant. Auf dem Touchscreen weckt oder

@@ -1,0 +1,23 @@
+# Lumi Beta - dieselbe Firmware wie lumi.yaml, nur mit den Updates des
+# Beta-Kanals und dem Knopf zurueck statt dem Knopf hinein
+# (packages/common/channel.yaml).
+#
+# Gebaut von .github/workflows/beta.yml bei Tags wie v0.8.0-beta.1, installiert
+# ueber den Beta-Button der Flash-Seite oder ueber WLAN aus der normalen
+# Version. Nur fuer die Display-Variante.
+#
+# Neue Funktionen gehoeren nicht hierher, sondern auf den Branch "beta" in die
+# gemeinsamen Packages - von dort kommen sie mit dem naechsten normalen Release
+# zu allen.
+#
+# Die Substitutions hier gewinnen gegen die gleichnamigen aus lumi.yaml.
+
+substitutions:
+  update_manifest_url: "https://mohoel.github.io/home-assistant-voice-display/beta/lumi/ota-manifest.json"
+  channel_button_name: "Install Stable Version"
+  channel_button_icon: mdi:backup-restore
+  channel_button_hidden: "false"
+  channel_target_url: "https://mohoel.github.io/home-assistant-voice-display/firmware/lumi/"
+
+packages:
+  lumi: !include lumi.yaml

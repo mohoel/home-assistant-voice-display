@@ -250,6 +250,24 @@ From here on, Home Assistant is all you need: new firmware versions appear
 under *Settings → Devices → Updates* with an "Install" button, the device
 downloads it itself and restarts — no computer needed anymore.
 
+### Beta Program
+
+New features for Lumi with display arrive as a beta first. Betas can contain
+bugs. If you don't join, you are never offered one.
+
+- **Join over Wi-Fi:** on the device page in Home Assistant, enable **Install
+  Beta Version** among the disabled entities and press it after about a
+  minute. The button is available from version 0.7.0.
+- **Join via USB:** whenever a beta is running, the
+  [flashing page](https://mohoel.github.io/home-assistant-voice-display/) shows
+  a separate button for it. This erases the device, so you enter your Wi-Fi
+  again afterward.
+- **Updates:** further betas arrive through Home Assistant as usual.
+- **Go back:** press **Install Stable Version** on the device page. If the
+  device no longer responds, a regular flash helps.
+
+Both buttons start immediately, without asking. Your Wi-Fi stays intact.
+
 ## Usage
 
 Lumi is controlled through Home Assistant. On the touchscreen, tapping wakes

@@ -381,6 +381,21 @@ html:not([data-lang="de"]) .lang-de { display: none; }
         <code>https://</code> (not as a downloaded file).
       </span>
     </esp-web-install-button>
+
+    <div data-if="waveshare">
+      <div id="beta" hidden style="display: grid; gap: 10px; border-top: 1px solid var(--color-divider); padding-top: 16px;">
+        <p class="sub" style="margin: 0;"><span class="lang-de"><strong>Neues früher testen:</strong> Die Beta kann Fehler enthalten. Das Flashen löscht das Gerät, das WLAN trägst du danach neu ein. Zurück geht es jederzeit ohne Kabel mit dem Knopf <strong>Install Stable Version</strong> in Home Assistant oder mit einem normalen Flash oben.</span><span class="lang-en"><strong>Try new features early:</strong> the beta can contain bugs. Flashing erases the device, so you enter your Wi-Fi again afterward. You can go back at any time without a cable using the <strong>Install Stable Version</strong> button in Home Assistant, or with a regular flash above.</span></p>
+        <esp-web-install-button id="install-beta" manifest="beta/lumi/manifest.json" style="display: block;">
+          <button slot="activate" class="btn btn-ghost btn-block" style="font-size: 14px; padding: 10px 20px; border: 1px solid var(--color-divider);">
+            <span class="lang-de">Beta flashen</span><span class="lang-en">Flash Beta</span> <span id="beta-version"></span>
+          </button>
+          <!-- Leer, weil der Button darueber den Hinweis schon zeigt. -->
+          <span slot="unsupported"></span>
+          <span slot="not-allowed"></span>
+        </esp-web-install-button>
+        <p class="sub" style="margin: 0; font-size: 13px;"><a id="beta-notes" target="_blank" rel="noopener"><span class="lang-de">Was ist neu?</span><span class="lang-en">What's new?</span></a> · <a href="https://github.com/mohoel/home-assistant-voice-display/issues/new?template=beta-feedback.yml" target="_blank" rel="noopener"><span class="lang-de">Rückmeldung geben</span><span class="lang-en">Give feedback</span></a></p>
+      </div>
+    </div>
   </section>
 
   <details class="card" style="margin-top: 16px;">
@@ -589,6 +604,19 @@ html:not([data-lang="de"]) .lang-de { display: none; }
     // Setzt .github/workflows/release.yml bei jedem Release auf den Tag und
     // umgeht damit den Pages-Cache.
     var FIRMWARE_VERSION = 'v0.6.0';
+    // Stand des Beta-Kanals (docs/beta/lumi/), gesetzt von
+    // .github/scripts/publish-beta.sh. Der Beta-Button erscheint nur bei einer
+    // echten Vorabversion, also nicht, solange dort dasselbe liegt wie im
+    // normalen Release.
+    var BETA_VERSION = '';
+    if (BETA_VERSION.indexOf('-') > 0) {
+      document.getElementById('beta').hidden = false;
+      document.getElementById('beta-version').textContent = BETA_VERSION;
+      document.getElementById('beta-notes').href =
+        'https://github.com/mohoel/home-assistant-voice-display/releases/tag/' + BETA_VERSION;
+      document.getElementById('install-beta').setAttribute(
+        'manifest', 'beta/lumi/manifest.json?v=' + BETA_VERSION);
+    }
     // lumi-headless (Waveshare-Board ohne Display) fehlt hier bewusst: ein
     // Einzelstueck aus Resten, keine Bauempfehlung.
     var VARIANTS = {

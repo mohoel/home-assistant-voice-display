@@ -1,0 +1,40 @@
+name: Beta feedback / Rückmeldung zur Beta
+description: Something you noticed while testing a Lumi beta (English or German)
+labels: ["beta"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Beta version / Beta-Version
+      description: "Home Assistant: device page, entity “Firmware”"
+      placeholder: 0.7.0-beta.1
+    validations:
+      required: true
+  - type: dropdown
+    id: assistant
+    attributes:
+      label: Assistant / Assistent
+      options:
+        - Mira
+        - Home Assistant (built in / eingebaut)
+        - Other AI assistant / anderer KI-Assistent
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Was ist passiert?
+      description: What did you say, what did Lumi do, what did you expect? / Was hast du gesagt, was hat Lumi getan, was hast du erwartet?
+    validations:
+      required: true
+  - type: input
+    id: when
+    attributes:
+      label: How often? / Wie oft?
+      placeholder: once, sometimes, every time / einmal, manchmal, immer
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Optional. Logs contain what was said, so remove anything private first. / Freiwillig. Logs enthalten das Gesagte, entferne Privates vorher.
+      render: text

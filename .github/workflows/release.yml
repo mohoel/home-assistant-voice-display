@@ -26,9 +26,15 @@ name: Firmware-Release
 # bis einschliesslich v0.5.16 fragen genau diese Adresse ab. Ohne sie bekaemen
 # sie nie wieder ein Update. Neuere Firmware nutzt den Unterordner.
 #
-# WICHTIG: Home Assistant vergleicht "version" als reinen String mit der
+# Beta-Tags (v0.7.0-beta.1) gehoeren NICHT hierher, sie baut beta.yml. Ohne den
+# Ausschluss unter "tags" passte "v*.*.*" auch auf sie, und eine Beta ginge als
+# normales Update an alle Geraete. Nach einem normalen Release zieht der
+# Beta-Kanal mit (Matrixeintrag lumi-beta, .github/scripts/publish-beta.sh).
+#
+# WICHTIG: Das Geraet vergleicht "version" als reinen String mit der
 # einkompilierten ${project_version}
-# (firmware/packages/common/substitutions.yaml). Vor jedem Tag also erst
+# (firmware/packages/common/substitutions.yaml), Home Assistant bietet
+# ausserdem nur hoehere Versionen an. Vor jedem Tag also erst
 # project_version anpassen und committen, dann taggen. Der erste Schritt
 # bricht ab, wenn beides nicht zusammenpasst.
 #
@@ -39,6 +45,7 @@ on:
   push:
     tags:
       - "v*.*.*"
+      - "!v*-*"
   workflow_dispatch:
 
 permissions:
@@ -50,7 +57,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       matrix:
-        variante: [lumi, lumi-headless, lumi-devkit, lumi-radar]
+        variante: [lumi, lumi-headless, lumi-devkit, lumi-radar, lumi-beta]
     defaults:
       run:
         working-directory: firmware
@@ -61,6 +68,10 @@ jobs:
       - name: Tag gegen project_version pruefen
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            echo "::error::${GITHUB_REF_NAME} ist eine Vorabversion und darf nicht an alle Geraete gehen"
+            exit 1
+          fi
           version=$(sed -n 's/^project_version: "\(.*\)"$/\1/p' packages/common/substitutions.yaml)
           if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
             echo "::error::project_version ist ${version}, der Tag aber ${GITHUB_REF_NAME}"
@@ -85,10 +96,12 @@ jobs:
         run: esphome compile ${{ matrix.variante }}.yaml
 
       - name: Firmware-Dateien einsammeln
+        # Der Build-Ordner heisst wie esphome.name, bei lumi-beta also "lumi".
+        # Jeder Job baut genau eine Variante, der Platzhalter trifft eindeutig.
         run: |
           mkdir -p out
-          cp .esphome/build/${{ matrix.variante }}/build/firmware.factory.bin out/
-          cp .esphome/build/${{ matrix.variante }}/build/firmware.ota.bin out/
+          cp .esphome/build/*/build/firmware.factory.bin out/
+          cp .esphome/build/*/build/firmware.ota.bin out/
 
       - name: Firmware-Dateien weiterreichen
         uses: actions/upload-artifact@v4
@@ -101,6 +114,10 @@ jobs:
     needs: build
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    # Beide Workflows committen nach main, nie gleichzeitig.
+    concurrency:
+      group: firmware-publish
+      cancel-in-progress: false
     permissions:
       contents: write
     steps:
@@ -130,6 +147,10 @@ jobs:
           mkdir -p assets
           for quelle in builds/*/; do
             variante=$(basename "$quelle")
+            if [ "$variante" = lumi-beta ]; then
+              .github/scripts/publish-beta.sh "$quelle" "$version" "$release_url"
+              continue
+            fi
             ziel="docs/firmware/${variante}"
             cp "${quelle}firmware.factory.bin" "${quelle}firmware.ota.bin" "$ziel/"
             cp "${quelle}firmware.factory.bin" "assets/${variante}.factory.bin"
@@ -144,9 +165,15 @@ jobs:
           done
           sed -i -E "s/FIRMWARE_VERSION = '[^']*'/FIRMWARE_VERSION = '${GITHUB_REF_NAME}'/" docs/index.html
 
+      - name: Titel und Beschreibung aus dem Tag lesen
+        id: notes
+        run: .github/scripts/release-notes.sh "$GITHUB_REF_NAME" release-notes.md
+
       - name: Release veroeffentlichen
         uses: softprops/action-gh-release@v2
         with:
+          name: ${{ steps.notes.outputs.title }}
+          body_path: release-notes.md
           files: assets/*
           generate_release_notes: true
 
@@ -154,7 +181,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs/firmware docs/ota-manifest.json docs/index.html
+          git add docs/firmware docs/beta docs/ota-manifest.json docs/index.html
           if git diff --cached --quiet; then
             echo "docs/ unveraendert, kein Commit noetig"
           else

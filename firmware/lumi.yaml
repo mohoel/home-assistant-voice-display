@@ -30,6 +30,11 @@ substitutions:
   variant: lumi
   name: lumi
   friendly_name: Lumi
+  # Wechsel zur Beta (packages/common/channel.yaml), ab Werk deaktiviert.
+  channel_button_name: "Install Beta Version"
+  channel_button_icon: mdi:flask-outline
+  channel_button_hidden: "true"
+  channel_target_url: "https://mohoel.github.io/home-assistant-voice-display/beta/lumi/"
 
 packages:
   core: !include packages/display/core.yaml
@@ -40,3 +45,4 @@ packages:
   ui: !include packages/display/ui.yaml
   settings: !include packages/display/settings.yaml
   update: !include packages/common/update.yaml
+  channel: !include packages/common/channel.yaml

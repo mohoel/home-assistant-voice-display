@@ -1,0 +1,135 @@
+name: Beta-Firmware
+
+# Baut bei Tags wie v0.7.0-beta.1 die Beta-Firmware der Display-Variante
+# (firmware/lumi-beta.yaml) und veroeffentlicht sie nur im Beta-Kanal:
+#
+#   docs/beta/lumi/       Firmware und Manifeste (GitHub Pages)
+#   docs/index.html       nur BETA_VERSION, schaltet den Beta-Button frei
+#   GitHub-Release        als Vorabversion, nie als "Latest"
+#
+# docs/firmware/ und docs/ota-manifest.json, also alles, was normale Geraete
+# abfragen, fasst dieser Workflow nicht an.
+#
+# Getaggt wird auf dem Branch "beta". Die Version kommt aus dem Tag und wird
+# beim Kompilieren eingesetzt; project_version bleibt auf der letzten normalen
+# Version, damit beim Zusammenfuehren der Branches nichts kollidiert.
+#
+# Manuelles Anstossen (workflow_dispatch) testet nur den Build.
+
+on:
+  push:
+    tags:
+      - "v*.*.*-beta.*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: firmware
+    steps:
+      - name: Repo auschecken
+        uses: actions/checkout@v4
+
+      - name: Version bestimmen
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" != refs/tags/* ]]; then
+            echo "version=0.0.0-beta.0" >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_REF_NAME" =~ ^v([0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+)$ ]]; then
+            echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Beta-Tags heissen vX.Y.Z-beta.N, nicht ${GITHUB_REF_NAME}"
+            exit 1
+          fi
+
+      - name: Python einrichten
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: ESPHome installieren
+        # Dieselbe feste Version wie in release.yml, immer zusammen anheben.
+        run: pip install esphome==2026.7.3
+
+      - name: Platzhalter-Secrets einsetzen
+        run: cp secrets.public.yaml secrets.yaml
+
+      - name: Firmware kompilieren
+        run: esphome -s project_version "${{ steps.version.outputs.version }}" compile lumi-beta.yaml
+
+      - name: Firmware-Dateien einsammeln
+        run: |
+          mkdir -p out
+          cp .esphome/build/lumi/build/firmware.factory.bin out/
+          cp .esphome/build/lumi/build/firmware.ota.bin out/
+
+      - name: Firmware-Dateien weiterreichen
+        uses: actions/upload-artifact@v4
+        with:
+          name: lumi-beta
+          path: firmware/out/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    # Beide Workflows committen nach main, nie gleichzeitig.
+    concurrency:
+      group: firmware-publish
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      # GitHub Pages liefert docs/ von main aus, die Beta-Dateien muessen also
+      # dorthin, auch wenn der Tag auf dem Branch "beta" sitzt.
+      - name: main auschecken
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Firmware holen
+        uses: actions/download-artifact@v4
+        with:
+          name: lumi-beta
+          path: builds/lumi-beta
+
+      - name: Dateien in den Beta-Kanal legen
+        run: |
+          .github/scripts/publish-beta.sh builds/lumi-beta "${GITHUB_REF_NAME#v}" \
+            "https://github.com/${GITHUB_REPOSITORY}/releases/tag/${GITHUB_REF_NAME}"
+          mkdir -p assets
+          cp builds/lumi-beta/firmware.factory.bin assets/lumi-beta.factory.bin
+          cp builds/lumi-beta/firmware.ota.bin assets/lumi-beta.ota.bin
+
+      - name: Titel und Beschreibung aus dem Tag lesen
+        id: notes
+        run: .github/scripts/release-notes.sh "$GITHUB_REF_NAME" release-notes.md
+
+      - name: Vorabversion veroeffentlichen
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ steps.notes.outputs.title }}
+          body_path: release-notes.md
+          files: assets/*
+          generate_release_notes: true
+          prerelease: true
+          make_latest: "false"
+
+      - name: Beta-Kanal committen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/beta docs/index.html
+          if git diff --cached --quiet; then
+            echo "docs/ unveraendert, kein Commit noetig"
+          else
+            git commit -m "docs: Beta-Kanal auf ${GITHUB_REF_NAME} aktualisieren"
+            git push origin main
+          fi

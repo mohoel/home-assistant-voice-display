@@ -1,0 +1,70 @@
+# Wechsel zwischen normaler Version und Beta ueber WLAN, ohne Kabel und ohne
+# neue WLAN-Einrichtung. Nur Display-Variante, in beiden Richtungen derselbe
+# Ablauf:
+#
+#   lumi.yaml       Knopf "Install Beta Version", ab Werk deaktiviert - wer die
+#                   Beta nicht sucht, sieht ihn in Home Assistant nicht
+#   lumi-beta.yaml  Knopf "Install Stable Version", sichtbar
+#
+# Name, Sichtbarkeit und Ziel stehen als channel_*-Substitutions in den beiden
+# Geraetedateien.
+#
+# Warum ein Knopf und nicht einfach das Update in Home Assistant: dort
+# erscheinen nur hoehere Versionen (esphome/update.py: version_is_newer). Wer
+# 0.8.0-beta.1 benutzt, saehe 0.7.0 nie als Update. Das Geraet installiert
+# deshalb selbst.
+#
+# Die Update-Adresse wird nur fuer diesen Vorgang umgestellt. Klappt etwas
+# nicht, bleibt alles, wie es war.
+
+button:
+  - platform: template
+    name: ${channel_button_name}
+    icon: ${channel_button_icon}
+    entity_category: config
+    disabled_by_default: ${channel_button_hidden}
+    on_press:
+      - script.execute: switch_channel
+
+script:
+  - id: switch_channel
+    mode: single
+    then:
+      # Eine gerade laufende Pruefung (alle 6 h, wenige Sekunden) liest noch die
+      # alte Adresse, und perform() darf erst mit den Daten der anderen Version
+      # laufen. Deshalb wird gewartet, bis die Firmware-Adresse wechselt.
+      - lambda: |-
+          ESP_LOGI("kanal", "Wechsel zu ${channel_target_url}");
+          id(fw_update).set_source_url("${channel_target_url}ota-manifest.json");
+      - repeat:
+          count: 6
+          then:
+            - if:
+                condition:
+                  lambda: return id(fw_update).update_info.firmware_url.rfind("${channel_target_url}", 0) != 0;
+                then:
+                  - component.update: fw_update
+                  - wait_until:
+                      condition:
+                        lambda: return id(fw_update).update_info.firmware_url.rfind("${channel_target_url}", 0) == 0;
+                      timeout: 10s
+      - if:
+          condition:
+            lambda: return id(fw_update).update_info.firmware_url.rfind("${channel_target_url}", 0) == 0;
+          then:
+            # force, weil dieselbe Versionsnummer sonst als "kein Update" gilt:
+            # nach einem normalen Release tragen beide Kanaele dieselbe.
+            - lambda: id(fw_update).perform(true);
+            # Bei Erfolg startet das Geraet neu und kommt hier nie an.
+            - delay: 10s
+            - logger.log:
+                level: WARN
+                tag: kanal
+                format: "Installation fehlgeschlagen, die bisherige Version bleibt"
+          else:
+            - logger.log:
+                level: WARN
+                tag: kanal
+                format: "Andere Version nicht erreichbar, die bisherige bleibt"
+      - lambda: id(fw_update).set_source_url("${update_manifest_url}");
+      - component.update: fw_update
