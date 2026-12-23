@@ -1,17 +1,19 @@
 # Oberflaeche auf dem runden 466x466-AMOLED.
 #
-# Fuenf Seiten:
+# Sieben Seiten:
 #   page_main      Statusicon, Punkte oder Balken - je nach Phase
 #   page_standby   Uhr bzw. Countdown eines laufenden Timers
 #   page_dial      Zifferblatt (Alternative zur Uhr, waehlbar)
 #   page_face      Gesicht (dritte Alternative, siehe unten)
+#   page_binary    Binaeruhr mit HH MM SS
+#   page_segment   Siebensegmentuhr mit HH:MM
 #   page_off       leer und schwarz - Bildschirm aus
 #
 # Der Standby ist der ausgeschaltete Bildschirm, nicht ein gedimmter: nach
 # num_standby_timeout (packages/display/settings.yaml, HA-Entity in Sekunden) ohne
 # Beruehrung legt sleep_display die leere page_off vor und schaltet das Licht
-# aus. page_standby, page_dial und page_face sind deshalb keine
-# Dauerzustaende, sondern das, was ein Tippen zeigt - welche von den dreien,
+# aus. Auch die Standby-Seiten sind deshalb keine
+# Dauerzustaende, sondern das, was ein Tippen zeigt - welche davon,
 # entscheidet sel_standby_page (packages/display/settings.yaml) ueber
 # show_standby_page. Ihre Helligkeit dabei ist num_standby_brightness
 # (ebenfalls packages/display/settings.yaml, in Prozent).
@@ -251,6 +253,35 @@ lvgl:
       text_color: ${color_text}
       text_opa: 80%
       text_align: CENTER
+    - id: binary_dot
+      align: CENTER
+      width: 36
+      height: 36
+      radius: 18
+      bg_color: 0xFFFFFF
+      bg_opa: 22%
+      border_width: 0
+      pad_all: 0
+    - id: binary_digit
+      align: CENTER
+      y: 115
+      width: 40
+      text_font: font_dial
+      text_color: 0xFFFFFF
+      text_align: CENTER
+    - id: segment_bar
+      align: CENTER
+      radius: 2
+      bg_color: 0xFFFFFF
+      bg_opa: COVER
+      border_width: 0
+      pad_all: 0
+    - id: segment_horizontal
+      width: 50
+      height: 12
+    - id: segment_vertical
+      width: 12
+      height: 60
 
   # ------------------------------------------------------------ Timer-Ring
   # Der top_layer liegt ueber allen Seiten - der Ring ist damit auf der
@@ -688,6 +719,79 @@ lvgl:
             text_font: font_date
             text_color: ${color_text_dim}
             text_align: CENTER
+
+    # -------------------------------------------------- Standby: Binaeruhr
+    # Je Dezimalziffer eine Spalte, Bitwerte von unten nach oben: 1, 2, 4, 8.
+    # Nicht moegliche Bits (z.B. 4/8 bei den Zehnerstunden) fehlen ganz.
+    - id: page_binary
+      bg_color: 0x000000
+      bg_opa: COVER
+      scrollable: false
+      widgets:
+        - obj: {id: binary_h10_b0, styles: [binary_dot], x: -160, y: 51}
+        - obj: {id: binary_h10_b1, styles: [binary_dot], x: -160, y: -1}
+        - obj: {id: binary_h1_b0, styles: [binary_dot], x: -108, y: 51}
+        - obj: {id: binary_h1_b1, styles: [binary_dot], x: -108, y: -1}
+        - obj: {id: binary_h1_b2, styles: [binary_dot], x: -108, y: -53}
+        - obj: {id: binary_h1_b3, styles: [binary_dot], x: -108, y: -105}
+        - obj: {id: binary_m10_b0, styles: [binary_dot], x: -26, y: 51}
+        - obj: {id: binary_m10_b1, styles: [binary_dot], x: -26, y: -1}
+        - obj: {id: binary_m10_b2, styles: [binary_dot], x: -26, y: -53}
+        - obj: {id: binary_m1_b0, styles: [binary_dot], x: 26, y: 51}
+        - obj: {id: binary_m1_b1, styles: [binary_dot], x: 26, y: -1}
+        - obj: {id: binary_m1_b2, styles: [binary_dot], x: 26, y: -53}
+        - obj: {id: binary_m1_b3, styles: [binary_dot], x: 26, y: -105}
+        - obj: {id: binary_s10_b0, styles: [binary_dot], x: 108, y: 51}
+        - obj: {id: binary_s10_b1, styles: [binary_dot], x: 108, y: -1}
+        - obj: {id: binary_s10_b2, styles: [binary_dot], x: 108, y: -53}
+        - obj: {id: binary_s1_b0, styles: [binary_dot], x: 160, y: 51}
+        - obj: {id: binary_s1_b1, styles: [binary_dot], x: 160, y: -1}
+        - obj: {id: binary_s1_b2, styles: [binary_dot], x: 160, y: -53}
+        - obj: {id: binary_s1_b3, styles: [binary_dot], x: 160, y: -105}
+        - label: {id: binary_h10, styles: [binary_digit], x: -160, text: "-"}
+        - label: {id: binary_h1, styles: [binary_digit], x: -108, text: "-"}
+        - label: {id: binary_m10, styles: [binary_digit], x: -26, text: "-"}
+        - label: {id: binary_m1, styles: [binary_digit], x: 26, text: "-"}
+        - label: {id: binary_s10, styles: [binary_digit], x: 108, text: "-"}
+        - label: {id: binary_s1, styles: [binary_digit], x: 160, text: "-"}
+
+    # ------------------------------------------------ Standby: Segmentuhr
+    # Segmente a..g: oben, rechts oben/unten, unten, links unten/oben, Mitte.
+    - id: page_segment
+      bg_color: 0x000000
+      bg_opa: COVER
+      scrollable: false
+      widgets:
+        - obj: {id: segment_h10_a, styles: [segment_bar, segment_horizontal], x: -145, y: -78, hidden: true}
+        - obj: {id: segment_h10_b, styles: [segment_bar, segment_vertical], x: -114, y: -39, hidden: true}
+        - obj: {id: segment_h10_c, styles: [segment_bar, segment_vertical], x: -114, y: 39, hidden: true}
+        - obj: {id: segment_h10_d, styles: [segment_bar, segment_horizontal], x: -145, y: 78, hidden: true}
+        - obj: {id: segment_h10_e, styles: [segment_bar, segment_vertical], x: -176, y: 39, hidden: true}
+        - obj: {id: segment_h10_f, styles: [segment_bar, segment_vertical], x: -176, y: -39, hidden: true}
+        - obj: {id: segment_h10_g, styles: [segment_bar, segment_horizontal], x: -145, y: 0, hidden: true}
+        - obj: {id: segment_h1_a, styles: [segment_bar, segment_horizontal], x: -59, y: -78, hidden: true}
+        - obj: {id: segment_h1_b, styles: [segment_bar, segment_vertical], x: -28, y: -39, hidden: true}
+        - obj: {id: segment_h1_c, styles: [segment_bar, segment_vertical], x: -28, y: 39, hidden: true}
+        - obj: {id: segment_h1_d, styles: [segment_bar, segment_horizontal], x: -59, y: 78, hidden: true}
+        - obj: {id: segment_h1_e, styles: [segment_bar, segment_vertical], x: -90, y: 39, hidden: true}
+        - obj: {id: segment_h1_f, styles: [segment_bar, segment_vertical], x: -90, y: -39, hidden: true}
+        - obj: {id: segment_h1_g, styles: [segment_bar, segment_horizontal], x: -59, y: 0, hidden: true}
+        - obj: {id: segment_m10_a, styles: [segment_bar, segment_horizontal], x: 59, y: -78, hidden: true}
+        - obj: {id: segment_m10_b, styles: [segment_bar, segment_vertical], x: 90, y: -39, hidden: true}
+        - obj: {id: segment_m10_c, styles: [segment_bar, segment_vertical], x: 90, y: 39, hidden: true}
+        - obj: {id: segment_m10_d, styles: [segment_bar, segment_horizontal], x: 59, y: 78, hidden: true}
+        - obj: {id: segment_m10_e, styles: [segment_bar, segment_vertical], x: 28, y: 39, hidden: true}
+        - obj: {id: segment_m10_f, styles: [segment_bar, segment_vertical], x: 28, y: -39, hidden: true}
+        - obj: {id: segment_m10_g, styles: [segment_bar, segment_horizontal], x: 59, y: 0, hidden: true}
+        - obj: {id: segment_m1_a, styles: [segment_bar, segment_horizontal], x: 145, y: -78, hidden: true}
+        - obj: {id: segment_m1_b, styles: [segment_bar, segment_vertical], x: 176, y: -39, hidden: true}
+        - obj: {id: segment_m1_c, styles: [segment_bar, segment_vertical], x: 176, y: 39, hidden: true}
+        - obj: {id: segment_m1_d, styles: [segment_bar, segment_horizontal], x: 145, y: 78, hidden: true}
+        - obj: {id: segment_m1_e, styles: [segment_bar, segment_vertical], x: 114, y: 39, hidden: true}
+        - obj: {id: segment_m1_f, styles: [segment_bar, segment_vertical], x: 114, y: -39, hidden: true}
+        - obj: {id: segment_m1_g, styles: [segment_bar, segment_horizontal], x: 145, y: 0, hidden: true}
+        - obj: {styles: [segment_bar], x: 0, y: -28, width: 10, height: 10}
+        - obj: {styles: [segment_bar], x: 0, y: 28, width: 10, height: 10}
 
     # ------------------------------------------------ Standby: Zifferblatt
     # Zweite, ueber sel_standby_page waehlbare Standby-Seite. Umsetzung des
@@ -1473,9 +1577,9 @@ script:
   # 0/90/180/270 Grad) gedreht, damit "links" und "rechts" in jeder Einbaulage
   # zur sichtbaren Anzeige passen:
   #   - Wischen nach links (dx < 0) schaltet eine Standby-Seite weiter
-  #     (Clock -> Dial -> Face -> Clock).
+  #     (Clock -> Dial -> Face -> Binary -> Segment -> Clock).
   #   - Wischen nach rechts (dx > 0) schaltet eine zurueck
-  #     (Clock -> Face -> Dial -> Clock).
+  #     (Clock -> Segment -> Binary -> Face -> Dial -> Clock).
   # Beides laeuft ueber sel_standby_page.make_call(), aktualisiert also
   # zugleich Home Assistant und den Flash-Wert. War die Bewegung zu kurz oder
   # vertikal, gilt sie ganz normal als Tippen (on_screen_touch + detect_tap).
@@ -1685,9 +1789,9 @@ script:
 
   # Welche Standby-Seite gezeigt wird, entscheidet sel_standby_page aus
   # packages/display/settings.yaml, und zwar ueber den Index: 0 Uhr, 1 Zifferblatt,
-  # 2 Gesicht. Wer eine weitere hinzufuegt, muss drei Stellen anfassen: eine
+  # 2 Gesicht, 3 Binaeruhr, 4 Segmentuhr. Wer eine weitere hinzufuegt: eine
   # Option am *Ende* von sel_standby_page, einen Zweig hier und - sofern die
-  # Seite Zeit anzeigt - die is_showing-Bedingung des Minutentakts in
+  # Seite Zeit anzeigt - einen passenden Takt mit is_showing-Bedingung in
   # packages/display/core.yaml.
   #
   # Ein laufender Timer sticht die Auswahl aus: dann ist immer page_standby
@@ -1719,8 +1823,26 @@ script:
                 then:
                   - lvgl.page.show: page_face
                 else:
-                  - script.execute: update_clock
-                  - lvgl.page.show: page_standby
+                  - if:
+                      condition:
+                        lambda: |-
+                          return id(sel_standby_page).active_index().value_or(0) == 3
+                              && !id(timer_active);
+                      then:
+                        - script.execute: update_binary
+                        - lvgl.page.show: page_binary
+                      else:
+                        - if:
+                            condition:
+                              lambda: |-
+                                return id(sel_standby_page).active_index().value_or(0) == 4
+                                    && !id(timer_active);
+                            then:
+                              - script.execute: update_segment
+                              - lvgl.page.show: page_segment
+                            else:
+                              - script.execute: update_clock
+                              - lvgl.page.show: page_standby
       # Erst nach dem Seitenwechsel: update_timer_ui schreibt den Countdown nur,
       # wenn die Standby-Seite auch wirklich vorne liegt. Der Aufruf raeumt
       # ausserdem auf, wenn der letzte Timer ablief, waehrend eine andere Seite
@@ -1766,6 +1888,8 @@ script:
               - or:
                   - lvgl.page.is_showing: page_dial
                   - lvgl.page.is_showing: page_face
+                  - lvgl.page.is_showing: page_binary
+                  - lvgl.page.is_showing: page_segment
               - lambda: return id(timer_active);
           then:
             - script.execute: update_clock
@@ -1785,7 +1909,21 @@ script:
                   - script.execute: update_dial
                   - lvgl.page.show: page_dial
                 else:
-                  - lvgl.page.show: page_face
+                  - if:
+                      condition:
+                        lambda: return id(sel_standby_page).active_index().value_or(0) == 3;
+                      then:
+                        - script.execute: update_binary
+                        - lvgl.page.show: page_binary
+                      else:
+                        - if:
+                            condition:
+                              lambda: return id(sel_standby_page).active_index().value_or(0) == 4;
+                            then:
+                              - script.execute: update_segment
+                              - lvgl.page.show: page_segment
+                            else:
+                              - lvgl.page.show: page_face
 
       - if:
           condition:
@@ -1992,6 +2130,65 @@ script:
                                               WEEKDAY_EN[t.day_of_week - 1],
                                               MONTH_EN[t.month - 1],
                                               t.day_of_month);
+
+  # ------------------------------------------------------------ Segmentuhr
+  - id: update_segment
+    mode: restart
+    then:
+      - lambda: |-
+          const auto t = id(ha_time).now();
+          const int digits[4] = {t.hour / 10, t.hour % 10, t.minute / 10, t.minute % 10};
+          static const uint8_t masks[10] = {
+              0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F};
+          lv_obj_t *const segments[4][7] = {
+              {id(segment_h10_a), id(segment_h10_b), id(segment_h10_c), id(segment_h10_d),
+               id(segment_h10_e), id(segment_h10_f), id(segment_h10_g)},
+              {id(segment_h1_a), id(segment_h1_b), id(segment_h1_c), id(segment_h1_d),
+               id(segment_h1_e), id(segment_h1_f), id(segment_h1_g)},
+              {id(segment_m10_a), id(segment_m10_b), id(segment_m10_c), id(segment_m10_d),
+               id(segment_m10_e), id(segment_m10_f), id(segment_m10_g)},
+              {id(segment_m1_a), id(segment_m1_b), id(segment_m1_c), id(segment_m1_d),
+               id(segment_m1_e), id(segment_m1_f), id(segment_m1_g)}};
+          for (int col = 0; col < 4; col++) {
+            const uint8_t mask = t.is_valid() ? masks[digits[col]] : 0x40;
+            for (int bit = 0; bit < 7; bit++) {
+              if (mask & (1 << bit))
+                lv_obj_remove_flag(segments[col][bit], LV_OBJ_FLAG_HIDDEN);
+              else
+                lv_obj_add_flag(segments[col][bit], LV_OBJ_FLAG_HIDDEN);
+            }
+          }
+
+  # -------------------------------------------------------------- Binaeruhr
+  - id: update_binary
+    mode: restart
+    then:
+      - lambda: |-
+          const auto t = id(ha_time).now();
+          const bool valid = t.is_valid();
+          const int digits[6] = {
+              t.hour / 10, t.hour % 10, t.minute / 10,
+              t.minute % 10, t.second / 10, t.second % 10};
+          lv_obj_t *const labels[6] = {
+              id(binary_h10), id(binary_h1), id(binary_m10),
+              id(binary_m1), id(binary_s10), id(binary_s1)};
+          lv_obj_t *const dots[6][4] = {
+              {id(binary_h10_b0), id(binary_h10_b1), nullptr, nullptr},
+              {id(binary_h1_b0), id(binary_h1_b1), id(binary_h1_b2), id(binary_h1_b3)},
+              {id(binary_m10_b0), id(binary_m10_b1), id(binary_m10_b2), nullptr},
+              {id(binary_m1_b0), id(binary_m1_b1), id(binary_m1_b2), id(binary_m1_b3)},
+              {id(binary_s10_b0), id(binary_s10_b1), id(binary_s10_b2), nullptr},
+              {id(binary_s1_b0), id(binary_s1_b1), id(binary_s1_b2), id(binary_s1_b3)}};
+          for (int col = 0; col < 6; col++) {
+            const char text[2] = {valid ? static_cast<char>('0' + digits[col]) : '-', '\0'};
+            lv_label_set_text(labels[col], text);
+            for (int bit = 0; bit < 4; bit++) {
+              if (dots[col][bit] == nullptr) continue;
+              const bool on = valid && (digits[col] & (1 << bit));
+              lv_obj_set_style_bg_opa(dots[col][bit], on ? LV_OPA_COVER : 56,
+                                      LV_PART_MAIN);
+            }
+          }
 
   # ------------------------------------------------------------ Zifferblatt
   # Gegenstueck zu update_clock fuer page_dial. Laeuft beim Betreten des

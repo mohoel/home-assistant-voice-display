@@ -86,16 +86,18 @@ Ich habe dieses Tool für meinen eigenen Gebrauch und meine Bedürfnisse mit Cla
 - Enthält die Antwort das Wort „Nacht" (z. B. das eigene „Gute Nacht"-Skript), erscheint auf der Gesicht-Seite statt des grünen Hakens eine Schlafmütze — sonst wie jede andere Bestätigung. **Diese Erkennung (das Wort „Nacht" ebenso wie die Bestätigungswörter „eingeschaltet"/„gestellt"/… und die Messwert-Einheiten „Grad"/„Prozent"/…) sucht ausschließlich nach deutschen Wörtern im Antworttext** — sie hängt an der Sprache der eigenen Assist-Pipeline, nicht an der Displaysprache der Entities. Läuft die Pipeline auf Englisch, bleibt es bei Messwerten und Bestätigungen beim Äqualizer, weil die englischen Antworttexte diese deutschen Wörter nicht enthalten.
 
 ### Standby-Seiten
-Drei Ansichten, umschaltbar über eine Select-Entity oder per Wischen nach
+Fünf Ansichten, umschaltbar über eine Select-Entity oder per Wischen nach
 links/rechts auf dem Display (**Swipe Standby Pages**), wirkt sofort:
 
 - **Clock** — Uhrzeit mit Datum
 - **Dial** — Strichkranz ohne Zeiger, Stunde und Minute farbig hervorgehoben
 - **Face** — wartend umherblickende Augen, dreizehn zufällige Marotten
+- **Binary** — 24-Stunden-Zeit als HH MM SS, jede Ziffer als Punkte (von unten: 1, 2, 4, 8) und darunter als Dezimalziffer; weiß auf Schwarz, ungesetzte Punkte gedimmt, ohne Datum
+- **Segment** — 24-Stunden-Zeit als HH:MM mit weißen Siebensegmentziffern und festem Doppelpunkt auf Schwarz; ohne Datum und Sekunden
 
 Ist **Face** gewählt, übernimmt es auch Zuhören, Verarbeiten und Antworten
 (Augen richten sich auf, Mund bewegt sich, Farbwechsel je Phase); bei
-**Clock** und **Dial** bleibt es bei Mikrofon, Punkten und Balken.
+allen anderen Seiten bleibt es bei Mikrofon, Punkten und Balken.
 
 ### Timer
 - Ring am Bildschirmrand, sichtbar auf jeder Seite — im Standby tritt der Countdown an die Stelle der Uhr
