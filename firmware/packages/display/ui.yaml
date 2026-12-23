@@ -2496,6 +2496,7 @@ interval:
                 // --- Zustand ueber die Takte hinweg ---
                 static uint32_t t = 0;              // Takte, seit es laeuft
                 static int last_phase = -1;
+                static int last_result_kind = -1;
                 static float ex = 0, ey = 0;        // Blickversatz, laufend
                 static float tx = 0, ty = 0;        //                 Ziel
                 static float esl = 1.0f, esr = 1.0f;  // Augenskalierung l/r
@@ -2534,8 +2535,11 @@ interval:
                 };
 
                 const int phase = id(voice_assistant_phase);
-                if (phase != last_phase) {
+                const int rkind =
+                    (phase == ${phase_result}) ? id(result_kind) : 0;
+                if (phase != last_phase || rkind != last_result_kind) {
                   last_phase = phase;
+                  last_result_kind = rkind;
                   // Marotten und Lidschlag gehoeren dem Warten. Wer angesprochen
                   // wird, streckt nicht die Zunge heraus.
                   quirk = 0;
@@ -2570,12 +2574,12 @@ interval:
                   // faerbt gruen wie bisher, == 4 (Gute-Nacht-Skript) laesst
                   // die Gesichtsfarbe unveraendert und zeigt stattdessen die
                   // Schlafmuetze - deshalb hier die explizite Pruefung auf
-                  // result_kind statt nur auf die Phase.
+                  // result_kind (samt last_result_kind oben) statt nur auf
+                  // die Phase.
                   const int gesichtsfarbe =
                       (phase == ${phase_listening}) ? ${color_listening}
                       : (phase == ${phase_thinking}) ? ${color_thinking}
-                      : (phase == ${phase_result} && id(result_kind) == 2)
-                          ? ${color_result}
+                      : (rkind == 2) ? ${color_result}
                       : ${color_face};
                   lv_obj_t *const teile[] = {
                       id(face_eye_l), id(face_eye_r), id(face_mouth),
@@ -2593,7 +2597,7 @@ interval:
                   // sonst versteckt - insbesondere auch beim Verlassen von
                   // phase_result wieder, sonst bliebe sie beim naechsten
                   // Aufwachen faelschlich stehen.
-                  if (phase == ${phase_result} && id(result_kind) == 4) {
+                  if (rkind == 4) {
                     lv_obj_remove_flag(id(face_cap_band), LV_OBJ_FLAG_HIDDEN);
                     lv_obj_remove_flag(id(face_cap_pom), LV_OBJ_FLAG_HIDDEN);
                   } else {
