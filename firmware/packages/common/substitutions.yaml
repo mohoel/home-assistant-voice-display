@@ -33,21 +33,16 @@ phase_muted: "12"
 # docs/plan.md und laesst Platz fuer weitere Zwischenzustaende.
 phase_timer_ringing: "20"
 
-# Phasenfarben (0xRRGGBB). Es gibt keinen Ring mehr - jede Phase traegt sich
-# ueber ein Widget in der Bildschirmmitte: color_listening faerbt das
-# atmende Mikrofon-Icon, color_thinking die drei Punkte, color_replying die
-# fuenf Balken der Sprachausgabe, color_error das Warnicon.
+# Phasenfarben (0xRRGGBB). Listening und Replying sind die Standardwerte
+# fuer die zur Laufzeit einstellbaren Farben in packages/settings.yaml.
 color_listening: "0x03A9F4"
 color_thinking: "0xFFC107"
 color_replying: "0x4CAF50"
 color_error: "0xF44336"
 # Timer-Ring am Bildschirmrand und die Glocke beim Klingeln.
 color_timer: "0xFF9800"
-# Ergebnisfarbe - an drei Stellen: der Haken nach einem Befehl ohne
-# Rueckmeldung ("Eingeschaltet") auf page_main, die Trennlinie und die
-# Einheit der Messwertanzeige (siehe result_* unten), und das Gesicht auf
-# page_face, wenn dort statt des Hakens eine Bestaetigung faellig ist (siehe
-# color_face weiter unten).
+# Startfarbe fuer Ergebnis-Widgets; nach dem Start gilt die einstellbare
+# Antwortfarbe auch fuer Bestaetigungen, Messwerte und Wetter.
 color_result: "0x4CAF50"
 
 # Texte

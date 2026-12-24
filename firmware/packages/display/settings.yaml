@@ -1,7 +1,7 @@
 # Einstellungen des Geraets: Ausrichtung, Standby-Seite, Anzeigesprache und
-# Helligkeiten/Standby-Zeit.
+# Helligkeiten, Standby-Zeit und Sprachphasenfarben.
 #
-# Beides sind Template-Entities ohne eigene Hardware - sie entstehen von selbst
+# Diese Template-Entities ohne eigene Hardware entstehen von selbst
 # in Home Assistant, sobald das Geraet dort eingebunden ist, und brauchen
 # keinen vorab angelegten Helfer. Bedient wird ausschliesslich ueber Home
 # Assistant; eine eigene Bedienseite auf dem Geraet gab es einmal
@@ -9,12 +9,6 @@
 # entfallen. Damit ist auch web_server weg - das Geraet beantwortet keine
 # HTTP-Anfragen mehr ausser dem captive_portal im AP-Fallback.
 #
-# Farben sind keine Einstellung: Symbol- und Akzentfarben stehen als
-# Substitutions in packages/common/substitutions.yaml und sind reine Compile-Zeit-Werte. Eine
-# Aenderung braucht immer einen Neubau - genau deshalb kam die Bedienseite ohne
-# Farbfelder aus und war am Ende nur noch eine zweite Oberflaeche fuer diese
-# beiden Selects.
-
 globals:
   # Merker, dass on_boot durch ist. Ein Template-Select veroeffentlicht seinen
   # restore_value beim Setup - das feuert on_value, bevor LVGL steht.
@@ -28,6 +22,65 @@ globals:
     type: bool
     restore_value: false
     initial_value: "false"
+  - id: listening_color
+    type: uint32_t
+    restore_value: true
+    initial_value: "${color_listening}"
+  - id: replying_color
+    type: uint32_t
+    restore_value: true
+    initial_value: "${color_replying}"
+
+text:
+  - platform: template
+    id: txt_listening_color
+    name: "Display Listening Color"
+    icon: mdi:palette
+    entity_category: config
+    mode: text
+    min_length: 3
+    max_length: 7
+    pattern: '([A-Za-z]+|#[0-9a-fA-F]{6})'
+    update_interval: never
+    lambda: |-
+      char value[8];
+      snprintf(value, sizeof(value), "#%06X", (unsigned int) id(listening_color));
+      return std::string(value);
+    set_action:
+      - lambda: |-
+          uint32_t color;
+          if (!parse_voice_color(x, color)) {
+            ESP_LOGW("settings", "Invalid listening color: '%s'", x.c_str());
+          } else {
+            id(listening_color) = color;
+            if (id(boot_done)) id(refresh_voice_colors).execute();
+          }
+          id(txt_listening_color).update();
+
+  - platform: template
+    id: txt_replying_color
+    name: "Display Answering Color"
+    icon: mdi:palette
+    entity_category: config
+    mode: text
+    min_length: 3
+    max_length: 7
+    pattern: '([A-Za-z]+|#[0-9a-fA-F]{6})'
+    update_interval: never
+    lambda: |-
+      char value[8];
+      snprintf(value, sizeof(value), "#%06X", (unsigned int) id(replying_color));
+      return std::string(value);
+    set_action:
+      - lambda: |-
+          uint32_t color;
+          if (!parse_voice_color(x, color)) {
+            ESP_LOGW("settings", "Invalid answering color: '%s'", x.c_str());
+          } else {
+            id(replying_color) = color;
+            if (id(boot_done)) id(refresh_voice_colors).execute();
+          }
+          id(txt_replying_color).update();
 
 select:
   # Geraeteausrichtung. 45-Grad-Schritte gibt der Stack nicht her:
@@ -220,6 +273,23 @@ switch:
     restore_mode: RESTORE_DEFAULT_ON
 
 script:
+  - id: refresh_voice_colors
+    then:
+      - lambda: |-
+          if (id(voice_assistant_phase) == ${phase_listening})
+            lv_obj_set_style_text_color(id(lbl_icon), lv_color_hex(id(listening_color)), LV_PART_MAIN);
+          else if (id(voice_assistant_phase) == ${phase_result} &&
+                   id(result_kind) != 1 && id(result_kind) != 3)
+            lv_obj_set_style_text_color(id(lbl_icon), lv_color_hex(id(replying_color)), LV_PART_MAIN);
+          lv_obj_t *const backgrounds[] = {
+              id(bar_1), id(bar_2), id(bar_3), id(bar_4), id(bar_5),
+              id(result_divider), id(weather_divider)};
+          for (lv_obj_t *widget : backgrounds)
+            lv_obj_set_style_bg_color(widget, lv_color_hex(id(replying_color)), LV_PART_MAIN);
+          lv_obj_t *const labels[] = {id(lbl_unit), id(lbl_weather_icon), id(lbl_weather_unit)};
+          for (lv_obj_t *widget : labels)
+            lv_obj_set_style_text_color(widget, lv_color_hex(id(replying_color)), LV_PART_MAIN);
+
   # Uebertraegt den Select-Wert an LVGL. lvgl.display.set_rotation nimmt einen
   # Laufzeitwert an: der Parameter geht durch LValidator, der eine Lambda mit
   # Rueckgabetyp int akzeptiert (lv_validation.py:344, defines.py:226).

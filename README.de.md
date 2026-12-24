@@ -280,6 +280,7 @@ rechts durch die Standby-Seiten.
 | **Standby Timeout** | Wie lange der Bildschirm nach der letzten Berührung anbleibt, bevor er ausgeht (Sekunden, 5–300). |
 | **Standby Brightness** | Helligkeit von Clock, Dial, wartendem Face sowie den Statusicons bei Stummschaltung/Verbindungsabbruch (Prozent, 10–100, Standard 80). |
 | **Display Brightness** | Helligkeit in aktiven Zuständen: Zuhören, Verarbeitung, Antwort, Ergebnis, Fehler, Hinweis und klingelnder Timer (Prozent, 10–100, Standard 100). |
+| **Display Listening Color**, **Display Answering Color** | Farben für Zuhören und Antworten, einschließlich Face und Ergebnisakzenten. Farbname oder `#RRGGBB` eingeben; Standard `#03A9F4` und `#4CAF50`. |
 | **Display** | Ein/Aus-Schalter des Bildschirms; Einschalten aus HA weckt den Bildschirm für die Standby-Zeit. |
 | **Microphone Muted**, **Wake Word Engine**, **Wake Word Sensitivity** | Sprachbetrieb. |
 | **Recognized Text**, **Response** | Frage und Antwort des letzten Vorgangs. |
@@ -288,6 +289,12 @@ rechts durch die Standby-Seiten.
 | **Battery**, **Charging**, **Mains Power** | Optionale Akku-Diagnose für einen angeschlossenen Li-Ion-Akku (in Home Assistant standardmäßig deaktiviert; bei 100 % am USB-C-Netzteil pausiert das Laden automatisch). |
 
 Alle Einstellungen überstehen einen Neustart.
+
+Farbnamen sind unabhängig von Groß-/Kleinschreibung: black, white, red,
+green, blue, yellow, orange, purple, pink, cyan/aqua, magenta/fuchsia, lime,
+gray/grey, silver, maroon, olive, navy, teal, brown, gold und violet. Sie
+verwenden die üblichen CSS-RGB-Werte (`green` ist also `#008000`); angezeigt
+wird der Hexwert.
 
 ### Wake Word „Hey Lumi“
 

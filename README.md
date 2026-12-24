@@ -284,6 +284,7 @@ enabled.
 | **Standby Timeout** | How long the screen stays on after the last touch before it turns off (seconds, 5–300). |
 | **Standby Brightness** | Brightness of Clock, Dial, idle Face, and the muted/disconnected status icons (percent, 10–100, default 80). |
 | **Display Brightness** | Brightness during active states: listening, processing, reply, results, errors, hints, and a ringing timer (percent, 10–100, default 100). |
+| **Display Listening Color**, **Display Answering Color** | Colors for listening and answering, including the Face and result accents. Enter a color name or `#RRGGBB`; defaults are `#03A9F4` and `#4CAF50`. |
 | **Display** | On/off state of the screen; turning it on from HA wakes the screen for the standby timeout. |
 | **Microphone Muted**, **Wake Word Engine**, **Wake Word Sensitivity** | Voice operation. |
 | **Recognized Text**, **Response** | Question and answer of the last interaction. |
@@ -292,6 +293,11 @@ enabled.
 | **Battery**, **Charging**, **Mains Power** | Optional battery diagnostics for a connected Li-Ion cell (disabled by default in Home Assistant; charging automatically pauses at 100% on USB-C power). |
 
 All settings survive a restart.
+
+Color names are case-insensitive: black, white, red, green, blue, yellow,
+orange, purple, pink, cyan/aqua, magenta/fuchsia, lime, gray/grey, silver,
+maroon, olive, navy, teal, brown, gold, and violet. Names use standard CSS RGB
+values (so `green` is `#008000`); the setting displays the resulting hex value.
 
 ### Wake Word "Hey Lumi"
 

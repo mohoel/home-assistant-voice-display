@@ -598,9 +598,8 @@ lvgl:
         # Struktur wie box_result (feste Breite 440, COLUMN-Flex, result_gap
         # als pad_row) plus ein viertes Kind ganz oben, das Icon. Farben wie
         # box_result: die Zahl in color_text (wie lbl_value), Trennlinie/
-        # Einheit in color_result (wie result_divider/lbl_unit); das Icon
-        # zusaetzlich in color_result, als Akzentfarbe analog zum gruenen
-        # Haken-Icon in phase_result.
+        # Einheit und Icon tragen wie die Messwertanzeige und der Haken
+        # die eingestellte Antwortfarbe.
         - obj:
             id: box_weather
             align: CENTER
@@ -1337,8 +1336,7 @@ script:
           }
 
           // Glyph und Farbe des Statusicons. Seit dem Wegfall des Rings traegt
-          // das Icon die Farbcodierung; Farben und Phasen sind beide feste
-          // Substitutions aus packages/common/substitutions.yaml.
+          // das Icon die Farbcodierung.
           const char *glyph = nullptr;
           int farbe = ${color_text_dim};
 
@@ -1382,7 +1380,7 @@ script:
                 lv_obj_remove_flag(id(box_weather), LV_OBJ_FLAG_HIDDEN);
               } else {
                 glyph = "\U0000E668";  // check
-                farbe = ${color_result};
+                farbe = id(replying_color);
               }
               break;
 
@@ -1398,7 +1396,7 @@ script:
               // auf einen neuen Befehl. Beide Glyphen atmen (interval: am
               // Dateiende).
               glyph = id(is_followup) ? "\U0000EB8B" : "\U0000E31D";
-              farbe = ${color_listening};
+              farbe = id(listening_color);
               break;
 
             case ${phase_error}:
@@ -1712,7 +1710,7 @@ script:
   #
   # Das Gesicht bekommt die drei animierten Phasen plus zwei weitere
   # Ausnahmen bei einer Bestaetigung (phase_result): result_kind == 2 faerbt
-  # das Gesicht gruen, result_kind == 4 (Gute-Nacht-Skript) zeigt stattdessen
+  # das Gesicht in der Antwortfarbe, result_kind == 4 (Gute-Nacht-Skript) zeigt
   # die Schlafmuetze - beides statt auf page_main umzuschalten und dort den
   # Haken zu zeigen (siehe der `if (phase != last_phase)`-Zweig im
   # Animations-Takt unten). Ein Messwert (result_kind == 1) ist davon
@@ -2497,6 +2495,8 @@ interval:
                 static uint32_t t = 0;              // Takte, seit es laeuft
                 static int last_phase = -1;
                 static int last_result_kind = -1;
+                static uint32_t last_listening_color = UINT32_MAX;
+                static uint32_t last_replying_color = UINT32_MAX;
                 static float ex = 0, ey = 0;        // Blickversatz, laufend
                 static float tx = 0, ty = 0;        //                 Ziel
                 static float esl = 1.0f, esr = 1.0f;  // Augenskalierung l/r
@@ -2537,9 +2537,14 @@ interval:
                 const int phase = id(voice_assistant_phase);
                 const int rkind =
                     (phase == ${phase_result}) ? id(result_kind) : 0;
-                if (phase != last_phase || rkind != last_result_kind) {
+                if (phase != last_phase || rkind != last_result_kind ||
+                    (phase == ${phase_listening} && id(listening_color) != last_listening_color) ||
+                    ((phase == ${phase_replying} || rkind == 2) &&
+                     id(replying_color) != last_replying_color)) {
                   last_phase = phase;
                   last_result_kind = rkind;
+                  last_listening_color = id(listening_color);
+                  last_replying_color = id(replying_color);
                   // Marotten und Lidschlag gehoeren dem Warten. Wer angesprochen
                   // wird, streckt nicht die Zunge heraus.
                   quirk = 0;
@@ -2553,8 +2558,9 @@ interval:
                     look_at = t;  // sofort einen neuen Blick werfen
 
                   // Augen und Mund tragen die Phase ueber ihre eigene Farbe -
-                  // blau beim Zuhoeren, orange bei der Verarbeitung, gruen
-                  // bei einer Bestaetigung, sonst die neutrale Gesichtsfarbe.
+                  // die eingestellte Farbe beim Zuhoeren, orange bei der
+                  // Verarbeitung, die Antwortfarbe beim Sprechen und bei
+                  // Bestaetigungen, sonst neutral.
                   // Kein zusaetzliches Widget, kein Weichzeichner: nur ein
                   // Farbwechsel an ohnehin vorhandenen, schon leuchtenden
                   // Teilen (auch ihr vorhandener Glow, shadow_color, zieht mit
@@ -2571,15 +2577,15 @@ interval:
                   // page_main) - dieser Takt laeuft ja nur, solange page_face
                   // gezeigt wird (is_showing-Guard oben). Die beiden
                   // Bestaetigungsarten unterscheiden sich trotzdem: == 2
-                  // faerbt gruen wie bisher, == 4 (Gute-Nacht-Skript) laesst
+                  // nutzt die Antwortfarbe, == 4 (Gute-Nacht-Skript) laesst
                   // die Gesichtsfarbe unveraendert und zeigt stattdessen die
                   // Schlafmuetze - deshalb hier die explizite Pruefung auf
                   // result_kind (samt last_result_kind oben) statt nur auf
                   // die Phase.
                   const int gesichtsfarbe =
-                      (phase == ${phase_listening}) ? ${color_listening}
+                      (phase == ${phase_listening}) ? id(listening_color)
                       : (phase == ${phase_thinking}) ? ${color_thinking}
-                      : (rkind == 2) ? ${color_result}
+                      : (phase == ${phase_replying} || rkind == 2) ? id(replying_color)
                       : ${color_face};
                   lv_obj_t *const teile[] = {
                       id(face_eye_l), id(face_eye_r), id(face_mouth),
