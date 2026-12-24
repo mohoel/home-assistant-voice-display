@@ -603,12 +603,12 @@ html:not([data-lang="de"]) .lang-de { display: none; }
   (function () {
     // Setzt .github/workflows/release.yml bei jedem Release auf den Tag und
     // umgeht damit den Pages-Cache.
-    var FIRMWARE_VERSION = 'v0.6.0';
+    var FIRMWARE_VERSION = 'v0.7.0';
     // Stand des Beta-Kanals (docs/beta/lumi/), gesetzt von
     // .github/scripts/publish-beta.sh. Der Beta-Button erscheint nur bei einer
     // echten Vorabversion, also nicht, solange dort dasselbe liegt wie im
     // normalen Release.
-    var BETA_VERSION = '';
+    var BETA_VERSION = 'v0.7.0';
     if (BETA_VERSION.indexOf('-') > 0) {
       document.getElementById('beta').hidden = false;
       document.getElementById('beta-version').textContent = BETA_VERSION;

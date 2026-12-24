@@ -1,13 +1,13 @@
 {
   "name": "Lumi Radar",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "builds": [
     {
       "chipFamily": "ESP32-S3",
       "ota": {
         "path": "firmware.ota.bin",
-        "md5": "cbe05b33ffa1b88935b66c32cc055ce6",
-        "release_url": "https://github.com/mohoel/home-assistant-voice-display/releases/tag/v0.6.0"
+        "md5": "d9589eb779ea9cf92664e59cb3f45519",
+        "release_url": "https://github.com/mohoel/home-assistant-voice-display/releases/tag/v0.7.0"
       }
     }
   ]

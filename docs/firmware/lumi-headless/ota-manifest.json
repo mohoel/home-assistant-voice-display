@@ -1,13 +1,13 @@
 {
   "name": "Lumi Headless",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "builds": [
     {
       "chipFamily": "ESP32-S3",
       "ota": {
         "path": "firmware.ota.bin",
-        "md5": "174d600811cbefe46e407bb1b1b67d0e",
-        "release_url": "https://github.com/mohoel/home-assistant-voice-display/releases/tag/v0.6.0"
+        "md5": "d17a4fb9f9bb934f3ee1f2113d033d5f",
+        "release_url": "https://github.com/mohoel/home-assistant-voice-display/releases/tag/v0.7.0"
       }
     }
   ]
