@@ -184,6 +184,9 @@ font:
       - "\U000F033F" # lock-open
       - "\U000F0083" # battery-alert
       - "\U000F01EE" # email
+      - "\U000F1941" # message-badge
+      - "\U000F057D" # voicemail
+      - "\U000F03FA" # phone-missed
 
 lvgl:
   displays: [disp]
@@ -1040,6 +1043,29 @@ lvgl:
             shadow_color: ${color_face}
             shadow_opa: ${face_glow_opa}
 
+        # Laecheln und Traurigkeit (show_mood): ein Bogen anstelle des Mundes,
+        # denn ein Rechteck mit runden Ecken kann keinen Mundwinkel. Winkel
+        # und Lage schreibt der Takt, ausserhalb einer Stimmung ist er
+        # versteckt. Ohne Glow - ein Bogen truege den Schatten seiner
+        # ganzen Box.
+        - arc:
+            id: face_curve
+            align: CENTER
+            y: ${face_smile_dy}
+            width: ${face_curve_d}
+            height: ${face_curve_d}
+            start_angle: 60
+            end_angle: 120
+            arc_width: ${face_mouth_h}
+            arc_color: ${color_face}
+            arc_opa: COVER
+            arc_rounded: true
+            bg_opa: TRANSP
+            pad_all: 0
+            hidden: true
+            indicator:
+              arc_opa: TRANSP
+
         - obj:
             id: face_eye_l
             align: CENTER
@@ -1179,7 +1205,7 @@ globals:
     initial_value: "false"
 
   # Der Hinweis kam ohne brauchbaren Iconnamen - dann steht nur der Text da.
-  # Gesetzt von show_hint, gelesen von update_ui, das den Hinweis nach einem
+  # Gesetzt von refresh_hint, gelesen von update_ui, das den Hinweis nach einem
   # Sprachvorgang wieder aufbaut und dabei sonst beide Widgets zeigte.
   - id: hint_text_only
     type: bool
@@ -1189,6 +1215,12 @@ globals:
   # Zwischenstand des ausblendenden Timer-Rings (ring_fade_out). Als Globals
   # und nicht als static im Lambda, weil das Skript ueber mehrere Durchlaeufe
   # eines repeat: laeuft und mode: restart jederzeit neu ansetzen kann.
+  # Stimmung des Gesichts (API-Aktion show_mood): 0 keine, sonst die Nummer aus
+  # show_mood. Gelesen vom Animationstakt von page_face.
+  - id: mood_kind
+    type: int
+    restore_value: false
+    initial_value: "0"
   - id: ring_fade_from
     type: int
     restore_value: false
@@ -1207,91 +1239,190 @@ script:
   # Die eigentliche Anzeige macht update_ui; hier stehen nur Text, Merker und
   # Standzeit. Dadurch gewinnt ein Sprachvorgang automatisch: er setzt die
   # Phase und ruft update_ui, das den Hinweis dann zurueckstellt.
+  #
+  # Gehalten werden die Hinweise in hints.h: je Kennzeichen einer, gezeigt wird
+  # der juengste. show_hint nutzt das leere Kennzeichen, notify das mitgegebene.
   - id: show_hint
-    mode: restart
     parameters:
       icon: string
       nachricht: string
       sekunden: int
     then:
-      - lambda: |-
-          // icon ist ein Name aus der Liste unten - entweder einer der
-          // sieben alten deutschen Namen (bleiben aus Kompatibilitaet
-          // erhalten) oder ein echter mdi:name wie ihn Home Assistants
-          // Icon-Picker verwendet (z.B. "mdi:door-open"). Der Font
-          // font_hint_icon traegt dafuer den echten MDI-Webfont mit
-          // identischen Codepoints - "mdi:" ist deshalb kein Etikettenschwindel,
-          // sondern rendert echt. Eingebettet ist trotzdem nur eine feste,
-          // zur Compile-Zeit gewaehlte Auswahl (siehe font_hint_icon oben);
-          // jeder andere mdi:-Name ergab bisher das leere Kaestchen des Fonts
-          // und zeigt deshalb gar kein Icon, nur den Text. Ein "mdi-" statt
-          // "mdi:" wird ebenso akzeptiert, falls jemand den Doppelpunkt in
-          // einer Automation nicht einfach eintippen kann.
-          //
-          // Ein roher Codepoint funktioniert weiterhin (alles, was ein Byte
-          // >= 0x80 enthaelt, geht unveraendert durch) - dann muss der Glyph
-          // aber in font_hint_icon eingebettet sein.
-          struct Eintrag { const char *name; const char *glyph; };
-          static const Eintrag ICONS[] = {
-              // Alte deutsche Namen - unveraendert nutzbar, jetzt auf den
-              // dazu naechstliegenden MDI-Glyphen statt auf Material Symbols.
-              {"mikrofon", "\U000F036C"}, {"stumm",   "\U000F036D"},
-              {"warnung",  "\U000F0026"}, {"offline", "\U000F05AA"},
-              {"frage",    "\U000F02D6"}, {"haken",   "\U000F012C"},
-              {"glocke",   "\U000F009A"},
-              // mdi:-Namen, direkt aus der MDI-Bibliothek. Deckungsgleich mit
-              // den sieben oben (microphone == mikrofon usw.) plus ein
-              // Startset gaengiger Benachrichtigungs-Icons.
-              {"microphone", "\U000F036C"}, {"microphone-off", "\U000F036D"},
-              {"alert",      "\U000F0026"}, {"wifi-off",       "\U000F05AA"},
-              {"help",       "\U000F02D6"}, {"check",          "\U000F012C"},
-              {"bell",       "\U000F009A"}, {"alert-circle",   "\U000F0028"},
-              {"door",       "\U000F081A"}, {"door-open",      "\U000F081C"},
-              {"motion-sensor", "\U000F0D91"}, {"water",       "\U000F058C"},
-              {"water-alert",   "\U000F1502"}, {"fire",        "\U000F0238"},
-              {"thermometer",   "\U000F050F"},
-              {"package-variant", "\U000F03D6"},
-              {"lock",       "\U000F033E"}, {"lock-open",      "\U000F033F"},
-              {"battery-alert", "\U000F0083"}, {"email",       "\U000F01EE"}};
+      - script.execute:
+          id: push_hint
+          kennzeichen: ""
+          icon: !lambda return icon;
+          nachricht: !lambda return nachricht;
+          sekunden: !lambda return sekunden;
 
-          std::string name = icon;
-          for (char &c : name)
-            if (c >= 'A' && c <= 'Z') c += 32;
-          if (name.rfind("mdi:", 0) == 0 || name.rfind("mdi-", 0) == 0)
-            name = name.substr(4);
+  - id: push_hint
+    parameters:
+      kennzeichen: string
+      icon: string
+      nachricht: string
+      sekunden: int
+    then:
+      - lambda: hints::put(kennzeichen, icon, nachricht, sekunden, millis());
+      - script.execute: refresh_hint
 
-          const char *glyph = nullptr;
-          for (const Eintrag &e : ICONS)
-            if (name == e.name) { glyph = e.glyph; break; }
-          if (glyph == nullptr)
-            for (unsigned char c : name)
-              if (c >= 0x80) { glyph = icon.c_str(); break; }
+  # Nur wenn wirklich etwas anstand: refresh_hint endet mit update_ui, und das
+  # schaltete sonst einen dunklen Bildschirm fuer nichts ein.
+  - id: clear_hint
+    parameters:
+      kennzeichen: string
+    then:
+      - if:
+          condition:
+            lambda: return hints::drop(kennzeichen);
+          then:
+            - script.execute: refresh_hint
 
-          if (glyph != nullptr) {
-            lv_label_set_text(id(lbl_hint_icon), glyph);
-            lv_obj_remove_flag(id(lbl_hint_icon), LV_OBJ_FLAG_HIDDEN);
-          } else {
-            lv_label_set_text(id(lbl_hint_icon), "");
-            lv_obj_add_flag(id(lbl_hint_icon), LV_OBJ_FLAG_HIDDEN);
-          }
-          // Wie die ergebnis-Zeile in voice.yaml: ohne sie ist nicht zu
-          // unterscheiden, ob der Name nicht erkannt wurde oder die Anzeige
-          // klemmt - und diese Frage kostet sonst eine Runde aus Compile
-          // und OTA.
-          ESP_LOGI("hinweis", "icon='%s' -> %s", icon.c_str(),
-                   glyph == nullptr ? "kein Glyph" : "erkannt");
-          id(hint_text_only) = (glyph == nullptr);
-          lv_label_set_text(id(lbl_hint_text), nachricht.c_str());
-          id(hint_active) = true;
-      - script.execute: update_ui
-      # Ohne sinnvolle Angabe zehn Sekunden - lange genug zum Lesen, kurz genug,
-      # dass ein vergessener Aufruf das Display nicht dauerhaft belegt.
-      # Als Block, weil das " : " des Fragezeichenoperators in einer YAML-Zeile
-      # als Zuordnung gelesen wuerde.
-      - delay: !lambda |-
-          return (sekunden > 0 ? sekunden : 10) * 1000;
+  # Zeigt den juengsten Hinweis bis zu seinem Ablauf, danach den darunter, bis
+  # keiner mehr ansteht. Jede Aenderung an der Liste startet das Skript neu.
+  - id: refresh_hint
+    mode: restart
+    then:
+      - while:
+          condition:
+            lambda: return hints::top(millis()) != nullptr;
+          then:
+            - lambda: |-
+                const hints::Hint *h = hints::top(millis());
+                if (h == nullptr) return;
+                // icon ist ein Name aus der Liste unten - entweder einer der
+                // sieben alten deutschen Namen (bleiben aus Kompatibilitaet
+                // erhalten) oder ein echter mdi:name wie ihn Home Assistants
+                // Icon-Picker verwendet (z.B. "mdi:door-open"). Der Font
+                // font_hint_icon traegt dafuer den echten MDI-Webfont mit
+                // identischen Codepoints - "mdi:" ist deshalb kein Etikettenschwindel,
+                // sondern rendert echt. Eingebettet ist trotzdem nur eine feste,
+                // zur Compile-Zeit gewaehlte Auswahl (siehe font_hint_icon oben);
+                // jeder andere mdi:-Name ergab bisher das leere Kaestchen des Fonts
+                // und zeigt deshalb gar kein Icon, nur den Text. Ein "mdi-" statt
+                // "mdi:" wird ebenso akzeptiert, falls jemand den Doppelpunkt in
+                // einer Automation nicht einfach eintippen kann.
+                //
+                // Ein roher Codepoint funktioniert weiterhin (alles, was ein Byte
+                // >= 0x80 enthaelt, geht unveraendert durch) - dann muss der Glyph
+                // aber in font_hint_icon eingebettet sein.
+                struct Eintrag { const char *name; const char *glyph; };
+                static const Eintrag ICONS[] = {
+                    // Alte deutsche Namen - unveraendert nutzbar, jetzt auf den
+                    // dazu naechstliegenden MDI-Glyphen statt auf Material Symbols.
+                    {"mikrofon", "\U000F036C"}, {"stumm",   "\U000F036D"},
+                    {"warnung",  "\U000F0026"}, {"offline", "\U000F05AA"},
+                    {"frage",    "\U000F02D6"}, {"haken",   "\U000F012C"},
+                    {"glocke",   "\U000F009A"},
+                    // mdi:-Namen, direkt aus der MDI-Bibliothek. Deckungsgleich mit
+                    // den sieben oben (microphone == mikrofon usw.) plus ein
+                    // Startset gaengiger Benachrichtigungs-Icons.
+                    {"microphone", "\U000F036C"}, {"microphone-off", "\U000F036D"},
+                    {"alert",      "\U000F0026"}, {"wifi-off",       "\U000F05AA"},
+                    {"help",       "\U000F02D6"}, {"check",          "\U000F012C"},
+                    {"bell",       "\U000F009A"}, {"alert-circle",   "\U000F0028"},
+                    {"door",       "\U000F081A"}, {"door-open",      "\U000F081C"},
+                    {"motion-sensor", "\U000F0D91"}, {"water",       "\U000F058C"},
+                    {"water-alert",   "\U000F1502"}, {"fire",        "\U000F0238"},
+                    {"thermometer",   "\U000F050F"},
+                    {"package-variant", "\U000F03D6"},
+                    {"lock",       "\U000F033E"}, {"lock-open",      "\U000F033F"},
+                    {"battery-alert", "\U000F0083"}, {"email",       "\U000F01EE"},
+                    // Von Mira verwendet (notify).
+                    {"message-badge", "\U000F1941"}, {"voicemail",   "\U000F057D"},
+                    {"phone-missed",  "\U000F03FA"}};
+
+                const std::string icon = h->icon;
+                std::string name = icon;
+                for (char &c : name)
+                  if (c >= 'A' && c <= 'Z') c += 32;
+                if (name.rfind("mdi:", 0) == 0 || name.rfind("mdi-", 0) == 0)
+                  name = name.substr(4);
+
+                const char *glyph = nullptr;
+                for (const Eintrag &e : ICONS)
+                  if (name == e.name) { glyph = e.glyph; break; }
+                if (glyph == nullptr)
+                  for (unsigned char c : name)
+                    if (c >= 0x80) { glyph = icon.c_str(); break; }
+
+                if (glyph != nullptr) {
+                  lv_label_set_text(id(lbl_hint_icon), glyph);
+                  lv_obj_remove_flag(id(lbl_hint_icon), LV_OBJ_FLAG_HIDDEN);
+                } else {
+                  lv_label_set_text(id(lbl_hint_icon), "");
+                  lv_obj_add_flag(id(lbl_hint_icon), LV_OBJ_FLAG_HIDDEN);
+                }
+                // Wie die ergebnis-Zeile in voice.yaml: ohne sie ist nicht zu
+                // unterscheiden, ob der Name nicht erkannt wurde oder die Anzeige
+                // klemmt - und diese Frage kostet sonst eine Runde aus Compile
+                // und OTA.
+                ESP_LOGI("hinweis", "icon='%s' -> %s", icon.c_str(),
+                         glyph == nullptr ? "kein Glyph" : "erkannt");
+                id(hint_text_only) = (glyph == nullptr);
+                lv_label_set_text(id(lbl_hint_text), h->text.c_str());
+                id(hint_active) = true;
+            - script.execute: update_ui
+            - delay: !lambda return hints::remaining(millis());
       - lambda: id(hint_active) = false;
       - script.execute: update_ui
+
+  # ---------------------------------------------------------- Stimmung zeigen
+  # Gegenstueck zur API-Aktion show_mood. Getrennt in Pruefen (hier) und Halten
+  # (hold_mood): ein unbekannter Name soll eine laufende Stimmung nicht
+  # anfassen, und schon der Start eines restart-Skripts braeche deren Ablauf ab.
+  - id: show_mood
+    parameters:
+      stimmung: string
+      sekunden: int
+    then:
+      - lambda: |-
+          static const char *const NAMEN[] = {
+              "neutral", "happy", "laughing", "surprised", "skeptical",
+              "tired", "winking", "sad"};
+          std::string name = stimmung;
+          for (char &c : name)
+            if (c >= 'A' && c <= 'Z') c += 32;
+          for (int i = 0; i < 8; i++) {
+            if (name != NAMEN[i]) continue;
+            ESP_LOGI("stimmung", "%s", NAMEN[i]);
+            id(hold_mood).execute(i, sekunden);
+            return;
+          }
+          ESP_LOGW("stimmung", "unbekannt: '%s'", stimmung.c_str());
+
+  - id: hold_mood
+    mode: restart
+    parameters:
+      art: int
+      sekunden: int
+    then:
+      - lambda: id(mood_kind) = art;
+      # Im Leerlauf den Bildschirm wecken - aber nur, wenn das Gesicht dann auch
+      # wirklich zu sehen ist.
+      - if:
+          condition:
+            lambda: |-
+              return art != 0
+                  && id(sel_standby_page).active_index().value_or(0) == 2
+                  && id(voice_assistant_phase) == ${phase_idle}
+                  && !id(timer_active) && !id(hint_active);
+          then:
+            - script.execute: update_ui
+      - if:
+          condition:
+            lambda: return art != 0;
+          then:
+            - delay: !lambda |-
+                return (sekunden <= 0 ? 10 : (sekunden > 60 ? 60 : sekunden)) * 1000;
+            # Kam die Stimmung waehrend des Nachdenkens, gehoert sie zur
+            # Antwort: mitten im Satz soll sie nicht ablaufen.
+            - wait_until:
+                condition:
+                  lambda: |-
+                    return id(voice_assistant_phase) != ${phase_thinking}
+                        && id(voice_assistant_phase) != ${phase_replying};
+                timeout: 90s
+            - lambda: id(mood_kind) = 0;
 
   # --------------------------------------------------- Statusanzeige updaten
   - id: update_ui
@@ -1561,6 +1692,15 @@ script:
                                   then:
                                     - script.stop: standby_return
                                     - script.execute: sleep_display
+                                  else:
+                                    # Ein Hinweis von notify ist damit
+                                    # gelesen; einer von show_hint behaelt
+                                    # seine volle Zeit.
+                                    - lambda: |-
+                                        const hints::Hint *h = hints::top(millis());
+                                        if (h == nullptr || h->tag.empty()) return;
+                                        const std::string gelesen = h->tag;
+                                        id(clear_hint).execute(gelesen);
                       else:
                         - script.execute: wake_display
 
@@ -2555,6 +2695,9 @@ interval:
                   quirk = 0;
                   blink_bis = 0;
                   blink_again = 0;
+                  // Die Stimmung gehoerte zur vorigen Antwort.
+                  if (phase == ${phase_listening})
+                    id(mood_kind) = 0;
                   if (phase == ${phase_thinking})
                     seite = wuerfel(2) ? 1 : -1;
                   if (phase == ${phase_replying})
@@ -2603,6 +2746,9 @@ interval:
                         w, lv_color_hex((uint32_t) gesichtsfarbe),
                         LV_PART_MAIN);
                   }
+                  lv_obj_set_style_arc_color(
+                      id(face_curve), lv_color_hex((uint32_t) gesichtsfarbe),
+                      LV_PART_MAIN);
 
                   // Schlafmuetze: nur bei der Gute-Nacht-Bestaetigung sichtbar,
                   // sonst versteckt - insbesondere auch beim Verlassen von
@@ -2616,6 +2762,23 @@ interval:
                     lv_obj_add_flag(id(face_cap_pom), LV_OBJ_FLAG_HIDDEN);
                   }
                 }
+
+                // --- Stimmung (show_mood) ---
+                // Zeigt sich im Leerlauf und beim Sprechen. Zuhoeren und
+                // Nachdenken behalten ihre eigene Miene, daran erkennt man
+                // sie. laune_ab zaehlt fuer Zwinkern und Lachen mit.
+                static int letzte_laune = 0;
+                static uint32_t laune_ab = 0;
+                const int laune =
+                    (phase == ${phase_listening} || phase == ${phase_thinking})
+                        ? 0 : id(mood_kind);
+                if (laune != letzte_laune) {
+                  letzte_laune = laune;
+                  laune_ab = t;
+                  quirk = 0;
+                  look_at = t;
+                }
+                if (laune != 0) quirk_at = t + 96;  // solange keine Marotten
 
                 // --- Ziele der laufenden Phase ---
                 // Erst die Ruhewerte fuer alles, danach greift die Phase (und
@@ -2816,6 +2979,59 @@ interval:
                   }
                 }
 
+                // Die Stimmung veraendert die Ziele der Phase, ersetzt sie
+                // aber nicht: beim Sprechen bewegt sich der Mund weiter, dann
+                // tragen vor allem die Augen die Stimmung. Lider nur ueber
+                // fminf, damit der Lidschlag weiter durchkommt. bogen ist der
+                // halbe Oeffnungswinkel des Mundbogens in Grad, positiv
+                // laechelnd, negativ traurig, 0 der gewoehnliche Mund.
+                float tbogen = 0;
+                const bool redet = (phase == ${phase_replying});
+                const uint32_t lt = t - laune_ab;
+                switch (laune) {
+                  case 1:  // happy
+                    tlidl = fminf(tlidl, 0.82f); tlidr = fminf(tlidr, 0.82f);
+                    if (redet) tmw = 150; else tbogen = 58;
+                    break;
+                  case 2:  // laughing
+                    tsl = 0.45f; tsr = 0.45f;
+                    tmw = ${face_mouth_w_lachen};
+                    if (!redet) {
+                      // Der Mund huepft leicht, sonst wirkt das Lachen
+                      // ueber mehrere Sekunden eingefroren.
+                      tmh = ${face_mouth_h_lachen} - ((lt / 6) % 2 ? 14 : 0);
+                      m_radius = ${face_mouth_radius_lachen};
+                      tmdy = ${face_mouth_dy} - 8;
+                    }
+                    break;
+                  case 3:  // surprised
+                    tsl = 1.16f; tsr = 1.16f;
+                    tmw = ${face_mouth_o_w};
+                    m_radius = ${face_mouth_o_radius};
+                    if (!redet) tmh = ${face_mouth_o_h};
+                    break;
+                  case 4:  // skeptical
+                    tsl = 1.15f; tsr = 0.72f;
+                    tx = 26; ty = -8;
+                    if (!redet) tmw = 90;
+                    break;
+                  case 5:  // tired
+                    tlidl = fminf(tlidl, 0.45f); tlidr = fminf(tlidr, 0.45f);
+                    if (t >= blink_bis) lid_k = 0.18f;
+                    tmw = 90;
+                    break;
+                  case 6:  // winking, gut alle zwei Sekunden
+                    if (lt % 66 >= 8 && lt % 66 < 18) tlidr = 0.08f;
+                    if (redet) tmw = 150; else tbogen = 58;
+                    break;
+                  case 7:  // sad
+                    tlidl = fminf(tlidl, 0.70f); tlidr = fminf(tlidr, 0.70f);
+                    if (t >= blink_bis) lid_k = 0.18f;
+                    tx = 0; ty = 20;
+                    if (redet) tmw = 90; else tbogen = -52;
+                    break;
+                }
+
                 // --- Einlauf ---
                 const float k = 0.14f;
                 ex += (tx - ex) * k;
@@ -2890,6 +3106,33 @@ interval:
                   a_mr = m_radius;
                   lv_obj_set_style_radius(id(face_mouth), m_radius,
                                           LV_PART_MAIN);
+                }
+
+                // Mundbogen: unter 20 Grad steht der gewoehnliche Mund da,
+                // darueber der Bogen. Geschrieben wird auch hier nur bei
+                // echter Aenderung.
+                static float bogen = 0;
+                static int32_t a_bogen = 0;
+                bogen += (tbogen - bogen) * 0.20f;
+                int32_t grad = (int32_t) lroundf(bogen);
+                if (grad > -20 && grad < 20) grad = 0;
+                if (grad != a_bogen) {
+                  if (grad == 0) {
+                    lv_obj_add_flag(id(face_curve), LV_OBJ_FLAG_HIDDEN);
+                    lv_obj_remove_flag(id(face_mouth), LV_OBJ_FLAG_HIDDEN);
+                  } else {
+                    const int32_t mitte = grad > 0 ? 90 : 270;
+                    const int32_t halb = grad > 0 ? grad : -grad;
+                    if ((grad > 0) != (a_bogen > 0) || a_bogen == 0)
+                      lv_obj_align(id(face_curve), LV_ALIGN_CENTER, 0,
+                                   grad > 0 ? ${face_smile_dy} : ${face_frown_dy});
+                    lv_arc_set_bg_angles(id(face_curve), mitte - halb, mitte + halb);
+                    if (a_bogen == 0) {
+                      lv_obj_add_flag(id(face_mouth), LV_OBJ_FLAG_HIDDEN);
+                      lv_obj_remove_flag(id(face_curve), LV_OBJ_FLAG_HIDDEN);
+                    }
+                  }
+                  a_bogen = grad;
                 }
 
                 static int8_t a_zunge = -1;

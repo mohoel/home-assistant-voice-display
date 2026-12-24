@@ -286,6 +286,12 @@ face_mouth_h_grin: "14"
 face_mouth_w_lachen: "130"
 face_mouth_h_lachen: "52"
 face_mouth_radius_lachen: "26"
+# Mundbogen der Stimmungen (show_mood): Durchmesser und Mitte des Kreises, von
+# dem beim Laecheln das untere und bei Traurigkeit das obere Stueck zu sehen
+# ist. Die Strichstaerke ist face_mouth_h.
+face_curve_d: "168"
+face_smile_dy: "40"
+face_frown_dy: "176"
 # Zunge (nur als Marotte im Warten). Sie liegt *unter* dem Mund in der
 # Z-Ordnung und ragt 6 px in ihn hinein, damit ihre oberen Ecken verdeckt
 # sind - LVGL kann Radien nur fuer alle vier Ecken zugleich.

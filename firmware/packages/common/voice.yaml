@@ -118,6 +118,13 @@ globals:
   # Only this turn's announcement counts as a TTS playback start. on_end may
   # arrive before the media player begins, and is_playing may be false between
   # decoding and I2S shutdown. Marked in hardware.yaml/on_announcement.
+  # Die laufende Antwort wird schon abgespielt, waehrend das Sprachmodell noch
+  # schreibt (on_intent_progress). on_tts_start kommt dann erst hinterher und
+  # darf tts_playback_seen nicht wieder loeschen.
+  - id: tts_streaming
+    type: bool
+    restore_value: false
+    initial_value: "false"
   - id: tts_playback_seen
     type: bool
     restore_value: false
@@ -289,6 +296,7 @@ voice_assistant:
         id(pipeline_session) = true;
         id(had_tts) = false;
         id(tts_playback_seen) = false;
+        id(tts_streaming) = false;
         id(result_kind) = 0;
         // Ein vorgemerkter Ton aus einem abgebrochenen Durchgang gehoert nicht
         // in den neuen hinein.
@@ -335,6 +343,39 @@ voice_assistant:
         state: !lambda return x;
     - script.execute: update_ui
 
+  # x = Adresse der Sprachausgabe, aber nur in dem Moment, in dem Home Assistant
+  # sie vorzeitig startet (tts_start_streaming, voice_assistant.cpp:808) - sonst
+  # leer. Bei langen Antworten eines Sprachmodells beginnt der Ton damit, bevor
+  # der ganze Text und mit ihm on_tts_start da ist. Ohne diesen Trigger liefen
+  # die Denkpunkte weiter, waehrend Lumi schon spricht.
+  #
+  # Nur aus einem laufenden Vorgang heraus: nach einem Abbruch per Tippen
+  # steht die Phase laengst auf Idle und bleibt dort.
+  on_intent_progress:
+    - if:
+        condition:
+          lambda: |-
+            return !x.empty() && id(pipeline_session)
+                && (id(voice_assistant_phase) == ${phase_thinking}
+                    || id(voice_assistant_phase) == ${phase_listening});
+        then:
+          - micro_wake_word.stop:
+          - microphone.stop_capture:
+              id: mic
+          - lambda: |-
+              id(had_tts) = true;
+              id(tts_streaming) = true;
+              // Der Media Player hat den Auftrag schon vor diesem Trigger
+              // bekommen. Meldete er den Start bereits, fehlte dort noch
+              // had_tts und der Merker blieb aus - hier nachholen.
+              if (id(media_out).state == media_player::MEDIA_PLAYER_STATE_ANNOUNCING)
+                id(tts_playback_seen) = true;
+              id(voice_assistant_phase) = ${phase_replying};
+          - logger.log:
+              level: INFO
+              format: "LUMI-AUDIO: streamed reply started before the full text"
+          - script.execute: update_ui
+
   # x = Antworttext des Assistenten
   #
   # Der Antworttext ist die einzige inhaltliche Rueckmeldung, die das Geraet
@@ -349,7 +390,7 @@ voice_assistant:
     - micro_wake_word.stop:
     - microphone.stop_capture:
         id: mic
-    - lambda: id(tts_playback_seen) = false;
+    - lambda: if (!id(tts_streaming)) id(tts_playback_seen) = false;
     - logger.log:
         level: INFO
         format: "LUMI-AUDIO: TTS text received; I2S microphone release requested"

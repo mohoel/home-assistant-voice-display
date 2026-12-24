@@ -5,6 +5,7 @@ esphome:
   friendly_name: ${friendly_name}
   includes:
     - voice_colors.h
+    - hints.h
   # Haengt zur Laufzeit die letzten 6 Hexzeichen der tatsaechlichen
   # Chip-MAC an den Namen an (z.B. lumi-a0d0a8) - nicht beim Compile,
   # sondern beim Booten auf dem jeweiligen Geraet gelesen. Das ist der
@@ -155,7 +156,7 @@ api:
   # gewaehlte Auswahl: microphone, microphone-off, alert, wifi-off, help,
   # check, bell, alert-circle, door, door-open, motion-sensor, water,
   # water-alert, fire, thermometer, package-variant, lock, lock-open,
-  # battery-alert, email. Jeder andere mdi:-Name zeigt nur den Text, kein
+  # battery-alert, email, message-badge, voicemail, phone-missed. Jeder andere mdi:-Name zeigt nur den Text, kein
   # Icon - neue Namen brauchen einen Eintrag in font_hint_icon/show_hint
   # (packages/display/ui.yaml) plus Compile und OTA. Ein roher Codepoint
   # ("\U000F009A") geht weiterhin unveraendert durch.
@@ -178,6 +179,68 @@ api:
             id: show_hint
             icon: !lambda return icon;
             nachricht: !lambda return message;
+            sekunden: !lambda return seconds;
+
+    # Benachrichtigungen mit Kennzeichen, gedacht fuer Mira
+    # (github.com/miraassist/mira) und alles, was Hinweise auch wieder
+    # abraeumen will. Mira erkennt ein Geraet mit Bildschirm daran, dass es
+    # <geraet>_notify mit message, tag und seconds gibt - Namen und Felder sind
+    # deshalb eine Schnittstelle nach aussen. Die displaylosen Varianten
+    # bekommen die Aktion bewusst nicht: sie haben nichts, worauf man lesen
+    # koennte.
+    #
+    # Gleicher tag ersetzt, verschiedene stehen nebeneinander an (hints.h).
+    # Antippen raeumt den gezeigten Hinweis ab, anders als bei show_hint: Mira
+    # laesst ihn eine ganze Minute stehen.
+    #
+    # title erscheint nur, wenn message leer ist - auf dem runden Display ist
+    # Platz fuer ein Icon und zwei bis drei Zeilen. chime und speak gehoeren
+    # zur Schnittstelle, bewirken hier aber nichts: gesprochen wird ueber
+    # assist_satellite.announce.
+    - action: notify
+      variables:
+        title: string
+        message: string
+        icon: string
+        chime: bool
+        speak: bool
+        tag: string
+        seconds: int
+      then:
+        - lambda: |-
+            if (chime || speak)
+              ESP_LOGW("hinweis", "chime/speak werden nicht unterstuetzt, siehe assist_satellite.announce");
+        - script.execute:
+            id: push_hint
+            kennzeichen: !lambda |-
+              return tag.empty() ? std::string("notify") : std::string(tag.c_str(), tag.size());
+            icon: !lambda return icon;
+            nachricht: !lambda |-
+              return message.empty() ? std::string(title.c_str(), title.size())
+                                     : std::string(message.c_str(), message.size());
+            sekunden: !lambda return seconds;
+
+    - action: notify_clear
+      variables:
+        tag: string
+      then:
+        - script.execute:
+            id: clear_hint
+            kennzeichen: !lambda |-
+              return tag.empty() ? std::string("notify") : std::string(tag.c_str(), tag.size());
+
+    # Stimmung fuers Gesicht: happy, laughing, surprised, skeptical, tired,
+    # winking, sad - und neutral, um sie vorzeitig zu beenden. Der Aufrufer
+    # waehlt die Stimmung, das Aussehen bestimmt Lumi (packages/display/ui.yaml,
+    # Takt von page_face). Sichtbar nur mit "Face" als Standby-Seite.
+    - action: show_mood
+      variables:
+        mood: string
+        seconds: int
+      then:
+        - script.execute:
+            id: show_mood
+            stimmung: !lambda return mood;
             sekunden: !lambda return seconds;
 
     # Zweiter Haken, diesmal keine Zusatz-, sondern eine Kernfunktion: anders

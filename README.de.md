@@ -26,6 +26,7 @@ Wunsch mit Präsenzmelder.
 - [Bedienung](#bedienung)
 - [Blueprints](#blueprints)
   - [Hinweis bei Ereignis](#hinweis-bei-ereignis)
+  - [Benachrichtigungen und Stimmungen](#benachrichtigungen-und-stimmungen)
   - [Ansage bei Ereignis](#ansage-bei-ereignis)
   - [Wetter auf Nachfrage (lokal)](#wetter-auf-nachfrage-lokal)
   - [Musik abspielen (lokal)](#musik-abspielen-lokal)
@@ -362,6 +363,7 @@ den Text, kein Icon:
 | `mdi:lock`, `mdi:lock-open` | Schloss zu, Schloss offen |
 | `mdi:battery-alert` | Akku niedrig |
 | `mdi:email` | Post |
+| `mdi:message-badge`, `mdi:voicemail`, `mdi:phone-missed` | Neue Nachricht, Anrufbeantworter, verpasster Anruf (Beta) |
 | `mdi:alert`, `mdi:alert-circle` | Warnung |
 | `mdi:wifi-off` | Verbindung getrennt |
 | `mdi:help` | Frage |
@@ -371,6 +373,32 @@ den Text, kein Icon:
 Fehlt ein Icon, lässt es sich ergänzen (Details in
 [`firmware/packages/display/ui.yaml`](firmware/packages/display/ui.yaml), Font `font_hint_icon`) — kostet
 aber einen Neubau der Firmware.
+
+### Benachrichtigungen und Stimmungen
+
+*Derzeit in der Beta, für Lumi mit Display.* Diese Aktionen brauchen keinen
+Blueprint. Gedacht sind sie für Konversationsagenten und andere Projekte, die
+Lumis Display nutzen wollen, zum Beispiel
+[Mira](https://github.com/miraassist/mira).
+
+| Aktion | Felder | Wirkung |
+|---|---|---|
+| `esphome.<gerätename>_notify` | `title`, `message`, `icon`, `chime`, `speak`, `tag`, `seconds` | Zeigt Icon und Text. Eine Benachrichtigung mit demselben `tag` ersetzt die vorige, verschiedene stehen nebeneinander an, die jüngste liegt oben. Antippen räumt sie ab. |
+| `esphome.<gerätename>_notify_clear` | `tag` | Entfernt die Benachrichtigung mit diesem Kennzeichen. |
+| `esphome.<gerätename>_show_mood` | `mood`, `seconds` | Gibt dem Gesicht bis zu 60 Sekunden lang eine Stimmung. |
+
+Home Assistant verlangt immer alle Felder. `title` erscheint nur, wenn
+`message` leer ist. `chime` und `speak` bewirken nichts, für gesprochene
+Nachrichten ist `assist_satellite.announce` da. Die Icons sind dieselben wie
+bei `show_hint`.
+
+Stimmungen sind `happy` (fröhlich), `laughing` (lachend), `surprised`
+(überrascht), `skeptical` (skeptisch), `tired` (müde), `winking` (zwinkernd)
+und `sad` (traurig); `neutral` beendet eine vorzeitig. Zu sehen sind sie beim
+Sprechen und im Leerlauf, und nur mit **Face** als Standby-Seite. Beim
+Sprechen bewegt sich der Mund weiter, dann tragen vor allem die Augen die
+Stimmung. Kommt sie, während Lumi nachdenkt, bleibt sie mindestens bis zum
+Ende der Antwort.
 
 ### Ansage bei Ereignis
 

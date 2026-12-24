@@ -28,6 +28,7 @@ sensor.
 - [Usage](#usage)
 - [Blueprints](#blueprints)
   - [Hint on Event](#hint-on-event)
+  - [Notifications and Moods](#notifications-and-moods)
   - [Announcement on Event](#announcement-on-event)
   - [Weather on Request (local)](#weather-on-request-local)
   - [Play Music (local)](#play-music-local)
@@ -368,6 +369,7 @@ shows only the text, no icon:
 | `mdi:lock`, `mdi:lock-open` | Lock closed, lock open |
 | `mdi:battery-alert` | Battery low |
 | `mdi:email` | Mail |
+| `mdi:message-badge`, `mdi:voicemail`, `mdi:phone-missed` | New message, voicemail, missed call (beta) |
 | `mdi:alert`, `mdi:alert-circle` | Warning |
 | `mdi:wifi-off` | Connection lost |
 | `mdi:help` | Question |
@@ -377,6 +379,28 @@ shows only the text, no icon:
 If an icon is missing, it can be added (details in
 [`firmware/packages/display/ui.yaml`](firmware/packages/display/ui.yaml), font `font_hint_icon`) — but that
 requires rebuilding the firmware.
+
+### Notifications and Moods
+
+*Currently in the beta, for Lumi with display.* These actions need no
+blueprint. They are made for conversation agents and other projects that want
+to use Lumi's display, for example [Mira](https://github.com/miraassist/mira).
+
+| Action | Fields | Effect |
+|---|---|---|
+| `esphome.<device-name>_notify` | `title`, `message`, `icon`, `chime`, `speak`, `tag`, `seconds` | Shows an icon and text. A notification with the same `tag` replaces the previous one; different tags wait side by side, the newest is on top. A tap dismisses it. |
+| `esphome.<device-name>_notify_clear` | `tag` | Removes the notification with this tag. |
+| `esphome.<device-name>_show_mood` | `mood`, `seconds` | Gives the face a mood for up to 60 seconds. |
+
+Home Assistant requires every field. `title` is only shown if `message` is
+empty. `chime` and `speak` have no effect; use `assist_satellite.announce` for
+spoken messages. The icons are the same as for `show_hint`.
+
+Moods are `happy`, `laughing`, `surprised`, `skeptical`, `tired`, `winking`,
+and `sad`; `neutral` ends one early. They appear while Lumi speaks and when
+idle, and only if **Face** is selected as the standby page. While Lumi speaks,
+the mouth keeps moving and mostly the eyes carry the mood. A mood sent while
+Lumi is thinking lasts at least until the end of the answer.
 
 ### Announcement on Event
 
