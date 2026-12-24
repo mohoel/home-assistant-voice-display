@@ -1147,8 +1147,8 @@ globals:
     initial_value: "0"
 
   # Start- und Endpunkt einer aufgeschobenen Beruehrung auf einer sichtbaren
-  # Standby-Seite (siehe touchscreen.on_touch in packages/display/hardware.yaml und
-  # on_touch_release weiter unten), um Tippen und horizontales Wischen erst
+  # Ruheansicht (siehe touchscreen.on_touch in packages/display/hardware.yaml und
+  # on_touch_release weiter unten), um Tippen und Wischen erst
   # beim Loslassen zu unterscheiden.
   - id: touch_start_x
     type: int
@@ -1566,21 +1566,19 @@ script:
 
   # -------------------------------------- Wischen vs. Tippen beim Loslassen
   # Gegenstueck zum aufgeschobenen Zweig in touchscreen.on_touch
-  # (packages/display/hardware.yaml): lag beim Aufsetzen eine Standby-Seite offen und
-  # sw_swipe_standby_page ist aktiv, faellt hier beim Loslassen die
-  # Entscheidung.
+  # (packages/display/hardware.yaml): Bei sichtbarer Ruheansicht und aktivierter
+  # Wischgeste faellt hier beim Loslassen die Entscheidung.
   #
   # Die Differenz wird exakt wie in LvglComponent::rotate_coordinates
   # (lvgl_esphome.cpp) in die eingestellte Bildschirmrotation (sel_rotation:
-  # 0/90/180/270 Grad) gedreht, damit "links" und "rechts" in jeder Einbaulage
-  # zur sichtbaren Anzeige passen:
+  # 0/90/180/270 Grad) gedreht, damit die Richtung zur sichtbaren Anzeige passt:
   #   - Wischen nach links (dx < 0) schaltet eine Standby-Seite weiter
   #     (Clock -> Dial -> Face -> Binary -> Segment -> Clock).
   #   - Wischen nach rechts (dx > 0) schaltet eine zurueck
   #     (Clock -> Segment -> Binary -> Face -> Dial -> Clock).
-  # Beides laeuft ueber sel_standby_page.make_call(), aktualisiert also
-  # zugleich Home Assistant und den Flash-Wert. War die Bewegung zu kurz oder
-  # vertikal, gilt sie ganz normal als Tippen (on_screen_touch + detect_tap).
+  #   - Vertikales Wischen schaltet bei aktiviertem sw_swipe_mute das
+  #     Mikrofon um und meldet swipe_up bzw. swipe_down.
+  # Nicht aktivierte oder zu kurze Gesten gelten als Tippen.
   - id: on_touch_release
     mode: restart
     then:
@@ -1591,7 +1589,8 @@ script:
             - lambda: |-
                 id(touch_deferred) = false;
                 if (id(timer_ringing) || id(hint_active) ||
-                    id(voice_assistant_phase) != ${phase_idle}) {
+                    (id(voice_assistant_phase) != ${phase_idle} &&
+                     id(voice_assistant_phase) != ${phase_muted})) {
                   return;
                 }
                 const int32_t raw_dx = id(touch_last_x) - id(touch_start_x);
@@ -1617,7 +1616,8 @@ script:
                 const int32_t adx = dx < 0 ? -dx : dx;
                 const int32_t ady = dy < 0 ? -dy : dy;
                 if (adx >= ${swipe_min_distance} && adx > ady &&
-                    !id(timer_active)) {
+                    id(sw_swipe_standby_page).state && !id(timer_active) &&
+                    id(voice_assistant_phase) == ${phase_idle}) {
                   id(evt_display_touch).trigger(dx < 0 ? "swipe_left"
                                                        : "swipe_right");
                   auto call = id(sel_standby_page).make_call();
@@ -1627,6 +1627,11 @@ script:
                     call.select_previous(true);
                   call.perform();
                   id(standby_return).execute();
+                } else if (ady >= ${swipe_min_distance} && ady > adx &&
+                           id(sw_swipe_mute).state) {
+                  id(evt_display_touch).trigger(dy < 0 ? "swipe_up"
+                                                       : "swipe_down");
+                  id(mute).toggle();
                 } else {
                   id(on_screen_touch).execute();
                   id(detect_tap).execute();

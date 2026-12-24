@@ -273,7 +273,8 @@ Both buttons start immediately, without asking. Your Wi-Fi stays intact.
 Lumi is controlled through Home Assistant. On the touchscreen, tapping wakes
 or dismisses the display or cancels an ongoing voice interaction, and swiping
 left or right cycles through the standby pages when **Swipe Standby Pages** is
-enabled.
+enabled. With **Swipe to Mute** enabled, swiping up or down on the visible idle
+or muted screen toggles the microphone; tap first if the screen is off.
 
 | Entity (name in Home Assistant) | Effect |
 |---|---|
@@ -281,6 +282,7 @@ enabled.
 | **Standby Page** | Clock, Dial, or Face. While a timer runs, standby shows the countdown regardless of this setting. |
 | **Display Language** | Language of the date line on the Clock standby page (`English` or `German`, default `English`). |
 | **Swipe Standby Pages** | Allows swiping left or right on an active standby view to cycle through Clock, Dial, and Face (default on). |
+| **Swipe to Mute** | Swiping up or down on the visible idle or muted screen toggles **Microphone Muted** (default on). |
 | **Standby Timeout** | How long the screen stays on after the last touch before it turns off (seconds, 5–300). |
 | **Standby Brightness** | Brightness of Clock, Dial, idle Face, and the muted/disconnected status icons (percent, 10–100, default 80). |
 | **Display Brightness** | Brightness during active states: listening, processing, reply, results, errors, hints, and a ringing timer (percent, 10–100, default 100). |
@@ -289,7 +291,7 @@ enabled.
 | **Microphone Muted**, **Wake Word Engine**, **Wake Word Sensitivity** | Voice operation. |
 | **Recognized Text**, **Response** | Question and answer of the last interaction. |
 | **Next Timer**, **Next Timer Name** | Remaining time of the next-due timer as `H:MM:SS` (e.g. `0:09:58`), and its name; both empty while no timer is running. |
-| **Display Touch** (event) | `single_press` on a tap, `double_press` on a double tap, and `swipe_left`/`swipe_right` when swiping on a standby page with **Swipe Standby Pages** enabled — only while idle; during a voice interaction, tapping cancels instead. |
+| **Display Touch** (event) | `single_press` or `double_press` on a tap; `swipe_left`/`swipe_right` on a visible idle standby page without a running timer when **Swipe Standby Pages** is enabled; `swipe_up`/`swipe_down` on a visible idle or muted screen when **Swipe to Mute** is enabled. Swipes are disabled during hints or ringing timers; during a voice interaction, tapping cancels instead. |
 | **Battery**, **Charging**, **Mains Power** | Optional battery diagnostics for a connected Li-Ion cell (disabled by default in Home Assistant; charging automatically pauses at 100% on USB-C power). |
 
 All settings survive a restart.

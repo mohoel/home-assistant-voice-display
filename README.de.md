@@ -269,7 +269,9 @@ Beide Knöpfe starten sofort, ohne Rückfrage. Das WLAN bleibt dabei erhalten.
 Bedient wird Lumi über Home Assistant. Auf dem Touchscreen weckt oder
 schließt Antippen das Display bzw. bricht einen laufenden Sprachvorgang ab;
 bei aktiviertem **Swipe Standby Pages** blättert Wischen nach links oder
-rechts durch die Standby-Seiten.
+rechts durch die Standby-Seiten. Bei aktiviertem **Swipe to Mute** schaltet
+Wischen nach oben oder unten im sichtbaren Leerlauf oder Stummzustand das
+Mikrofon um; bei ausgeschaltetem Display zuerst tippen.
 
 | Entity (Name in Home Assistant) | Wirkung |
 |---|---|
@@ -277,6 +279,7 @@ rechts durch die Standby-Seiten.
 | **Standby Page** | Clock, Dial oder Face. Läuft ein Timer, zeigt der Standby unabhängig davon den Countdown. |
 | **Display Language** | Sprache der Datumszeile auf der Clock-Standby-Seite (`English` oder `German`, Standard `English`). |
 | **Swipe Standby Pages** | Erlaubt Wischen nach links oder rechts auf einer sichtbaren Standby-Seite, um zwischen Clock, Dial und Face zu wechseln (Standard an). |
+| **Swipe to Mute** | Wischen nach oben oder unten im sichtbaren Leerlauf oder Stummzustand schaltet **Microphone Muted** um (Standard an). |
 | **Standby Timeout** | Wie lange der Bildschirm nach der letzten Berührung anbleibt, bevor er ausgeht (Sekunden, 5–300). |
 | **Standby Brightness** | Helligkeit von Clock, Dial, wartendem Face sowie den Statusicons bei Stummschaltung/Verbindungsabbruch (Prozent, 10–100, Standard 80). |
 | **Display Brightness** | Helligkeit in aktiven Zuständen: Zuhören, Verarbeitung, Antwort, Ergebnis, Fehler, Hinweis und klingelnder Timer (Prozent, 10–100, Standard 100). |
@@ -285,7 +288,7 @@ rechts durch die Standby-Seiten.
 | **Microphone Muted**, **Wake Word Engine**, **Wake Word Sensitivity** | Sprachbetrieb. |
 | **Recognized Text**, **Response** | Frage und Antwort des letzten Vorgangs. |
 | **Next Timer**, **Next Timer Name** | Restzeit des nächstfälligen Timers als `H:MM:SS` (z. B. `0:09:58`) und dessen Name; beide leer, solange kein Timer läuft. |
-| **Display Touch** (Event) | `single_press` bei einem Tipp, `double_press` bei einem Doppeltipp sowie `swipe_left`/`swipe_right` beim Wischen auf einer Standby-Seite (bei aktiviertem **Swipe Standby Pages**) — nur im Wartezustand; während eines Sprachvorgangs bricht Tippen stattdessen ab. |
+| **Display Touch** (Event) | `single_press` oder `double_press` beim Tippen; `swipe_left`/`swipe_right` auf einer sichtbaren Standby-Seite im Leerlauf ohne laufenden Timer bei aktiviertem **Swipe Standby Pages**; `swipe_up`/`swipe_down` im sichtbaren Leerlauf- oder Stummzustand bei aktiviertem **Swipe to Mute**. Bei Hinweisen und klingelnden Timern ist Wischen deaktiviert; während eines Sprachvorgangs bricht Tippen stattdessen ab. |
 | **Battery**, **Charging**, **Mains Power** | Optionale Akku-Diagnose für einen angeschlossenen Li-Ion-Akku (in Home Assistant standardmäßig deaktiviert; bei 100 % am USB-C-Netzteil pausiert das Laden automatisch). |
 
 Alle Einstellungen überstehen einen Neustart.
