@@ -182,6 +182,25 @@ needed:
 file. If you use that one, split it into separate objects in your slicer
 first.
 
+**Tall pill (optional, no special cable):** a one-piece enclosure that
+takes an ordinary USB-C cable from below. The plug can be up to about 20 mm
+wide, 11.5 mm thick and 32 mm long. There are two versions, and their parts
+can't be mixed:
+
+| Board | File | Part | Size (mm) |
+|---|---|---|---|
+| with the black case (Ø 51 mm) | [`lumi-pill-enclosure.stl`](stl/lumi-pill-enclosure.stl) | Enclosure | 57 × 100 × 38 |
+| | [`lumi-pill-latch.stl`](stl/lumi-pill-latch.stl) | Speaker latch | 23 × 10 × 9 |
+| without the case | [`lumi-pill-no-case-test-ring.stl`](stl/lumi-pill-no-case-test-ring.stl) | Test ring, print this first | 53 × 53 × 13 |
+| | [`lumi-pill-no-case-enclosure.stl`](stl/lumi-pill-no-case-enclosure.stl) | Enclosure | 55 × 98 × 38 |
+| | [`lumi-pill-no-case-latch.stl`](stl/lumi-pill-no-case-latch.stl) | Speaker latch | 23 × 10 × 11 |
+
+> **Not proven yet.** The version for the board with its case is derived
+> from a printed enclosure that works, but hasn't been confirmed as built
+> itself. The version without the case is based only on Waveshare's
+> dimension drawing. Feedback is welcome as an
+> [issue](https://github.com/mohoel/home-assistant-voice-display/issues).
+
 #### Assembling the Stand
 
 For the USB-C port, an ultra-thin flat USB-C extension cable (male to
@@ -201,6 +220,55 @@ female) fits through the enclosure, for example the
 4. Cut the fabric over the display opening into small "pizza slices" and
    glue each strip to the back. Finally, trim everything neatly on the
    back.
+
+#### Assembling the Tall Pill
+
+**You need:** 3 M2 × 12 screws with heads no wider than 3.6 mm, a speaker of
+up to 30.3 × 20 × 6.75 mm with an MX1.25 plug (2-pin), and ideally four flat
+rubber feet.
+
+**Printing:** The parts already lie the right way, with the back wall of the
+enclosure on the bed. PLA, 0.2 mm layers, 4 walls, 40 % infill, no supports.
+Enclosure and latch together take about 60 g.
+
+**Check first**
+
+- **Image orientation:** Inside the enclosure, USB-C points down. Before
+  installing the board, rotate the image with the **Orientation** entity (90
+  or 270) until it is upright that way.
+- **Cable:** Plug your USB-C cable into the bare board. Very thick plugs can
+  hit the black case or the edge of the glass.
+- **With the case:** Unscrew the back cover and pull out the two rubber
+  buttons with tweezers. The three brass standoffs should end 10 mm behind
+  the front edge of the black ring (not measured from the glass).
+- **Without the case:** Place the board in the test ring. The glass has to
+  fit without pressure, and the three standoffs have to rest on the tabs, in
+  line with the holes.
+
+PWR, BOOT, and the SD slot can't be reached once the board is installed.
+
+**Installing**
+
+1. Put the speaker into its bay from the front, cone facing the sound holes.
+   Insert it about 1 mm too high, then slide it down behind the lip.
+2. Press the latch in above it. Run the speaker cable through the narrow
+   channel in the latch as strain relief. If the cable leaves on the long
+   side, run it in an S around the two pins instead.
+3. Tuck the spare cable into the open chamber on the right and leave about
+   45 mm free up to the plug. It must not lie on the three pillars.
+4. Plug the cable into **SPK**, not **BAT**.
+5. Insert the board from the front with USB-C pointing down until it rests
+   on the three pillars. Without the case, center the glass with three paper
+   strips in the gap.
+6. Start all three screws from behind, then tighten them in turn by hand.
+   They only engage by about 1.4 mm, so don't use force. Pull out the paper
+   strips afterwards.
+7. Stick on the rubber feet, plug in the USB-C cable from below, and lead it
+   out at the back. Lay it down loosely: the enclosure is light, and a firm
+   pull on the cable tips it backwards.
+
+**Opening:** Unplug the USB-C cable, remove the screws, and push the board
+forward through the screw holes in turn with a blunt 2 mm pin.
 
 ### 1. Flash the Firmware
 
@@ -605,7 +673,7 @@ as a silent `WARNING`, the call itself still reports success).
 | [`firmware/packages/headless/`](firmware/packages/headless/) | LED ring for the variants without a display |
 | [`firmware/packages/waveshare/`](firmware/packages/waveshare/), [`devkit/`](firmware/packages/devkit/) | The two boards |
 | [`blueprints/`](blueprints/) | Blueprints for Home Assistant |
-| [`stl/`](stl/) | Printed parts for the stand |
+| [`stl/`](stl/) | Printed parts for the stand and the tall pill |
 | [`docs/`](docs/) | Flashing page and released firmware |
 
 ## Background

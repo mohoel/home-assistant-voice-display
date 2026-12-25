@@ -175,6 +175,25 @@ nötig:
 einer Datei. Wer die nimmt, teilt sie im Slicer zuerst in einzelne Objekte
 auf.
 
+**Hohe Pille (optional, ohne Spezialkabel):** ein einteiliges Gehäuse, in
+das ein gewöhnliches USB-C-Kabel von unten passt. Der Stecker darf etwa
+20 mm breit, 11,5 mm dick und 32 mm lang sein. Es gibt zwei Versionen, die
+Teile lassen sich nicht mischen:
+
+| Board | Datei | Teil | Größe (mm) |
+|---|---|---|---|
+| mit schwarzem Case (Ø 51 mm) | [`lumi-pill-enclosure.stl`](stl/lumi-pill-enclosure.stl) | Gehäuse | 57 × 100 × 38 |
+| | [`lumi-pill-latch.stl`](stl/lumi-pill-latch.stl) | Riegel für den Lautsprecher | 23 × 10 × 9 |
+| ohne Case | [`lumi-pill-no-case-test-ring.stl`](stl/lumi-pill-no-case-test-ring.stl) | Prüfring, zuerst drucken | 53 × 53 × 13 |
+| | [`lumi-pill-no-case-enclosure.stl`](stl/lumi-pill-no-case-enclosure.stl) | Gehäuse | 55 × 98 × 38 |
+| | [`lumi-pill-no-case-latch.stl`](stl/lumi-pill-no-case-latch.stl) | Riegel für den Lautsprecher | 23 × 10 × 11 |
+
+> **Noch nicht erprobt.** Die Version mit Case ist aus einem gedruckten,
+> funktionierenden Gehäuse abgeleitet, selbst aber noch nicht als gebaut
+> bestätigt. Die Version ohne Case beruht nur auf der Maßzeichnung von
+> Waveshare. Rückmeldungen gern als
+> [Issue](https://github.com/mohoel/home-assistant-voice-display/issues).
+
 #### Ständer zusammenbauen
 
 Für den USB-C-Anschluss passt ein ultradünnes, flaches
@@ -196,6 +215,56 @@ Amazon.
 4. Den Stoff über der Display-Öffnung in kleine „Pizzastücke“
    einschneiden und die einzelnen Streifen auf der Rückseite festkleben.
    Zum Schluss alles auf der Rückseite sauber zuschneiden.
+
+#### Hohe Pille zusammenbauen
+
+**Du brauchst:** 3 Schrauben M2 × 12 mit höchstens 3,6 mm breitem Kopf,
+einen Lautsprecher bis 30,3 × 20 × 6,75 mm mit MX1.25-Stecker (2-polig) und
+am besten vier flache Gummifüße.
+
+**Drucken:** Die Teile liegen schon richtig, die Rückwand des Gehäuses auf
+dem Druckbett. PLA, 0,2 mm Schichthöhe, 4 Wände, 40 % Füllung, keine
+Stützen. Gehäuse und Riegel brauchen zusammen etwa 60 g.
+
+**Vorher prüfen**
+
+- **Bildausrichtung:** Im Gehäuse zeigt USB-C nach unten. Dreh das Bild vor
+  dem Einbau mit der Entity **Orientation** (90 oder 270), bis es so richtig
+  herum steht.
+- **Kabel:** Steck dein USB-C-Kabel ins offene Board. Sehr dicke Stecker
+  können am schwarzen Case oder an der Glaskante anstoßen.
+- **Mit Case:** Rückdeckel abschrauben und die zwei Gummitasten mit einer
+  Pinzette herausziehen. Die drei Messingbolzen sollten 10 mm hinter der
+  Vorderkante des schwarzen Rings enden (nicht ab Glas gemessen).
+- **Ohne Case:** Leg das Board in den Prüfring. Das Glas muss ohne Druck
+  hineinpassen, die drei Bolzen müssen auf den Auflagen sitzen und über den
+  Löchern liegen.
+
+PWR, BOOT und der SD-Slot sind im fertigen Gerät nicht erreichbar.
+
+**Einbauen**
+
+1. Lautsprecher von vorne ins Fach legen, Membran zu den Schalllöchern.
+   Etwa 1 mm nach oben versetzt einlegen und dann nach unten hinter die
+   Lippe schieben.
+2. Riegel darüber eindrücken. Das Lautsprecherkabel als Zugentlastung durch
+   die enge Gasse im Riegel führen. Kommt es an der langen Seite heraus,
+   führst du es stattdessen im S um die zwei Stifte.
+3. Überschüssiges Kabel ins offene Fach rechts legen und etwa 45 mm bis zum
+   Stecker frei lassen. Es darf nicht auf den drei Säulen liegen.
+4. Kabel in die Buchse **SPK** stecken, nicht in **BAT**.
+5. Board mit USB-C nach unten von vorne einsetzen, bis es auf den drei
+   Säulen liegt. Ohne Case das Glas mit drei Papierstreifen in der Fuge
+   mittig ausrichten.
+6. Die drei Schrauben von hinten ansetzen und reihum handfest anziehen. Sie
+   greifen nur etwa 1,4 mm tief, also nicht mit Kraft. Papierstreifen
+   danach herausziehen.
+7. Gummifüße aufkleben, USB-C-Kabel von unten einstecken und nach hinten
+   herausführen. Leg es locker hin: Das Gehäuse ist leicht, ein kräftiger
+   Zug am Kabel kippt es nach hinten.
+
+**Öffnen:** USB-C-Kabel abziehen, Schrauben lösen und das Board mit einem
+stumpfen 2-mm-Stift durch die Schraubenlöcher reihum nach vorne schieben.
 
 ### 1. Firmware flashen
 
@@ -596,7 +665,7 @@ trotzdem Erfolg).
 | [`firmware/packages/headless/`](firmware/packages/headless/) | LED-Ring der Varianten ohne Display |
 | [`firmware/packages/waveshare/`](firmware/packages/waveshare/), [`devkit/`](firmware/packages/devkit/) | Die beiden Boards |
 | [`blueprints/`](blueprints/) | Blueprints für Home Assistant |
-| [`stl/`](stl/) | Druckteile für den Ständer |
+| [`stl/`](stl/) | Druckteile für Ständer und hohe Pille |
 | [`docs/`](docs/) | Flash-Seite und veröffentlichte Firmware |
 
 ## Hintergrund
