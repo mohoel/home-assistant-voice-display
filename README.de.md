@@ -161,62 +161,20 @@ wird nichts.
 > untersucht. Andere Boards laufen mit derselben Firmware ohne dieses
 > Problem.
 
-**Ständer (optional):** drei Druckteile in [`stl/`](stl/). Jedes liegt
-schon flach auf dem Druckbett, Stützen oder Zurechtrücken sind nicht
-nötig:
-
-| Datei | Teil | Größe (mm) |
-|---|---|---|
-| [`lumi-stand-enclosure.stl`](stl/lumi-stand-enclosure.stl) | Gehäuse | 65 × 52 × 80 |
-| [`lumi-stand-front.stl`](stl/lumi-stand-front.stl) | Frontmaske | 61 × 78 × 11 |
-| [`lumi-stand-fabric-helper.stl`](stl/lumi-stand-fabric-helper.stl) | Hilfe zum Bespannen mit Stoff | 82 × 100 × 8 |
-
-[`lumi-stand-all-parts.stl`](stl/lumi-stand-all-parts.stl) enthält weiterhin alle drei Teile in
-einer Datei. Wer die nimmt, teilt sie im Slicer zuerst in einzelne Objekte
-auf.
-
-**Hohe Pille (optional, ohne Spezialkabel):** ein einteiliges Gehäuse, in
-das ein gewöhnliches USB-C-Kabel von unten passt. Der Stecker darf etwa
-20 mm breit, 11,5 mm dick und 32 mm lang sein. Es gibt zwei Versionen, die
-Teile lassen sich nicht mischen:
+**Gehäuse (optional):** ein einteiliges Gehäuse zum 3D-Drucken, in das
+ein gewöhnliches USB-C-Kabel von unten passt. Der Stecker darf etwa 20 mm
+breit, 11,5 mm dick und 32 mm lang sein. Es gibt zwei Versionen, die Teile
+lassen sich nicht mischen:
 
 | Board | Datei | Teil | Größe (mm) |
 |---|---|---|---|
-| mit schwarzem Case (Ø 51 mm) | [`lumi-pill-enclosure.stl`](stl/lumi-pill-enclosure.stl) | Gehäuse | 57 × 100 × 38 |
-| | [`lumi-pill-latch.stl`](stl/lumi-pill-latch.stl) | Riegel für den Lautsprecher | 23 × 10 × 9 |
-| ohne Case | [`lumi-pill-no-case-test-ring.stl`](stl/lumi-pill-no-case-test-ring.stl) | Prüfring, zuerst drucken | 53 × 53 × 13 |
-| | [`lumi-pill-no-case-enclosure.stl`](stl/lumi-pill-no-case-enclosure.stl) | Gehäuse | 55 × 98 × 38 |
-| | [`lumi-pill-no-case-latch.stl`](stl/lumi-pill-no-case-latch.stl) | Riegel für den Lautsprecher | 23 × 10 × 11 |
+| mit schwarzem Case (Ø 51 mm) | [`lumi-enclosure.stl`](stl/lumi-enclosure.stl) | Gehäuse | 57 × 100 × 38 |
+| | [`lumi-enclosure-latch.stl`](stl/lumi-enclosure-latch.stl) | Riegel für den Lautsprecher | 23 × 10 × 9 |
+| ohne Case | [`lumi-enclosure-no-case-test-ring.stl`](stl/lumi-enclosure-no-case-test-ring.stl) | Prüfring, zuerst drucken | 53 × 53 × 13 |
+| | [`lumi-enclosure-no-case.stl`](stl/lumi-enclosure-no-case.stl) | Gehäuse | 55 × 98 × 38 |
+| | [`lumi-enclosure-no-case-latch.stl`](stl/lumi-enclosure-no-case-latch.stl) | Riegel für den Lautsprecher | 23 × 10 × 11 |
 
-> **Noch nicht erprobt.** Die Version mit Case ist aus einem gedruckten,
-> funktionierenden Gehäuse abgeleitet, selbst aber noch nicht als gebaut
-> bestätigt. Die Version ohne Case beruht nur auf der Maßzeichnung von
-> Waveshare. Rückmeldungen gern als
-> [Issue](https://github.com/mohoel/home-assistant-voice-display/issues).
-
-#### Ständer zusammenbauen
-
-Für den USB-C-Anschluss passt ein ultradünnes, flaches
-USB-C-Verlängerungskabel (Stecker auf Buchse) durchs Gehäuse, zum Beispiel
-das [cablecc Ultradünnes Flachkabel](https://amzn.eu/d/0guy8NPT) von
-Amazon.
-
-1. Die ganze Vorderseite der Frontmaske (die Seite mit der
-   Lautsprecher-Aussparung) und alle ihre Seiten, auch den Rand der
-   Display-Öffnung, mit doppelseitigem Klebeband bekleben.
-2. Den Lautsprecher einsetzen. Den Stoff vorerst nur auf der Vorderseite
-   festkleben.
-3. Die Schutzfolie vom Klebeband an den Seiten abziehen. Dann die
-   Frontmaske samt Stoff durch den
-   [Spannrahmen](stl/lumi-stand-fabric-helper.stl) drücken. So legt sich
-   der Stoff um die Seiten und wird dabei gespannt. Ob das klappt, hängt
-   von der Stoffdicke ab: am besten erst ausprobieren und den Rahmen im
-   Slicer passend skalieren.
-4. Den Stoff über der Display-Öffnung in kleine „Pizzastücke“
-   einschneiden und die einzelnen Streifen auf der Rückseite festkleben.
-   Zum Schluss alles auf der Rückseite sauber zuschneiden.
-
-#### Hohe Pille zusammenbauen
+#### Gehäuse zusammenbauen
 
 **Du brauchst:** 3 Schrauben M2 × 12 mit höchstens 3,6 mm breitem Kopf,
 einen Lautsprecher bis 30,3 × 20 × 6,75 mm mit MX1.25-Stecker (2-polig) und
@@ -665,7 +623,7 @@ trotzdem Erfolg).
 | [`firmware/packages/headless/`](firmware/packages/headless/) | LED-Ring der Varianten ohne Display |
 | [`firmware/packages/waveshare/`](firmware/packages/waveshare/), [`devkit/`](firmware/packages/devkit/) | Die beiden Boards |
 | [`blueprints/`](blueprints/) | Blueprints für Home Assistant |
-| [`stl/`](stl/) | Druckteile für Ständer und hohe Pille |
+| [`stl/`](stl/) | Druckteile für das Gehäuse |
 | [`docs/`](docs/) | Flash-Seite und veröffentlichte Firmware |
 
 ## Hintergrund

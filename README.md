@@ -168,60 +168,20 @@ nothing to solder.
 > [issue #39](https://github.com/mohoel/home-assistant-voice-display/issues/39).
 > Other boards run the same firmware without this problem.
 
-**Stand (optional):** three printed parts in [`stl/`](stl/). Each one
-already lies flat on the bed, so no supports or manual placement are
-needed:
-
-| File | Part | Size (mm) |
-|---|---|---|
-| [`lumi-stand-enclosure.stl`](stl/lumi-stand-enclosure.stl) | Enclosure | 65 × 52 × 80 |
-| [`lumi-stand-front.stl`](stl/lumi-stand-front.stl) | Front mask | 61 × 78 × 11 |
-| [`lumi-stand-fabric-helper.stl`](stl/lumi-stand-fabric-helper.stl) | Helper for wrapping the fabric | 82 × 100 × 8 |
-
-[`lumi-stand-all-parts.stl`](stl/lumi-stand-all-parts.stl) still contains all three parts in one
-file. If you use that one, split it into separate objects in your slicer
-first.
-
-**Tall pill (optional, no special cable):** a one-piece enclosure that
-takes an ordinary USB-C cable from below. The plug can be up to about 20 mm
-wide, 11.5 mm thick and 32 mm long. There are two versions, and their parts
-can't be mixed:
+**Enclosure (optional):** a one-piece, 3D-printed enclosure that takes an
+ordinary USB-C cable from below. The plug can be up to about 20 mm wide,
+11.5 mm thick and 32 mm long. There are two versions, and their parts can't
+be mixed:
 
 | Board | File | Part | Size (mm) |
 |---|---|---|---|
-| with the black case (Ø 51 mm) | [`lumi-pill-enclosure.stl`](stl/lumi-pill-enclosure.stl) | Enclosure | 57 × 100 × 38 |
-| | [`lumi-pill-latch.stl`](stl/lumi-pill-latch.stl) | Speaker latch | 23 × 10 × 9 |
-| without the case | [`lumi-pill-no-case-test-ring.stl`](stl/lumi-pill-no-case-test-ring.stl) | Test ring, print this first | 53 × 53 × 13 |
-| | [`lumi-pill-no-case-enclosure.stl`](stl/lumi-pill-no-case-enclosure.stl) | Enclosure | 55 × 98 × 38 |
-| | [`lumi-pill-no-case-latch.stl`](stl/lumi-pill-no-case-latch.stl) | Speaker latch | 23 × 10 × 11 |
+| with the black case (Ø 51 mm) | [`lumi-enclosure.stl`](stl/lumi-enclosure.stl) | Enclosure | 57 × 100 × 38 |
+| | [`lumi-enclosure-latch.stl`](stl/lumi-enclosure-latch.stl) | Speaker latch | 23 × 10 × 9 |
+| without the case | [`lumi-enclosure-no-case-test-ring.stl`](stl/lumi-enclosure-no-case-test-ring.stl) | Test ring, print this first | 53 × 53 × 13 |
+| | [`lumi-enclosure-no-case.stl`](stl/lumi-enclosure-no-case.stl) | Enclosure | 55 × 98 × 38 |
+| | [`lumi-enclosure-no-case-latch.stl`](stl/lumi-enclosure-no-case-latch.stl) | Speaker latch | 23 × 10 × 11 |
 
-> **Not proven yet.** The version for the board with its case is derived
-> from a printed enclosure that works, but hasn't been confirmed as built
-> itself. The version without the case is based only on Waveshare's
-> dimension drawing. Feedback is welcome as an
-> [issue](https://github.com/mohoel/home-assistant-voice-display/issues).
-
-#### Assembling the Stand
-
-For the USB-C port, an ultra-thin flat USB-C extension cable (male to
-female) fits through the enclosure, for example the
-[cablecc Ultra-Thin Flat Cable](https://amzn.eu/d/0guy8NPT) on Amazon.
-
-1. Cover the whole front of the front mask (the side with the speaker
-   cutout) and all its sides, including the edge of the display opening,
-   with double-sided tape.
-2. Insert the speaker. Attach the fabric to the front only for now.
-3. Peel the protective film off the tape on the sides. Then press the
-   front mask with the fabric through the
-   [helper frame](stl/lumi-stand-fabric-helper.stl). This wraps the fabric
-   around the sides and pulls it tight. Whether it fits depends on how
-   thick your fabric is: try it first, and scale the frame in your slicer
-   if needed.
-4. Cut the fabric over the display opening into small "pizza slices" and
-   glue each strip to the back. Finally, trim everything neatly on the
-   back.
-
-#### Assembling the Tall Pill
+#### Assembling the Enclosure
 
 **You need:** 3 M2 × 12 screws with heads no wider than 3.6 mm, a speaker of
 up to 30.3 × 20 × 6.75 mm with an MX1.25 plug (2-pin), and ideally four flat
@@ -673,7 +633,7 @@ as a silent `WARNING`, the call itself still reports success).
 | [`firmware/packages/headless/`](firmware/packages/headless/) | LED ring for the variants without a display |
 | [`firmware/packages/waveshare/`](firmware/packages/waveshare/), [`devkit/`](firmware/packages/devkit/) | The two boards |
 | [`blueprints/`](blueprints/) | Blueprints for Home Assistant |
-| [`stl/`](stl/) | Printed parts for the stand and the tall pill |
+| [`stl/`](stl/) | Printed parts for the enclosure |
 | [`docs/`](docs/) | Flashing page and released firmware |
 
 ## Background
