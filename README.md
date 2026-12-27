@@ -31,6 +31,7 @@ sensor.
   - [Announcement on Event](#announcement-on-event)
   - [Weather on Request (local)](#weather-on-request-local)
   - [Play Music (local)](#play-music-local)
+  - [PixxelVoice: Ask for Filament (local)](#pixxelvoice-ask-for-filament-local)
   - [Free-Form Weather Questions (not local)](#free-form-weather-questions-not-local)
   - [Music Request (not local)](#music-request-not-local)
   - [Delayed Actions (not local)](#delayed-actions-not-local)
@@ -361,7 +362,8 @@ Each blueprint below comes in **two language versions**: a German one
 (with German trigger sentences, for a German-language Assist pipeline) and
 an English one (with English trigger sentences, for an English-language
 pipeline) — pick the import badge matching your own pipeline's language,
-not the language you're reading this in.
+not the language you're reading this in. The exception is PixxelVoice,
+which handles both languages in one version.
 
 ### Hint on Event
 
@@ -537,6 +539,52 @@ in that area (e.g. an additional TV), it becomes ambiguous; a name or room
 in the sentence helps then ("Pause auf dem Sonos", "Lauter im
 Wohnzimmer"). This works regardless of the chosen conversation agent and
 isn't part of this blueprint — it already works, no import required.
+
+### PixxelVoice: Ask for Filament (local)
+
+Tells you which filament spools you have, where they are, and whether one
+is enough for the next print. PixxelVoice is a voice add-on for
+**[PixxelSpool](https://github.com/pixxelhoff/PixxelSpool)**, the
+self-hosted filament manager for Bambu Lab printers by
+[@pixxelhoff](https://github.com/pixxelhoff), and is named after it.
+
+| Question | Answer (example) |
+|---|---|
+| "Where is my brown filament?" | "P L A Matte Latte Brown in slot W two three. P L A Basic Brown in slot W two four." |
+| "Do I still have black PETG?" | "Two spools in reserve." |
+| "Is my black PLA enough for 200 grams?" | "One spool in slot W one three. That is enough." |
+| "How much green PLA do I have left?" | "One spool in the printer. 700 grams left." |
+| "How many slots are free?" | "7 slots are free." |
+
+**Requirements:**
+
+- a running **[PixxelSpool](https://github.com/pixxelhoff/PixxelSpool) instance**,
+  1.4.0-beta.1 or newer, with your spools in it
+- the **[PixxelSpool integration](https://github.com/pixxelhoff/pixxelspool-hacs)**
+  for Home Assistant, 0.5.0 or newer, paired with that instance
+- Home Assistant 2024.12 or newer
+
+Both blueprints understand German and English, so there is only one version
+of each. Set them up in this order:
+
+**1. PixxelVoice Filament**
+— the script that looks up the spools and builds the answer. Pick the two
+PixxelSpool sensors and the language of the answers (German is the
+default). It only reads and changes nothing in PixxelSpool.
+
+[![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fpixxelvoice_filament.yaml)
+
+**2. PixxelVoice Sentences**
+— the automation that recognizes the questions. Pick the script from step 1
+as the input. You can add your own sentences: `{color}` stands for the
+color, `{grams}` for the amount.
+
+[![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fpixxelvoice_sentences.yaml)
+
+Works with any Assist device and regardless of the chosen conversation
+agent. To ask in your own words, also expose the script from step 1 to
+Assist; that requires an AI/LLM pipeline. PixxelVoice only knows what is
+left on spools for which PixxelSpool tracks a remaining amount.
 
 ### Free-Form Weather Questions (not local)
 

@@ -1,0 +1,221 @@
+blueprint:
+  name: PixxelVoice Filament
+  description: >-
+    Answers questions about the filament spools in PixxelSpool: where a spool
+    is, how much is left, whether it is enough for a print, how many slots are
+    free. The script builds the spoken sentence. Read only, it changes nothing.
+
+
+    Use it with the blueprint "PixxelVoice Sentences" for fixed questions
+    without an LLM. For free questions to an LLM agent (Claude, OpenAI, Gemini,
+    Ollama ...) also expose the script to Assist. The sensors need not be exposed.
+  domain: script
+  author: mohoel
+  source_url: https://github.com/mohoel/home-assistant-voice-display/blob/main/blueprints/script/lumi/pixxelvoice_filament.yaml
+  homeassistant:
+    min_version: 2024.12.0
+  input:
+    storage_sensor:
+      name: Spools in storage
+      description: >-
+        The PixxelSpool sensor that lists every spool, usually
+        sensor.pixxelspool_storage.
+      selector:
+        entity:
+          filter:
+            - integration: pixxelspool
+              domain: sensor
+    free_slots_sensor:
+      name: Free storage slots
+      description: The PixxelSpool sensor with the number of free slots.
+      selector:
+        entity:
+          filter:
+            - integration: pixxelspool
+              domain: sensor
+    language:
+      name: Language of the answers
+      default: de
+      selector:
+        select:
+          options:
+            - label: Deutsch
+              value: de
+            - label: English
+              value: en
+    reserve_phrase:
+      name: Where the reserve is
+      description: >-
+        How the answer names the reserve, with its preposition, e.g. "im
+        Schrank" or "in the closet". Empty = "in der Reserve" / "in reserve".
+      default: ""
+      selector:
+        text:
+    say_brand:
+      name: Read out the brand
+      description: Name the brand of the spools too, e.g. "Bambu Lab".
+      default: false
+      selector:
+        boolean:
+
+description: >-
+  Answers questions about the user's 3D printing filament spools: what is in
+  stock, where it is, how much is left, free storage slots. Use it for every
+  such question, never answer from memory. Say the returned "answer" word for
+  word and nothing else: do not rephrase, translate, explain or add anything.
+  Only if the user asks which kinds or colors there are, name up to five from
+  "kinds" exactly as written. If "answer" is empty, nothing matched: pick the
+  closest entry of "available" and call again once, otherwise say "not_found".
+
+fields:
+  material:
+    name: Material
+    description: >-
+      Material or product line, e.g. PLA, PETG, PLA Matte. Leave out for all.
+    example: PETG
+    selector:
+      text:
+  color:
+    name: Color
+    description: >-
+      Color in its base form, in the language the spools are named in, e.g.
+      "Schwarz", not "schwarzes". Leave out for all.
+    example: Schwarz
+    selector:
+      text:
+  need_grams:
+    name: Needed grams
+    description: Grams the print needs, only if the user said a number.
+    example: 200
+    selector:
+      number:
+        min: 1
+        max: 10000
+        unit_of_measurement: g
+        mode: box
+  ask_rest:
+    name: Asked how much is left
+    description: true only if the user asks how much is left on the spools.
+    example: false
+    selector:
+      boolean:
+  ask_free_slots:
+    name: Asked for free slots
+    description: true only if the user asks for free storage slots.
+    example: false
+    selector:
+      boolean:
+
+mode: parallel
+max: 5
+
+sequence:
+  - variables:
+      storage_sensor: !input storage_sensor
+      free_slots_sensor: !input free_slots_sensor
+      language: !input language
+      reserve_phrase: !input reserve_phrase
+      say_brand: !input say_brand
+      result: >-
+        {% set de = language != 'en' %}
+        {% set spools = state_attr(storage_sensor, 'spools') %}
+        {% set free = states(free_slots_sensor) | int(-1) %}
+        {% if ask_free_slots | default(false, true) | bool(false) and free >= 0 %}
+        {{ {'answer':
+          (('Ein Fach ist' if free == 1 else 'Kein Fach ist' if free == 0 else free ~ ' Fächer sind') ~ ' frei.') if de
+          else (('One slot is' if free == 1 else 'No slot is' if free == 0 else free ~ ' slots are') ~ ' free.')} }}
+        {% elif spools is none %}
+        {{ {'answer': 'PixxelSpool ist gerade nicht erreichbar.' if de else 'PixxelSpool cannot be reached right now.'} }}
+        {% else %}
+        {% set m = (material | default('', true)) | string | lower | trim | regex_replace('(?<=\\b[a-z]) (?=[a-z]\\b)', '') %}
+        {% set c = (color | default('', true)) | string | lower | trim %}
+        {% if de and c and not spools | selectattr('name', 'search', '(?i)' ~ c | regex_replace('[^a-zäöüß -]', '.')) | list %}
+        {% set c = c | regex_replace('(e?n)?(es|er|en|em|e)$', '') %}
+        {% endif %}
+        {% set need = (need_grams | default(0, true)) | float(0) %}
+        {% set reserve = reserve_phrase | default('', true) | trim or ('in der Reserve' if de else 'in reserve') %}
+        {% set digits = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'] if de
+          else ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'] %}
+        {% set r = namespace(hits=[], kinds=[], where=[], parts=[]) %}
+        {% for s in spools %}
+        {% set mat = ((s.material or '') ~ ' ' ~ (s.line or '')) | lower %}
+        {% set col = ((s.color_name or '') ~ ' ' ~ (s.name or '')) | lower %}
+        {% if (not m or m in mat) and (not c or c in col) %}
+        {% set w = namespace(out=[]) %}
+        {% for t in (s.name or '').replace('-CF', ' CF').replace('-GF', ' GF').split(' ') %}
+        {% set w.out = w.out + [t | list | join(' ') if t is match('^[A-Z]{2,4}$') else t] %}
+        {% endfor %}
+        {% set r.kinds = r.kinds + [((s.brand ~ ' ') if say_brand and s.brand else '') ~ w.out | join(' ')] %}
+        {% set r.hits = r.hits + [s] %}
+        {% endif %}
+        {% endfor %}
+        {% set n = r.hits | count %}
+        {% if n == 0 %}
+        {{ {'answer': '', 'available': spools | map(attribute='name') | unique | list,
+          'not_found': 'Davon ist nichts da.' if de else 'There is none.'} }}
+        {% else %}
+        {% for s in r.hits %}
+        {% if s.location == 'ams' %}
+        {% set p = 'im Drucker' if de else 'in the printer' %}
+        {% elif s.location == 'overflow' %}
+        {% set p = reserve %}
+        {% elif s.storage_slot and r.kinds | unique | list | count <= 3 %}
+        {% set d = namespace(out=[]) %}
+        {% for t in s.storage_slot.split('-') %}
+        {% set d.out = d.out + [digits[t | int] if t | int(-1) in range(0, 13) else t] %}
+        {% endfor %}
+        {% set p = ('in Fach ' if de else 'in slot ') ~ d.out | join(' ') %}
+        {% elif s.storage_slot %}
+        {% set p = 'im Regal' if de else 'on the shelf' %}
+        {% else %}
+        {% set p = 'ohne Fach' if de else 'without a slot' %}
+        {% endif %}
+        {% set r.where = r.where + [p] %}
+        {% endfor %}
+        {% set and_ = ' und ' if de else ' and ' %}
+        {% set kinds = r.kinds | unique | list %}
+        {% set total = ('Eine Rolle' if de else 'One spool') if n == 1
+          else ('Zwei Rollen' if de else 'Two spools') if n == 2
+          else n ~ (' Rollen' if de else ' spools') %}
+        {% set ns = namespace(groups=[]) %}
+        {% for kind in (kinds if kinds | count <= 3 else ['']) %}
+        {% set g = namespace(where=[], parts=[]) %}
+        {% for p in r.where %}
+        {% if not kind or r.kinds[loop.index0] == kind %}
+        {% set g.where = g.where + [p] %}
+        {% endif %}
+        {% endfor %}
+        {% set places = g.where | unique | list %}
+        {% for p in places %}
+        {% set k = g.where | select('eq', p) | list | count %}
+        {% set g.parts = g.parts + [p if g.where | count == 1 or places | count == 1
+          else (('eine' if de else 'one') if k == 1 else ('zwei' if de else 'two') if k == 2 else k | string) ~ ' ' ~ p] %}
+        {% endfor %}
+        {% set place = g.parts[0] if g.parts | count == 1 else g.parts[:-1] | join(', ') ~ and_ ~ g.parts[-1] %}
+        {% set k = g.where | count %}
+        {% set head = total if not kind or (kinds | count == 1 and not say_brand)
+          else (total ~ ' ' ~ kind) if kinds | count == 1
+          else kind ~ ('' if k == 1 else (', zwei Rollen' if de else ', two spools') if k == 2 else ', ' ~ k ~ (' Rollen' if de else ' spools')) %}
+        {% set ns.groups = ns.groups + [head ~ (' ' if places | count == 1 else ', ') ~ place ~ '.'] %}
+        {% endfor %}
+        {% set where = ns.groups | join(' ') %}
+        {% set known = r.hits | map(attribute='remaining_g') | reject('none') | list %}
+        {% set open = n - (known | count) %}
+        {% set best = (known + [0]) | max %}
+        {% if need > 0 %}
+        {% set rest = (' Das reicht.' if de else ' That is enough.') if best >= need
+          else (' Ob es reicht, ist unklar, der Rest ist nicht gemessen.' if de else ' Whether it is enough is unclear, the rest is not measured.') if open > 0
+          else (' Das reicht nicht, die vollste hat ' ~ best ~ ' Gramm.' if de else ' That is not enough, the fullest has ' ~ best ~ ' grams.') %}
+        {% elif ask_rest | default(false, true) | bool(false) %}
+        {% set rest = (' Der Rest ist nicht gemessen.' if de else ' The rest is not measured.') if not known
+          else (' Zusammen noch ' ~ known | sum ~ ' Gramm.' if de else ' ' ~ known | sum ~ ' grams left in total.') if open == 0 and n > 1
+          else (' Noch ' ~ known | sum ~ ' Gramm.' if de else ' ' ~ known | sum ~ ' grams left.') if open == 0
+          else (' Gemessen sind ' ~ known | sum ~ ' Gramm, der Rest ist unbekannt.' if de else ' ' ~ known | sum ~ ' grams are measured, the rest is unknown.') %}
+        {% else %}
+        {% set rest = '' %}
+        {% endif %}
+        {{ {'answer': where ~ rest, 'kinds': kinds} }}
+        {% endif %}
+        {% endif %}
+  - stop: Filament looked up
+    response_variable: result

@@ -29,6 +29,7 @@ Wunsch mit Präsenzmelder.
   - [Ansage bei Ereignis](#ansage-bei-ereignis)
   - [Wetter auf Nachfrage (lokal)](#wetter-auf-nachfrage-lokal)
   - [Musik abspielen (lokal)](#musik-abspielen-lokal)
+  - [PixxelVoice: Filament erfragen (lokal)](#pixxelvoice-filament-erfragen-lokal)
   - [Freie Wetterfragen (nicht lokal)](#freie-wetterfragen-nicht-lokal)
   - [Musikwunsch (nicht lokal)](#musikwunsch-nicht-lokal)
   - [Verzögerte Aktionen (nicht lokal)](#verzögerte-aktionen-nicht-lokal)
@@ -528,6 +529,53 @@ Fernseher), wird's mehrdeutig; dann hilft ein Name oder Raum im Satz
 ("Pause auf dem Sonos", "Lauter im Wohnzimmer"). Das gilt unabhängig vom
 gewählten Konversationsagenten und ist kein Teil dieses Blueprints — es
 läuft schon, ganz ohne Import.
+
+### PixxelVoice: Filament erfragen (lokal)
+
+Sagt dir, welche Filamentrollen du hast, wo sie liegen und ob eine davon
+für den nächsten Druck reicht. PixxelVoice ist eine Spracherweiterung für
+**[PixxelSpool](https://github.com/pixxelhoff/PixxelSpool)**, die selbst
+gehostete Filamentverwaltung für Bambu-Lab-Drucker von
+[@pixxelhoff](https://github.com/pixxelhoff), und nach ihr benannt.
+
+| Frage | Antwort (Beispiel) |
+|---|---|
+| "Wo liegt mein braunes Filament?" | "P L A Matte Latte-Braun in Fach W zwei drei. P L A Basic Braun in Fach W zwei vier." |
+| "Habe ich noch schwarzes PETG?" | "Zwei Rollen in der Reserve." |
+| "Reicht mein schwarzes PLA für 200 Gramm?" | "Eine Rolle in Fach W eins drei. Das reicht." |
+| "Wie viel grünes PLA habe ich noch?" | "Eine Rolle im Drucker. Noch 700 Gramm." |
+| "Wie viele Fächer sind noch frei?" | "7 Fächer sind frei." |
+
+**Voraussetzungen:**
+
+- eine laufende **[PixxelSpool](https://github.com/pixxelhoff/PixxelSpool)-Instanz**
+  ab 1.4.0-beta.1, in der deine Rollen erfasst sind
+- die **[PixxelSpool-Integration](https://github.com/pixxelhoff/pixxelspool-hacs)**
+  für Home Assistant ab 0.5.0, mit dieser Instanz gekoppelt
+- Home Assistant ab 2024.12
+
+Beide Blueprints verstehen Deutsch und Englisch, es gibt sie deshalb nur in
+einer Fassung. In dieser Reihenfolge anlegen:
+
+**1. PixxelVoice Filament**
+— das Skript, das die Rollen nachschlägt und den Antwortsatz baut. Die
+beiden PixxelSpool-Sensoren und die Sprache der Antworten wählen. Es liest
+nur und ändert nichts in PixxelSpool.
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fpixxelvoice_filament.yaml)
+
+**2. PixxelVoice Sentences**
+— die Automation, die die Fragen erkennt. Das Skript aus Schritt 1 als
+Eingabe auswählen. Eigene Sätze lassen sich ergänzen, `{color}` steht
+für die Farbe und `{grams}` für die Menge.
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fpixxelvoice_sentences.yaml)
+
+Funktioniert mit jedem Assist-Gerät und unabhängig vom gewählten
+Konversationsagenten. Wer frei formulieren möchte, gibt zusätzlich das
+Skript aus Schritt 1 für Assist frei, das braucht dann eine
+KI/LLM-Pipeline. Den Rest kennt PixxelVoice nur bei Rollen, für die
+PixxelSpool eine Restmenge führt.
 
 ### Freie Wetterfragen (nicht lokal)
 
