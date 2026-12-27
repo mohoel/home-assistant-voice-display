@@ -393,7 +393,10 @@ to use Lumi's display, for example [Mira](https://github.com/miraassist/mira).
 | `esphome.<device-name>_show_mood` | `mood`, `seconds` | Gives the face a mood for up to 60 seconds. |
 
 Home Assistant requires every field. `title` is only shown if `message` is
-empty. `chime` and `speak` have no effect; use `assist_satellite.announce` for
+empty. The text is shown large below the icon and is therefore limited to three
+lines: in longer messages (from about 40 characters) everything after a dash
+(` – `) is dropped, a ` · ` starts a new line, and whatever still does not fit
+ends in "...". `chime` and `speak` have no effect; use `assist_satellite.announce` for
 spoken messages. The icons are the same as for `show_hint`.
 
 Moods are `happy`, `laughing`, `surprised`, `skeptical`, `tired`, `winking`,

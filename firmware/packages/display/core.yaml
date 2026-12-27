@@ -194,7 +194,8 @@ api:
     # laesst ihn eine ganze Minute stehen.
     #
     # title erscheint nur, wenn message leer ist - auf dem runden Display ist
-    # Platz fuer ein Icon und zwei bis drei Zeilen. chime und speak gehoeren
+    # Platz fuer ein Icon und zwei bis drei Zeilen. Laengere Texte kuerzt
+    # hints::shorten, die Anordnung steht in refresh_hint (ui.yaml). chime und speak gehoeren
     # zur Schnittstelle, bewirken hier aber nichts: gesprochen wird ueber
     # assist_satellite.announce.
     - action: notify

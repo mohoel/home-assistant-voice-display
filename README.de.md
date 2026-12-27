@@ -388,9 +388,12 @@ Lumis Display nutzen wollen, zum Beispiel
 | `esphome.<gerätename>_show_mood` | `mood`, `seconds` | Gibt dem Gesicht bis zu 60 Sekunden lang eine Stimmung. |
 
 Home Assistant verlangt immer alle Felder. `title` erscheint nur, wenn
-`message` leer ist. `chime` und `speak` bewirken nichts, für gesprochene
-Nachrichten ist `assist_satellite.announce` da. Die Icons sind dieselben wie
-bei `show_hint`.
+`message` leer ist. Der Text steht groß unter dem Icon und ist deshalb auf
+drei Zeilen begrenzt: Bei längeren Nachrichten (ab etwa 40 Zeichen) entfällt
+alles nach einem Gedankenstrich (` – `), ein ` · ` beginnt eine neue Zeile, und
+was dann noch übersteht, endet mit „...“. `chime` und `speak` bewirken nichts,
+für gesprochene Nachrichten ist `assist_satellite.announce` da. Die Icons sind
+dieselben wie bei `show_hint`.
 
 Stimmungen sind `happy` (fröhlich), `laughing` (lachend), `surprised`
 (überrascht), `skeptical` (skeptisch), `tired` (müde), `winking` (zwinkernd)

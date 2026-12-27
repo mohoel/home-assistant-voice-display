@@ -59,4 +59,22 @@ inline uint32_t remaining(uint32_t now) {
   return h == nullptr ? 1 : h->duration - (now - h->start);
 }
 
+// Kuerzt den Text einer notify-Benachrichtigung fuer das runde Display. Mira
+// haengt an "1 Nachricht wartet" noch " – frag: ..." an und trennt
+// Anrufbeantworter und verpasste Anrufe mit " · ": Ersteres faellt bei langen
+// Texten weg, Letzteres wird zum Zeilenumbruch. Kurze Texte wie "Haustür – offen"
+// behalten ihren Gedankenstrich.
+inline std::string shorten(std::string text) {
+  static const size_t LONG_TEXT = 40;  // Bytes, Umlaute zaehlen doppelt
+  static const std::string DASH = " \u2013 ", DOT = " \u00B7 ";
+  if (text.size() > LONG_TEXT) {
+    const size_t cut = text.find(DASH);
+    if (cut != std::string::npos && cut > 0)
+      text.resize(cut);
+  }
+  for (size_t at; (at = text.find(DOT)) != std::string::npos;)
+    text.replace(at, DOT.size(), "\n");
+  return text;
+}
+
 }  // namespace hints

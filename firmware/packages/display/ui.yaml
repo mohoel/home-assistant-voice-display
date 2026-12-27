@@ -163,7 +163,7 @@ font:
   - file: "https://github.com/Templarian/MaterialDesign-Webfont/raw/master/fonts/materialdesignicons-webfont.ttf"
     id: font_hint_icon
     size: 216
-    glyphs:
+    glyphs: &hint_glyphs
       - "\U000F036C" # microphone
       - "\U000F036D" # microphone-off
       - "\U000F0026" # alert
@@ -187,6 +187,24 @@ font:
       - "\U000F1941" # message-badge
       - "\U000F057D" # voicemail
       - "\U000F03FA" # phone-missed
+
+  # Kurzanzeige von notify (lbl_notify_icon/lbl_notify_text): dieselben Glyphen,
+  # nur kleiner, damit der Text in der breiten Mitte des runden Displays steht.
+  - file: "https://github.com/Templarian/MaterialDesign-Webfont/raw/master/fonts/materialdesignicons-webfont.ttf"
+    id: font_notify_icon
+    size: 110
+    glyphs: *hint_glyphs
+  # Zwei Groessen: passt der Text in der grossen nicht in zwei Zeilen, nimmt
+  # refresh_hint die kleine. 36 px ist so gewaehlt, dass "2 Nachrichten auf dem"
+  # noch in eine Zeile passt.
+  - file: "gfonts://Figtree@600"
+    id: font_notify
+    size: 44
+    glyphsets: [GF_Latin_Core]
+  - file: "gfonts://Figtree@600"
+    id: font_notify_small
+    size: 36
+    glyphsets: [GF_Latin_Core]
 
 lvgl:
   displays: [disp]
@@ -588,6 +606,27 @@ lvgl:
             text_color: ${color_text}
             text_align: CENTER
             long_mode: WRAP
+            hidden: true
+        # Dasselbe fuer notify, aber zum Lesen aus der Entfernung: kleineres
+        # Icon, groessere Schrift. Hoehe, Schrift und Versatz setzt refresh_hint
+        # je nach Zeilenzahl, damit die Gruppe als Ganzes mittig steht.
+        - label:
+            id: lbl_notify_icon
+            align: CENTER
+            text: ""
+            text_font: font_notify_icon
+            text_color: ${color_text}
+            text_align: CENTER
+            hidden: true
+        - label:
+            id: lbl_notify_text
+            align: CENTER
+            width: 380
+            text: ""
+            text_font: font_notify
+            text_color: ${color_text}
+            text_align: CENTER
+            long_mode: DOT
             hidden: true
 
         # --- Wetter auf Nachfrage: Icon, Temperatur, Trennlinie, Einheit ---
@@ -1212,6 +1251,13 @@ globals:
     restore_value: false
     initial_value: "false"
 
+  # Der gezeigte Hinweis kam ueber notify und nutzt die Kurzanzeige
+  # (lbl_notify_*) statt lbl_hint_*. Gesetzt und gelesen wie hint_text_only.
+  - id: hint_compact
+    type: bool
+    restore_value: false
+    initial_value: "false"
+
   # Zwischenstand des ausblendenden Timer-Rings (ring_fade_out). Als Globals
   # und nicht als static im Lambda, weil das Skript ueber mehrere Durchlaeufe
   # eines repeat: laeuft und mode: restart jederzeit neu ansetzen kann.
@@ -1345,12 +1391,32 @@ script:
                   for (unsigned char c : name)
                     if (c >= 0x80) { glyph = icon.c_str(); break; }
 
-                if (glyph != nullptr) {
-                  lv_label_set_text(id(lbl_hint_icon), glyph);
-                  lv_obj_remove_flag(id(lbl_hint_icon), LV_OBJ_FLAG_HIDDEN);
+                // Sichtbar macht die Widgets allein update_ui.
+                if (h->tag.empty()) {
+                  lv_label_set_text(id(lbl_hint_icon), glyph != nullptr ? glyph : "");
+                  lv_label_set_text(id(lbl_hint_text), h->text.c_str());
                 } else {
-                  lv_label_set_text(id(lbl_hint_icon), "");
-                  lv_obj_add_flag(id(lbl_hint_icon), LV_OBJ_FLAG_HIDDEN);
+                  // Kurzanzeige: gross, solange zwei Zeilen reichen, sonst klein
+                  // mit hoechstens drei. Was dann noch uebersteht, kuerzt
+                  // long_mode DOT anhand der festen Hoehe.
+                  const std::string text = hints::shorten(h->text);
+                  const lv_font_t *font = id(font_notify).get_lv_font();
+                  lv_point_t size;
+                  lv_text_get_size(&size, text.c_str(), font, 0, 0, 380, LV_TEXT_FLAG_NONE);
+                  if (size.y > 2 * lv_font_get_line_height(font)) {
+                    font = id(font_notify_small).get_lv_font();
+                    lv_text_get_size(&size, text.c_str(), font, 0, 0, 380, LV_TEXT_FLAG_NONE);
+                  }
+                  const int hoehe = std::min<int>(size.y, 3 * lv_font_get_line_height(font));
+                  // 110 px Icon plus 16 px Abstand, beides zusammen mittig.
+                  const int icon_h = glyph != nullptr ? 126 : 0;
+                  lv_obj_set_style_text_font(id(lbl_notify_text), font, 0);
+                  lv_obj_set_style_text_line_space(id(lbl_notify_text), 0, 0);
+                  lv_obj_set_height(id(lbl_notify_text), hoehe);
+                  lv_obj_align(id(lbl_notify_text), LV_ALIGN_CENTER, 0, icon_h / 2);
+                  lv_obj_align(id(lbl_notify_icon), LV_ALIGN_CENTER, 0, -(hoehe + 16) / 2);
+                  lv_label_set_text(id(lbl_notify_icon), glyph != nullptr ? glyph : "");
+                  lv_label_set_text(id(lbl_notify_text), text.c_str());
                 }
                 // Wie die ergebnis-Zeile in voice.yaml: ohne sie ist nicht zu
                 // unterscheiden, ob der Name nicht erkannt wurde oder die Anzeige
@@ -1359,7 +1425,7 @@ script:
                 ESP_LOGI("hinweis", "icon='%s' -> %s", icon.c_str(),
                          glyph == nullptr ? "kein Glyph" : "erkannt");
                 id(hint_text_only) = (glyph == nullptr);
-                lv_label_set_text(id(lbl_hint_text), h->text.c_str());
+                id(hint_compact) = !h->tag.empty();
                 id(hint_active) = true;
             - script.execute: update_ui
             - delay: !lambda return hints::remaining(millis());
@@ -1447,7 +1513,8 @@ script:
               id(lbl_icon), id(dot_1), id(dot_2), id(dot_3),
               id(bar_1), id(bar_2), id(bar_3), id(bar_4), id(bar_5),
               id(box_result), id(box_weather),
-              id(lbl_hint_icon), id(lbl_hint_text)};
+              id(lbl_hint_icon), id(lbl_hint_text),
+              id(lbl_notify_icon), id(lbl_notify_text)};
           for (lv_obj_t *w : alle)
             lv_obj_add_flag(w, LV_OBJ_FLAG_HIDDEN);
 
@@ -1461,8 +1528,8 @@ script:
                id(voice_assistant_phase) == ${phase_muted})) {
             // Ohne erkanntes Icon bleibt es beim Text - siehe show_hint.
             if (!id(hint_text_only))
-              lv_obj_remove_flag(id(lbl_hint_icon), LV_OBJ_FLAG_HIDDEN);
-            lv_obj_remove_flag(id(lbl_hint_text), LV_OBJ_FLAG_HIDDEN);
+              lv_obj_remove_flag(id(hint_compact) ? id(lbl_notify_icon) : id(lbl_hint_icon), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_remove_flag(id(hint_compact) ? id(lbl_notify_text) : id(lbl_hint_text), LV_OBJ_FLAG_HIDDEN);
             return;
           }
 
