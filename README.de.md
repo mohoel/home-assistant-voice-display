@@ -26,33 +26,39 @@ keine eigene App, kein Konto, keine Cloud von Lumi.
 
 ## So redet ihr miteinander
 
+Achte auf das Licht an seiner Antenne:
+
 <table>
 <tr>
 <td align="center" valign="top" width="212">
-<img src="guide/images/screen-listening.svg" alt="Blaues Gesicht" width="150">
-<br><b>Zuhören</b>
-<br>Blau: Sprich einfach los.
+<img src="guide/images/screen-listening.svg" alt="Lumi mit blauem Licht an der Antenne" width="170">
+<br><b>🔵 Blau</b>
+<br>Ich höre dir zu.
 </td>
 <td align="center" valign="top" width="212">
-<img src="guide/images/screen-thinking.svg" alt="Gelbes Gesicht, Blick nach oben" width="150">
-<br><b>Nachdenken</b>
-<br>Gelb: Home Assistant arbeitet.
+<img src="guide/images/screen-thinking.svg" alt="Lumi schaut nach oben, sein Licht ist gelb" width="170">
+<br><b>🟡 Gelb</b>
+<br>Ich denke nach.
 </td>
 <td align="center" valign="top" width="212">
-<img src="guide/images/screen-answering.svg" alt="Gesicht mit bewegtem Mund" width="150">
-<br><b>Antworten</b>
-<br>Der Mund bewegt sich mit.
+<img src="guide/images/screen-answering.svg" alt="Lumi spricht, sein Licht ist grün" width="170">
+<br><b>🟢 Grün</b>
+<br>Ich antworte dir.
 </td>
 <td align="center" valign="top" width="212">
-<img src="guide/images/screen-value.svg" alt="21,5 Grad als große Zahl" width="150">
-<br><b>Zeigen</b>
-<br>Messwerte stehen groß da.
+<img src="guide/images/screen-not-understood.svg" alt="Fragezeichen auf Lumis Display, sein Licht ist rot" width="170">
+<br><b>🔴 Rot</b>
+<br>Das habe ich nicht verstanden.
 </td>
 </tr>
 </table>
 
+> **Blau, Gelb und Grün bedeuten überall dasselbe:** an der Antenne, wenn du nur
+> Lumis Gesicht anzeigst, und am LED-Ring des Lumi ohne Display. Ein laufender Timer
+> ist immer orange.
+
 Fragt Lumi zurück, hört er danach von selbst wieder zu. Mit einem Tipp aufs
-Display brichst du ab. Statt des Gesichts zeigt er auf Wunsch schlichte Symbole.
+Display brichst du ab.
 
 ## Und wenn niemand spricht?
 
@@ -98,20 +104,29 @@ Dann zeigt er, was dir gefällt. Du wechselst mit einem Wisch.
 </tr>
 </table>
 
-<img src="guide/images/screen-timer.svg" align="right" alt="Timer mit orangem Ring, noch sieben Minuten" width="170">
+<table>
+<tr>
+<td align="center" valign="top" width="425">
+<img src="guide/images/screen-timer.svg" alt="Timer mit orangem Ring, noch sieben Minuten" width="180">
+<br><b>Ein Timer läuft</b>
+<br>Der Ring wird kürzer, die Restzeit steht in der Mitte.
+</td>
+<td align="center" valign="top" width="425">
+<img src="guide/images/screen-value.svg" alt="21,5 Grad als große Zahl auf dem Display" width="180">
+<br><b>Ein Messwert ist gefragt</b>
+<br>„Wie warm ist es im Bad?“ Die Zahl steht groß da.
+</td>
+</tr>
+</table>
 
-**Läuft ein Timer,** schließt sich ein Ring um den Rand, und in der Mitte steht die
-Restzeit. „Stell einen Pizza-Timer auf zehn Minuten“ genügt.
-
-**Und nachts?** Nach kurzer Zeit ohne Berührung geht das Display ganz aus.
-
-<br clear="right">
+Nach kurzer Zeit ohne Berührung geht das Display ganz aus. Nachts leuchtet also nichts.
 
 ## Frag ihn doch mal
 
 | Du sagst | Dafür brauchst du |
 |---|---|
 | „Schalte das Licht im Bad aus“ | nichts weiter, das kann Home Assistant schon |
+| „Stell einen Pizza-Timer auf zehn Minuten“ | nichts weiter |
 | „Wie wird das Wetter morgen um 14 Uhr?“ | [Wetter auf Nachfrage](guide/blueprints.de.md#wetter-auf-nachfrage-lokal) |
 | „Spiele das Album Mensch in der Küche“ | [Musik abspielen](guide/blueprints.de.md#musik-abspielen-lokal) |
 | „Wo ist mein braunes Filament?“ | [PixxelVoice](guide/blueprints.de.md#pixxelvoice-filament-erfragen-lokal) |

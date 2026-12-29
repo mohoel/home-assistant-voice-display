@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-250 -250 500 500" width="500" height="500"><style>.auge{transform-box:fill-box;transform-origin:center;animation:zu 5s infinite}@keyframes zu{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.06)}}.schein{animation:puls 1.8s ease-in-out infinite}@keyframes puls{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style><clipPath id="r"><circle r="233"/></clipPath><circle r="246" fill="#2b3036"/><circle r="233" fill="#000"/><g clip-path="url(#r)"><g transform="translate(-257.6 -260.4) scale(2.8000)">
+<!-- Lumi ohne Augen, Mund und Antennenlicht, die zeichnet LVGL darueber (page_lumi) -->
+<defs>
+<linearGradient id="wachv3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0ff"/><stop offset="1" stop-color="#2388e8"/></linearGradient>
+</defs>
+<rect x="9.5" y="20.5" width="165" height="135" fill="#000000"/>
+<rect x="58.00" y="132.00" width="26.00" height="20.00" rx="10.00" fill="#1766bd"/>
+<rect x="100.00" y="132.00" width="26.00" height="20.00" rx="10.00" fill="#1766bd"/>
+<path d="M40.00 98.00Q20.00 104.00 22.00 122.00" fill="none" stroke="#1766bd" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M144.00 98.00Q164.00 104.00 162.00 122.00" fill="none" stroke="#1766bd" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="rotate(0 92.00 130.00)">
+<path d="M92.00 46.00Q92.00 32.00 92.00 24.00" fill="none" stroke="#1766bd" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="27.00" y="72.00" width="18.00" height="36.00" rx="9.00" fill="#1766bd"/>
+<rect x="139.00" y="72.00" width="18.00" height="36.00" rx="9.00" fill="#1766bd"/>
+<rect x="34.00" y="42.00" width="116.00" height="96.00" rx="42.00" fill="url(#wachv3)"/>
+<rect x="58.00" y="49.00" width="42.00" height="6.00" rx="3.00" fill="#ffffff" fill-opacity="0.43"/>
+<rect x="45.00" y="60.00" width="94.00" height="62.00" rx="27.00" fill="#0b1220"/>
+</g>
+</g><radialGradient id="s"><stop stop-color="#f44336" stop-opacity=".9"/><stop offset="1" stop-color="#f44336" stop-opacity="0"/></radialGradient><circle cy="-204" r="70" fill="url(#s)" class="schein"/><circle cy="-204" r="25" fill="#f44336"/><circle cx="-8" cy="-212" r="8" fill="#fff" opacity=".67"/><g transform="translate(-233.0 -226.0) scale(1.0000)">
+<!-- Nicht verstanden: Fragezeichen auf Lumis Display statt Augen und Mund (page_lumi) -->
+<rect x="185" y="146" width="96" height="148" fill="#0b1220"/>
+<path d="M201 194A32 32 0 1 1 249 221.7Q233 231 233 246" fill="none" stroke="#7fd6ff" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="233" cy="276" r="11.5" fill="#7fd6ff"/>
+</g></g></svg>

@@ -47,12 +47,6 @@ def gesicht(farbe, mund, css="", augen=""):
 
 AUGE = ".auge{transform-box:fill-box;transform-origin:center;animation:zu 5s infinite}@keyframes zu{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.06)}}"
 
-# --- im Gespraech
-bild("listening", gesicht(BLAU, eck(0, 104, 60, 18, 9, BLAU)), AUGE)
-bild("thinking", gesicht(GELB, eck(0, 104, 84, 18, 9, GELB), augen=' class="blick"'),
-     AUGE + ".blick{animation:hin 4s ease-in-out infinite}@keyframes hin{0%,100%{transform:translate(-22px,-14px)}50%{transform:translate(22px,-14px)}}")
-bild("answering", gesicht(GESICHT, eck(0, 104, 132, 40, 20, GESICHT, ' class="mund"')),
-     AUGE + ".mund{transform-box:fill-box;transform-origin:center;animation:red .9s ease-in-out infinite}@keyframes red{0%,100%{transform:scale(.8,.45)}25%{transform:scale(1,1.1)}50%{transform:scale(.7,.7)}75%{transform:scale(.95,.5)}}")
 bild("value", text("21,5", 0, -30, 150) + eck(0, 58, 47, 2, 1, GRUEN) + text("GRAD", 0, 92, 26, GRUEN, 600, weit=5))
 bild("value-en", text("21.5", 0, -30, 150) + eck(0, 58, 47, 2, 1, GRUEN) + text("DEGREES", 0, 92, 26, GRUEN, 600, weit=5))
 
@@ -84,10 +78,30 @@ bild("segment", b)
 u = 2 * 3.14159265 * 222
 bild("timer", f'<circle r="222" fill="none" stroke="{ORANGE}" stroke-width="18" stroke-dasharray="{u*.7:.0f} {u:.0f}" transform="rotate(-90)" class="ring"/>' + text("7:00", 0, -15, 110) + text("Pizza", 0, 75, 32, "#9a9a9a", 500),
      f".ring{{animation:ab 12s linear infinite}}@keyframes ab{{from{{stroke-dasharray:{u*.7:.0f} {u:.0f}}}to{{stroke-dasharray:{u*.45:.0f} {u:.0f}}}}}")
-wach = (HIER.parent.parent / "firmware/images/lumi-wach.svg").read_text()
-vb = [float(q) for q in re.search(r'viewBox="([^"]+)"', wach)[1].split()]
-inh = re.sub(r"^.*?<svg[^>]*>|</svg>\s*$", "", wach, flags=re.S); m = 462 / vb[2]
-bild("lumi", f'<g transform="translate({-231-vb[0]*m:.1f} {-14-189-vb[1]*m:.1f}) scale({m:.4f})">{inh}</g>'
-     + '<circle cy="-204" r="25" fill="#2ba4f5"/><circle cx="-8" cy="-212" r="8" fill="#fff" opacity=".67"/>'
-     + "".join(eck(v * 56, -25, 45, 78, 22, "#7fd6ff", ' class="auge"') for v in (-1, 1))
-     + '<path d="M-34 44Q0 72 34 44" fill="none" stroke="#7fd6ff" stroke-width="17" stroke-linecap="round"/>', AUGE)
+
+
+def teil(datei, breit, x, y):
+    """Ein Bild der Firmware, mittig um (x, y); Kennungen je Datei eindeutig."""
+    q = (HIER.parent.parent / "firmware/images" / datei).read_text()
+    v = [float(z) for z in re.search(r'viewBox="([^"]+)"', q)[1].split()]; m = breit / v[2]
+    i = re.sub(r"^.*?<svg[^>]*>|</svg>\s*$", "", q, flags=re.S); k = datei[5:-4].replace("-", "")
+    i = re.sub(r'id="(\w+)"', rf'id="{k}\1"', i); i = re.sub(r"url\(#(\w+)\)", rf"url(#{k}\1)", i)
+    return f'<g transform="translate({x-breit/2-v[0]*m:.1f} {y-v[3]*m/2-v[1]*m:.1f}) scale({m:.4f})">{i}</g>'
+
+
+def roboter(name, licht, miene, css=""):
+    schein = f'<radialGradient id="s"><stop stop-color="{licht}" stop-opacity=".9"/><stop offset="1" stop-color="{licht}" stop-opacity="0"/></radialGradient><circle cy="-204" r="70" fill="url(#s)" class="schein"/>'
+    bild(name, teil("lumi-wach.svg", 462, 0, -14) + schein + f'<circle cy="-204" r="25" fill="{licht}"/><circle cx="-8" cy="-212" r="8" fill="#fff" opacity=".67"/>' + miene,
+         AUGE + ".schein{animation:puls 1.8s ease-in-out infinite}@keyframes puls{50%{opacity:.35}}" + css)
+
+
+HELL, ROT = "#7fd6ff", "#f44336"
+augen = "".join(eck(v * 56, -25, 45, 78, 22, HELL, ' class="auge"') for v in (-1, 1))
+laecheln = f'<path d="M-34 44Q0 72 34 44" fill="none" stroke="{HELL}" stroke-width="17" stroke-linecap="round"/>'
+roboter("listening", BLAU, augen + laecheln)
+roboter("thinking", GELB, f'<g class="blick">{augen}{eck(0, 52, 56, 16, 8, HELL)}</g>',
+        ".blick{animation:hin 4s ease-in-out infinite}@keyframes hin{0%,100%{transform:translate(-20px,-10px)}50%{transform:translate(24px,-12px)}}")
+roboter("answering", GRUEN, augen + eck(0, 54, 68, 34, 17, HELL, ' class="mund"'),
+        ".mund{transform-box:fill-box;transform-origin:center;animation:red .9s ease-in-out infinite}@keyframes red{0%,100%{transform:scale(1,.45)}25%{transform:scale(1,1.1)}50%{transform:scale(1,.7)}75%{transform:scale(1,.5)}}")
+roboter("not-understood", ROT, teil("lumi-frage.svg", 96, 0, -6))
+roboter("lumi", "#2ba4f5", augen + laecheln, ".schein{display:none}")

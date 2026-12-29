@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-250 -250 500 500" width="500" height="500"><style>.auge{transform-box:fill-box;transform-origin:center;animation:zu 5s infinite}@keyframes zu{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.06)}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style><clipPath id="r"><circle r="233"/></clipPath><circle r="246" fill="#2b3036"/><circle r="233" fill="#000"/><g clip-path="url(#r)"><g transform="translate(-257.6 -260.4) scale(2.8000)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-250 -250 500 500" width="500" height="500"><style>.auge{transform-box:fill-box;transform-origin:center;animation:zu 5s infinite}@keyframes zu{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.06)}}.schein{animation:puls 1.8s ease-in-out infinite}@keyframes puls{50%{opacity:.35}}.schein{display:none}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style><clipPath id="r"><circle r="233"/></clipPath><circle r="246" fill="#2b3036"/><circle r="233" fill="#000"/><g clip-path="url(#r)"><g transform="translate(-257.6 -260.4) scale(2.8000)">
 <!-- Lumi ohne Augen, Mund und Antennenlicht, die zeichnet LVGL darueber (page_lumi) -->
 <defs>
-<linearGradient id="v3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0ff"/><stop offset="1" stop-color="#2388e8"/></linearGradient>
+<linearGradient id="wachv3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0ff"/><stop offset="1" stop-color="#2388e8"/></linearGradient>
 </defs>
 <rect x="9.5" y="20.5" width="165" height="135" fill="#000000"/>
 <rect x="58.00" y="132.00" width="26.00" height="20.00" rx="10.00" fill="#1766bd"/>
@@ -12,8 +12,8 @@
 <path d="M92.00 46.00Q92.00 32.00 92.00 24.00" fill="none" stroke="#1766bd" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="27.00" y="72.00" width="18.00" height="36.00" rx="9.00" fill="#1766bd"/>
 <rect x="139.00" y="72.00" width="18.00" height="36.00" rx="9.00" fill="#1766bd"/>
-<rect x="34.00" y="42.00" width="116.00" height="96.00" rx="42.00" fill="url(#v3)"/>
+<rect x="34.00" y="42.00" width="116.00" height="96.00" rx="42.00" fill="url(#wachv3)"/>
 <rect x="58.00" y="49.00" width="42.00" height="6.00" rx="3.00" fill="#ffffff" fill-opacity="0.43"/>
 <rect x="45.00" y="60.00" width="94.00" height="62.00" rx="27.00" fill="#0b1220"/>
 </g>
-</g><circle cy="-204" r="25" fill="#2ba4f5"/><circle cx="-8" cy="-212" r="8" fill="#fff" opacity=".67"/><rect x="-78.5" y="-64.0" width="45" height="78" rx="22" fill="#7fd6ff" class="auge"/><rect x="33.5" y="-64.0" width="45" height="78" rx="22" fill="#7fd6ff" class="auge"/><path d="M-34 44Q0 72 34 44" fill="none" stroke="#7fd6ff" stroke-width="17" stroke-linecap="round"/></g></svg>
+</g><radialGradient id="s"><stop stop-color="#2ba4f5" stop-opacity=".9"/><stop offset="1" stop-color="#2ba4f5" stop-opacity="0"/></radialGradient><circle cy="-204" r="70" fill="url(#s)" class="schein"/><circle cy="-204" r="25" fill="#2ba4f5"/><circle cx="-8" cy="-212" r="8" fill="#fff" opacity=".67"/><rect x="-78.5" y="-64.0" width="45" height="78" rx="22" fill="#7fd6ff" class="auge"/><rect x="33.5" y="-64.0" width="45" height="78" rx="22" fill="#7fd6ff" class="auge"/><path d="M-34 44Q0 72 34 44" fill="none" stroke="#7fd6ff" stroke-width="17" stroke-linecap="round"/></g></svg>
