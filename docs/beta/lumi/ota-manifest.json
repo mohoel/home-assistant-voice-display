@@ -1,13 +1,13 @@
 {
   "name": "Lumi Beta",
-  "version": "0.8.0-beta.2",
+  "version": "0.8.0-beta.3",
   "builds": [
     {
       "chipFamily": "ESP32-S3",
       "ota": {
         "path": "firmware.ota.bin",
-        "md5": "b653d56addff31c618c8ae5e248ad7a2",
-        "release_url": "https://github.com/mohoel/home-assistant-voice-display/releases/tag/v0.8.0-beta.2"
+        "md5": "19ef4bba82968d4a25f9b8f046515f6b",
+        "release_url": "https://github.com/mohoel/home-assistant-voice-display/releases/tag/v0.8.0-beta.3"
       }
     }
   ]
