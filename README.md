@@ -99,7 +99,7 @@ Then he shows what you like. Swipe to switch.
 <td align="center" valign="top" width="283">
 <img src="guide/images/screen-lumi.svg" alt="Lumi as a full figure" width="180">
 <br><b>Lumi</b>
-<br>as a full figure <i>(beta)</i>
+<br>as a full figure
 </td>
 </tr>
 </table>

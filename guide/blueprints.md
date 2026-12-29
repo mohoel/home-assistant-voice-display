@@ -51,7 +51,7 @@ shows only the text, no icon:
 | `mdi:lock`, `mdi:lock-open` | Lock closed, lock open |
 | `mdi:battery-alert` | Battery low |
 | `mdi:email` | Mail |
-| `mdi:message-badge`, `mdi:voicemail`, `mdi:phone-missed` | New message, voicemail, missed call (beta) |
+| `mdi:message-badge`, `mdi:voicemail`, `mdi:phone-missed` | New message, voicemail, missed call |
 | `mdi:alert`, `mdi:alert-circle` | Warning |
 | `mdi:wifi-off` | Connection lost |
 | `mdi:help` | Question |
@@ -64,7 +64,7 @@ requires rebuilding the firmware.
 
 ## Notifications and Moods
 
-*Currently in the beta, for Lumi with display.* These actions need no
+For Lumi with display. These actions need no
 blueprint. They are made for conversation agents and other projects that want
 to use Lumi's display, for example [Mira](https://github.com/miraassist/mira).
 

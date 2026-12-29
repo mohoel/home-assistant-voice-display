@@ -45,7 +45,7 @@ den Text, kein Icon:
 | `mdi:lock`, `mdi:lock-open` | Schloss zu, Schloss offen |
 | `mdi:battery-alert` | Akku niedrig |
 | `mdi:email` | Post |
-| `mdi:message-badge`, `mdi:voicemail`, `mdi:phone-missed` | Neue Nachricht, Anrufbeantworter, verpasster Anruf (Beta) |
+| `mdi:message-badge`, `mdi:voicemail`, `mdi:phone-missed` | Neue Nachricht, Anrufbeantworter, verpasster Anruf |
 | `mdi:alert`, `mdi:alert-circle` | Warnung |
 | `mdi:wifi-off` | Verbindung getrennt |
 | `mdi:help` | Frage |
@@ -58,7 +58,7 @@ aber einen Neubau der Firmware.
 
 ## Benachrichtigungen und Stimmungen
 
-*Derzeit in der Beta, für Lumi mit Display.* Diese Aktionen brauchen keinen
+Für Lumi mit Display. Diese Aktionen brauchen keinen
 Blueprint. Gedacht sind sie für Konversationsagenten und andere Projekte, die
 Lumis Display nutzen wollen, zum Beispiel
 [Mira](https://github.com/miraassist/mira).
