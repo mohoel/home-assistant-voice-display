@@ -55,7 +55,7 @@ jobs:
 
       - name: ESPHome installieren
         # Dieselbe feste Version wie in release.yml, immer zusammen anheben.
-        run: pip install esphome==2026.7.3
+        run: pip install esphome==2026.12.3
 
       - name: Platzhalter-Secrets einsetzen
         run: cp secrets.public.yaml secrets.yaml
