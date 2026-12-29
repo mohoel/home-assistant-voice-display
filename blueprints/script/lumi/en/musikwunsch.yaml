@@ -21,7 +21,7 @@ blueprint:
     then ask. TVs don't count for a room, they only play when the agent names
     them.
   domain: script
-  source_url: https://github.com/mohoel/home-assistant-voice-display/blob/main/blueprints/script/lumi/en/musikwunsch.yaml
+  source_url: https://github.com/lumi-family/lumi-voice/blob/main/blueprints/script/lumi/en/musikwunsch.yaml
   homeassistant:
     min_version: "2024.10.0"
 

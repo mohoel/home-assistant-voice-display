@@ -70,7 +70,7 @@ blueprint:
     „startet", nicht „läuft": scheitert die Wiedergabe danach, steht das nur
     in der Automations-Ablaufverfolgung.
   domain: automation
-  source_url: https://github.com/mohoel/home-assistant-voice-display/blob/main/blueprints/automation/lumi/musik_abspielen.yaml
+  source_url: https://github.com/lumi-family/lumi-voice/blob/main/blueprints/automation/lumi/musik_abspielen.yaml
   homeassistant:
     min_version: "2024.10.0"
 

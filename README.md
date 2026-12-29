@@ -1,6 +1,6 @@
 🇬🇧 English · [🇩🇪 Deutsch](README.de.md)
 
-# Lumi 🎙️
+# Lumi Voice 🎙️
 
 **A Home Assistant Voice Satellite with a face.**
 
@@ -32,6 +32,7 @@ sensor.
   - [Announcement on Event](#announcement-on-event)
   - [Weather on Request (local)](#weather-on-request-local)
   - [Play Music (local)](#play-music-local)
+  - [PixxelVoice: Ask for Filament (local)](#pixxelvoice-ask-for-filament-local)
   - [Free-Form Weather Questions (not local)](#free-form-weather-questions-not-local)
   - [Music Request (not local)](#music-request-not-local)
   - [Delayed Actions (not local)](#delayed-actions-not-local)
@@ -134,14 +135,14 @@ stays intact, because it was never part of the firmware image.
 
 ## Variants
 
-The [flashing page](https://mohoel.github.io/home-assistant-voice-display/) asks a few questions and
+The [flashing page](https://lumi-family.github.io/lumi-voice/) asks a few questions and
 then shows the parts, the wiring, and the matching firmware.
 
 | Variant | Hardware | Firmware |
 |---|---|---|
-| [With display](https://mohoel.github.io/home-assistant-voice-display/#lumi) | Waveshare ESP32-S3-Touch-AMOLED-1.75 | `lumi` |
-| [Without display](https://mohoel.github.io/home-assistant-voice-display/#lumi-devkit) | ESP32-S3-DevKitC-1 N16R8, INMP441, MAX98357A, LED ring | `lumi-devkit` |
-| [Without display, with presence sensor](https://mohoel.github.io/home-assistant-voice-display/#lumi-radar) | as without display, plus LD2410C | `lumi-radar` |
+| [With display](https://lumi-family.github.io/lumi-voice/#lumi) | Waveshare ESP32-S3-Touch-AMOLED-1.75 | `lumi` |
+| [Without display](https://lumi-family.github.io/lumi-voice/#lumi-devkit) | ESP32-S3-DevKitC-1 N16R8, INMP441, MAX98357A, LED ring | `lumi-devkit` |
+| [Without display, with presence sensor](https://lumi-family.github.io/lumi-voice/#lumi-radar) | as without display, plus LD2410C | `lumi-radar` |
 
 Without a display, an LED ring shows the phases: it breathes blue while
 listening, circles orange while processing and green while replying. In Home
@@ -159,7 +160,7 @@ Gate**, **Radar Max Still Distance Gate**, and the thresholds per gate).
 ### Hardware
 
 This section covers the variant with a display. For the others, the
-[flashing page](https://mohoel.github.io/home-assistant-voice-display/) lists parts and wiring.
+[flashing page](https://lumi-family.github.io/lumi-voice/) lists parts and wiring.
 
 You only need the **Waveshare ESP32-S3-Touch-AMOLED-1.75**. Display and
 microphones are on the board, and the speaker plugs into it, so there's
@@ -169,47 +170,75 @@ nothing to solder.
 > standard board (SKU 31261), the image currently appears shifted to the
 > left, with a bright band along the right edge. The cause is still being
 > investigated in
-> [issue #39](https://github.com/mohoel/home-assistant-voice-display/issues/39).
+> [issue #39](https://github.com/lumi-family/lumi-voice/issues/39).
 > Other boards run the same firmware without this problem.
 
-**Stand (optional):** three printed parts in [`stl/`](stl/). Each one
-already lies flat on the bed, so no supports or manual placement are
-needed:
+**Enclosure (optional):** a one-piece, 3D-printed enclosure that takes an
+ordinary USB-C cable from below. The plug can be up to about 20 mm wide,
+11.5 mm thick and 32 mm long. There are two versions, and their parts can't
+be mixed:
 
-| File | Part | Size (mm) |
-|---|---|---|
-| [`lumi-stand-enclosure.stl`](stl/lumi-stand-enclosure.stl) | Enclosure | 65 × 52 × 80 |
-| [`lumi-stand-front.stl`](stl/lumi-stand-front.stl) | Front mask | 61 × 78 × 11 |
-| [`lumi-stand-fabric-helper.stl`](stl/lumi-stand-fabric-helper.stl) | Helper for wrapping the fabric | 82 × 100 × 8 |
+| Board | File | Part | Size (mm) |
+|---|---|---|---|
+| with the black case (Ø 51 mm) | [`lumi-enclosure.stl`](stl/lumi-enclosure.stl) | Enclosure | 57 × 100 × 38 |
+| | [`lumi-enclosure-latch.stl`](stl/lumi-enclosure-latch.stl) | Speaker latch | 23 × 10 × 9 |
+| without the case | [`lumi-enclosure-no-case-test-ring.stl`](stl/lumi-enclosure-no-case-test-ring.stl) | Test ring, print this first | 53 × 53 × 13 |
+| | [`lumi-enclosure-no-case.stl`](stl/lumi-enclosure-no-case.stl) | Enclosure | 55 × 98 × 38 |
+| | [`lumi-enclosure-no-case-latch.stl`](stl/lumi-enclosure-no-case-latch.stl) | Speaker latch | 23 × 10 × 11 |
 
-[`lumi-stand-all-parts.stl`](stl/lumi-stand-all-parts.stl) still contains all three parts in one
-file. If you use that one, split it into separate objects in your slicer
-first.
+#### Assembling the Enclosure
 
-#### Assembling the Stand
+**You need:** 3 M2 × 12 screws with heads no wider than 3.6 mm, a speaker of
+up to 30.3 × 20 × 6.75 mm with an MX1.25 plug (2-pin), and ideally four flat
+rubber feet.
 
-For the USB-C port, an ultra-thin flat USB-C extension cable (male to
-female) fits through the enclosure, for example the
-[cablecc Ultra-Thin Flat Cable](https://amzn.eu/d/0guy8NPT) on Amazon.
+**Printing:** The parts already lie the right way, with the back wall of the
+enclosure on the bed. PLA, 0.2 mm layers, 4 walls, 40 % infill, no supports.
+Enclosure and latch together take about 60 g.
 
-1. Cover the whole front of the front mask (the side with the speaker
-   cutout) and all its sides, including the edge of the display opening,
-   with double-sided tape.
-2. Insert the speaker. Attach the fabric to the front only for now.
-3. Peel the protective film off the tape on the sides. Then press the
-   front mask with the fabric through the
-   [helper frame](stl/lumi-stand-fabric-helper.stl). This wraps the fabric
-   around the sides and pulls it tight. Whether it fits depends on how
-   thick your fabric is: try it first, and scale the frame in your slicer
-   if needed.
-4. Cut the fabric over the display opening into small "pizza slices" and
-   glue each strip to the back. Finally, trim everything neatly on the
-   back.
+**Check first**
+
+- **Image orientation:** Inside the enclosure, USB-C points down. Before
+  installing the board, rotate the image with the **Orientation** entity (90
+  or 270) until it is upright that way.
+- **Cable:** Plug your USB-C cable into the bare board. Very thick plugs can
+  hit the black case or the edge of the glass.
+- **With the case:** Unscrew the back cover and pull out the two rubber
+  buttons with tweezers. The three brass standoffs should end 10 mm behind
+  the front edge of the black ring (not measured from the glass).
+- **Without the case:** Place the board in the test ring. The glass has to
+  fit without pressure, and the three standoffs have to rest on the tabs, in
+  line with the holes.
+
+PWR, BOOT, and the SD slot can't be reached once the board is installed.
+
+**Installing**
+
+1. Put the speaker into its bay from the front, cone facing the sound holes.
+   Insert it about 1 mm too high, then slide it down behind the lip.
+2. Press the latch in above it. Run the speaker cable through the narrow
+   channel in the latch as strain relief. If the cable leaves on the long
+   side, run it in an S around the two pins instead.
+3. Tuck the spare cable into the open chamber on the right and leave about
+   45 mm free up to the plug. It must not lie on the three pillars.
+4. Plug the cable into **SPK**, not **BAT**.
+5. Insert the board from the front with USB-C pointing down until it rests
+   on the three pillars. Without the case, center the glass with three paper
+   strips in the gap.
+6. Start all three screws from behind, then tighten them in turn by hand.
+   They only engage by about 1.4 mm, so don't use force. Pull out the paper
+   strips afterwards.
+7. Stick on the rubber feet, plug in the USB-C cable from below, and lead it
+   out at the back. Lay it down loosely: the enclosure is light, and a firm
+   pull on the cable tips it backwards.
+
+**Opening:** Unplug the USB-C cable, remove the screws, and push the board
+forward through the screw holes in turn with a blunt 2 mm pin.
 
 ### 1. Flash the Firmware
 
 Flashing happens right in the browser, no terminal required:
-[mohoel.github.io/home-assistant-voice-display](https://mohoel.github.io/home-assistant-voice-display/)
+[lumi-family.github.io/lumi-voice](https://lumi-family.github.io/lumi-voice/)
 via [ESP Web Tools](https://esphome.github.io/esp-web-tools/) over Web
 Serial in Chrome/Edge — choose your variant, connect the board via USB,
 click the button, done.
@@ -263,7 +292,7 @@ bugs. If you don't join, you are never offered one.
   Beta Version** among the disabled entities and press it after about a
   minute. The button is available from version 0.7.0.
 - **Join via USB:** whenever a beta is running, the
-  [flashing page](https://mohoel.github.io/home-assistant-voice-display/) shows
+  [flashing page](https://lumi-family.github.io/lumi-voice/) shows
   a separate button for it. This erases the device, so you enter your Wi-Fi
   again afterward.
 - **Updates:** further betas arrive through Home Assistant as usual.
@@ -348,7 +377,8 @@ Each blueprint below comes in **two language versions**: a German one
 (with German trigger sentences, for a German-language Assist pipeline) and
 an English one (with English trigger sentences, for an English-language
 pipeline) — pick the import badge matching your own pipeline's language,
-not the language you're reading this in.
+not the language you're reading this in. The exception is PixxelVoice,
+which handles both languages in one version.
 
 ### Hint on Event
 
@@ -356,9 +386,9 @@ Shows an icon with text in the center of the screen for a chosen duration,
 regardless of what the device is currently doing — useful for anything the
 firmware itself can't know about: a doorbell, a package, a leak sensor.
 
-🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fhinweis_bei_ereignis.yaml)
+🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fhinweis_bei_ereignis.yaml)
 
-🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fen%2Fhinweis_bei_ereignis.yaml)
+🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fen%2Fhinweis_bei_ereignis.yaml)
 
 Import it, create an automation from it, and pick the triggering entity
 and target state (e.g. `binary_sensor.front_door` → `on`). As the **Hint
@@ -426,9 +456,9 @@ Not a feature of Lumi's own, but the built-in Home Assistant action
 (including Nabu Casa's Voice PE) and plays text as an announcement,
 without a wake word, even while the device is currently listening.
 
-🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fansage_bei_ereignis.yaml)
+🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fansage_bei_ereignis.yaml)
 
-🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fen%2Fansage_bei_ereignis.yaml)
+🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fen%2Fansage_bei_ereignis.yaml)
 
 Import it, create an automation from it, and pick the triggering entity,
 target state, the Assist Satellite device (e.g. Lumi), and the text — for
@@ -454,9 +484,9 @@ and temperature on the display. Unlike the rest of the firmware, this
 needs a one-time automation in Home Assistant, because otherwise the
 firmware never learns more than the spoken reply text.
 
-🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fwetter_auf_nachfrage.yaml)
+🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fwetter_auf_nachfrage.yaml)
 
-🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fen%2Fwetter_auf_nachfrage.yaml)
+🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fen%2Fwetter_auf_nachfrage.yaml)
 
 Import it, create an automation from it, and pick your own `weather.*`
 entity (domain `weather`). As the optional **Weather Action**, look up
@@ -485,9 +515,9 @@ with the built-in local intent recognition just as well as with an LLM as
 the conversation agent, because the Assist pipeline's sentence trigger
 runs ahead of it. The automation must be exposed to the voice assistant.
 
-🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fmusik_abspielen.yaml)
+🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fmusik_abspielen.yaml)
 
-🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fen%2Fmusik_abspielen.yaml)
+🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fen%2Fmusik_abspielen.yaml)
 
 Import it, create an automation from it — no further inputs needed. If the
 sentence names no room or device, the Music Assistant player in the area
@@ -551,6 +581,52 @@ in the sentence helps then ("Pause auf dem Sonos", "Lauter im
 Wohnzimmer"). This works regardless of the chosen conversation agent and
 isn't part of this blueprint — it already works, no import required.
 
+### PixxelVoice: Ask for Filament (local)
+
+Tells you which filament spools you have, where they are, and whether one
+is enough for the next print. PixxelVoice is a voice add-on for
+**[PixxelSpool](https://github.com/pixxelhoff/PixxelSpool)**, the
+self-hosted filament manager for Bambu Lab printers by
+[@pixxelhoff](https://github.com/pixxelhoff), and is named after it.
+
+| Question | Answer (example) |
+|---|---|
+| "Where is my brown filament?" | "P L A Matte Latte Brown in slot W two three. P L A Basic Brown in slot W two four." |
+| "Do I still have black PETG?" | "Two spools in reserve." |
+| "Is my black PLA enough for 200 grams?" | "One spool in slot W one three. That is enough." |
+| "How much green PLA do I have left?" | "One spool in the printer. 700 grams left." |
+| "How many slots are free?" | "7 slots are free." |
+
+**Requirements:**
+
+- a running **[PixxelSpool](https://github.com/pixxelhoff/PixxelSpool) instance**,
+  1.4.0-beta.1 or newer, with your spools in it
+- the **[PixxelSpool integration](https://github.com/pixxelhoff/pixxelspool-hacs)**
+  for Home Assistant, 0.5.0 or newer, paired with that instance
+- Home Assistant 2024.12 or newer
+
+Both blueprints understand German and English, so there is only one version
+of each. Set them up in this order:
+
+**1. PixxelVoice Filament**
+— the script that looks up the spools and builds the answer. Pick the two
+PixxelSpool sensors and the language of the answers (German is the
+default). It only reads and changes nothing in PixxelSpool.
+
+[![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fpixxelvoice_filament.yaml)
+
+**2. PixxelVoice Sentences**
+— the automation that recognizes the questions. Pick the script from step 1
+as the input. You can add your own sentences: `{color}` stands for the
+color, `{grams}` for the amount.
+
+[![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fpixxelvoice_sentences.yaml)
+
+Works with any Assist device and regardless of the chosen conversation
+agent. To ask in your own words, also expose the script from step 1 to
+Assist; that requires an AI/LLM pipeline. PixxelVoice only knows what is
+left on spools for which PixxelSpool tracks a remaining amount.
+
 ### Free-Form Weather Questions (not local)
 
 Answers open-ended questions without a fixed sentence pattern, e.g. "Wird
@@ -559,9 +635,9 @@ es morgen regnen?" ("Will it rain tomorrow?") or "Wie wird das Wetter
 Needs an AI/LLM pipeline as the conversation agent — this doesn't work
 with the built-in local intent recognition.
 
-🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Ffreie_wetterfragen.yaml)
+🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Ffreie_wetterfragen.yaml)
 
-🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fen%2Ffreie_wetterfragen.yaml)
+🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fen%2Ffreie_wetterfragen.yaml)
 
 Import it, create a script from it, and pick your own `weather.*` entity
 — as with "Weather on Request" above, optionally also your own
@@ -576,9 +652,9 @@ relaxing in the bathroom"). Needs an AI/LLM pipeline as the conversation agent
 and a configured Music Assistant integration — this doesn't work with the
 built-in local intent recognition.
 
-🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fmusikwunsch.yaml)
+🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fmusikwunsch.yaml)
 
-🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fen%2Fmusikwunsch.yaml)
+🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fen%2Fmusikwunsch.yaml)
 
 Import it, create a script from it — no further inputs needed — and expose
 the script to voice assistants. The agent picks the search term, media type
@@ -616,9 +692,9 @@ devices that can't be uniquely matched immediately via
 `persistent_notification`, instead of silently failing only once the wait
 is over. Stays internal, isn't exposed to Assist.
 
-🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fverzoegerte_aktion.yaml)
+🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fverzoegerte_aktion.yaml)
 
-🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fen%2Fverzoegerte_aktion.yaml)
+🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fen%2Fverzoegerte_aktion.yaml)
 
 **2. Start Timed Action**
 — the tool that gets exposed to Assist. Starts script 1 in the background
@@ -626,9 +702,9 @@ and doesn't wait for it to finish, so Assist can reply immediately. When
 setting it up, pick the script instance created from script 1 as the
 input.
 
-🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Ftimer_aktion_starten.yaml)
+🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Ftimer_aktion_starten.yaml)
 
-🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fen%2Ftimer_aktion_starten.yaml)
+🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fen%2Ftimer_aktion_starten.yaml)
 
 Afterward, expose only script 2 to Assist; script 1 stays internal. The
 reason for the name resolution living in script 1: the conversation agent
@@ -646,7 +722,7 @@ as a silent `WARNING`, the call itself still reports success).
 | [`firmware/packages/headless/`](firmware/packages/headless/) | LED ring for the variants without a display |
 | [`firmware/packages/waveshare/`](firmware/packages/waveshare/), [`devkit/`](firmware/packages/devkit/) | The two boards |
 | [`blueprints/`](blueprints/) | Blueprints for Home Assistant |
-| [`stl/`](stl/) | Printed parts for the stand |
+| [`stl/`](stl/) | Printed parts for the enclosure |
 | [`docs/`](docs/) | Flashing page and released firmware |
 
 ## Background

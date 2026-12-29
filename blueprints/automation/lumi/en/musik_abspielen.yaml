@@ -72,7 +72,7 @@ blueprint:
     answer therefore says "starting", not "playing": if playback fails after
     that, it only shows up in the automation trace.
   domain: automation
-  source_url: https://github.com/mohoel/home-assistant-voice-display/blob/main/blueprints/automation/lumi/en/musik_abspielen.yaml
+  source_url: https://github.com/lumi-family/lumi-voice/blob/main/blueprints/automation/lumi/en/musik_abspielen.yaml
   homeassistant:
     min_version: "2024.10.0"
 

@@ -1,0 +1,104 @@
+blueprint:
+  name: PixxelVoice Sentences
+  description: >-
+    Answers fixed questions about your filament word for word, without an LLM,
+    in English and German: "Where is my brown filament?", "Is my black PLA
+    enough for 200 grams?", "Wo liegt mein braunes Filament?", "Wie viele
+    Fächer sind frei?".
+    Home Assistant checks these sentences before the conversation agent, so
+    they work with every agent. Anything else goes to your agent as before.
+
+
+    Needs a script made from the blueprint "PixxelVoice Filament".
+  domain: automation
+  author: mohoel
+  source_url: https://github.com/lumi-family/lumi-voice/blob/main/blueprints/automation/lumi/pixxelvoice_sentences.yaml
+  homeassistant:
+    min_version: 2024.12.0
+  input:
+    filament_script:
+      name: PixxelVoice Filament script
+      selector:
+        entity:
+          filter:
+            - domain: script
+    sentences:
+      name: Sentences
+      icon: mdi:microphone-message
+      collapsed: true
+      input:
+        where_sentences:
+          name: Where or whether
+          description: "{color} is the color."
+          default:
+            - "wo (ist|sind|liegt|liegen) [mein|meine|der|die|das] [{color}] (filament|filamente|rolle|rollen|spule|spulen|pla|petg|tpu|abs|asa)"
+            - "(habe|hab) ich [noch] [{color}] (filament|pla|petg|tpu|abs|asa) [da|übrig]"
+            - "where (is|are) [my|the] [{color}] (filament|spool|spools|pla|petg|tpu|abs|asa)"
+            - "do i [still] have [any|some] [{color}] (filament|pla|petg|tpu|abs|asa) [left]"
+          selector:
+            text:
+              multiple: true
+        rest_sentences:
+          name: How much is left
+          default:
+            - "wie viel [{color}] (filament|pla|petg|tpu|abs|asa) (habe|hab) ich [noch] [da|übrig]"
+            - "wie viel [{color}] (filament|pla|petg|tpu|abs|asa) ist [noch] (da|übrig)"
+            - "how much [{color}] (filament|pla|petg|tpu|abs|asa) (is|do i have) left"
+          selector:
+            text:
+              multiple: true
+        enough_sentences:
+          name: Enough for a print
+          description: "{grams} is the number of grams."
+          default:
+            - "(reicht|reichen) [mein|meine|der|die|das] [{color}] (filament|rolle|spule|pla|petg|tpu|abs|asa) [noch] für {grams} [g|gramm]"
+            - "is [my|the] [{color}] (filament|spool|pla|petg|tpu|abs|asa) enough for {grams} [g|gram|grams]"
+          selector:
+            text:
+              multiple: true
+        slots_sentences:
+          name: Free slots
+          default:
+            - "wie viele (fächer|lagerplätze) sind [noch] frei"
+            - "wie viele freie (fächer|lagerplätze) (habe|hab) ich [noch]"
+            - "how many [storage] slots are [still] free"
+            - "how many free [storage] slots do i have [left]"
+          selector:
+            text:
+              multiple: true
+
+mode: parallel
+max: 5
+
+triggers:
+  - trigger: conversation
+    id: where
+    command: !input where_sentences
+  - trigger: conversation
+    id: rest
+    command: !input rest_sentences
+  - trigger: conversation
+    id: enough
+    command: !input enough_sentences
+  - trigger: conversation
+    id: slots
+    command: !input slots_sentences
+
+actions:
+  - variables:
+      filament_script: !input filament_script
+      material: >-
+        {{ trigger.sentence | lower | regex_findall('\\b(pla|petg|tpu|abs|asa)\\b') | first | default('') }}
+      color: >-
+        {{ (trigger.slots.color | default('', true)) | lower | regex_replace('\\b(pla|petg|tpu|abs|asa|noch|still)\\b', '') | trim }}
+      need_grams: >-
+        {{ (trigger.slots.grams | default('', true)) | string | regex_findall('[0-9]+') | first | default(0) | int(0) }}
+  - action: "{{ filament_script }}"
+    data:
+      material: "{{ material }}"
+      color: "{{ color }}"
+      need_grams: "{{ need_grams }}"
+      ask_rest: "{{ trigger.id == 'rest' }}"
+      ask_free_slots: "{{ trigger.id == 'slots' }}"
+    response_variable: filament
+  - set_conversation_response: "{{ filament.answer or filament.not_found }}"

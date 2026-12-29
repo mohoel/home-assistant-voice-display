@@ -21,7 +21,7 @@ blueprint:
     nachfragen kann. Fernseher zählen bei einem Raum nicht mit, sie spielen
     nur, wenn der Agent sie namentlich nennt.
   domain: script
-  source_url: https://github.com/mohoel/home-assistant-voice-display/blob/main/blueprints/script/lumi/musikwunsch.yaml
+  source_url: https://github.com/lumi-family/lumi-voice/blob/main/blueprints/script/lumi/musikwunsch.yaml
   homeassistant:
     min_version: "2024.10.0"
 
