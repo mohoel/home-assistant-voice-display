@@ -1,6 +1,6 @@
 🇬🇧 English · [🇩🇪 Deutsch](README.de.md)
 
-# Lumi 🎙️
+# Lumi Voice 🎙️
 
 **A Home Assistant Voice Satellite with a face.**
 
@@ -130,14 +130,14 @@ stays intact, because it was never part of the firmware image.
 
 ## Variants
 
-The [flashing page](https://mohoel.github.io/home-assistant-voice-display/) asks a few questions and
+The [flashing page](https://lumi-family.github.io/lumi-voice/) asks a few questions and
 then shows the parts, the wiring, and the matching firmware.
 
 | Variant | Hardware | Display | Presence sensor |
 |---|---|---|---|
-| [`lumi`](https://mohoel.github.io/home-assistant-voice-display/#lumi) | Waveshare ESP32-S3-Touch-AMOLED-1.75 | yes | – |
-| [`lumi-devkit`](https://mohoel.github.io/home-assistant-voice-display/#lumi-devkit) | ESP32-S3-DevKitC-1 N16R8, INMP441, MAX98357A, LED ring | – | – |
-| [`lumi-radar`](https://mohoel.github.io/home-assistant-voice-display/#lumi-radar) | like `lumi-devkit`, plus LD2410C | – | yes |
+| [`lumi`](https://lumi-family.github.io/lumi-voice/#lumi) | Waveshare ESP32-S3-Touch-AMOLED-1.75 | yes | – |
+| [`lumi-devkit`](https://lumi-family.github.io/lumi-voice/#lumi-devkit) | ESP32-S3-DevKitC-1 N16R8, INMP441, MAX98357A, LED ring | – | – |
+| [`lumi-radar`](https://lumi-family.github.io/lumi-voice/#lumi-radar) | like `lumi-devkit`, plus LD2410C | – | yes |
 
 Without a display, an LED ring shows the phases: it breathes blue while
 listening, circles orange while processing and green while replying. In Home
@@ -156,7 +156,7 @@ thresholds per gate).
 ### Hardware
 
 This section covers the variant with a display. For the others, the
-[flashing page](https://mohoel.github.io/home-assistant-voice-display/) lists parts and wiring.
+[flashing page](https://lumi-family.github.io/lumi-voice/) lists parts and wiring.
 
 You only need the **Waveshare ESP32-S3-Touch-AMOLED-1.75**. Display and
 microphones are on the board, and the speaker plugs into it, so there's
@@ -166,7 +166,7 @@ nothing to solder.
 > standard board (SKU 31261), the image currently appears shifted to the
 > left, with a bright band along the right edge. The cause is still being
 > investigated in
-> [issue #39](https://github.com/mohoel/home-assistant-voice-display/issues/39).
+> [issue #39](https://github.com/lumi-family/lumi-voice/issues/39).
 > Other boards run the same firmware without this problem.
 
 **Enclosure (optional):** a one-piece, 3D-printed enclosure that takes an
@@ -234,7 +234,7 @@ forward through the screw holes in turn with a blunt 2 mm pin.
 ### 1. Flash the Firmware
 
 Flashing happens right in the browser, no terminal required:
-[mohoel.github.io/home-assistant-voice-display](https://mohoel.github.io/home-assistant-voice-display/)
+[lumi-family.github.io/lumi-voice](https://lumi-family.github.io/lumi-voice/)
 via [ESP Web Tools](https://esphome.github.io/esp-web-tools/) over Web
 Serial in Chrome/Edge — choose your variant, connect the board via USB,
 click the button, done.
@@ -288,7 +288,7 @@ bugs. If you don't join, you are never offered one.
   Beta Version** among the disabled entities and press it after about a
   minute. The button is available from version 0.7.0.
 - **Join via USB:** whenever a beta is running, the
-  [flashing page](https://mohoel.github.io/home-assistant-voice-display/) shows
+  [flashing page](https://lumi-family.github.io/lumi-voice/) shows
   a separate button for it. This erases the device, so you enter your Wi-Fi
   again afterward.
 - **Updates:** further betas arrive through Home Assistant as usual.
@@ -371,9 +371,9 @@ Shows an icon with text in the center of the screen for a chosen duration,
 regardless of what the device is currently doing — useful for anything the
 firmware itself can't know about: a doorbell, a package, a leak sensor.
 
-🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fhinweis_bei_ereignis.yaml)
+🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fhinweis_bei_ereignis.yaml)
 
-🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fen%2Fhinweis_bei_ereignis.yaml)
+🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fen%2Fhinweis_bei_ereignis.yaml)
 
 Import it, create an automation from it, and pick the triggering entity
 and target state (e.g. `binary_sensor.front_door` → `on`). As the **Hint
@@ -415,9 +415,9 @@ Not a feature of Lumi's own, but the built-in Home Assistant action
 (including Nabu Casa's Voice PE) and plays text as an announcement,
 without a wake word, even while the device is currently listening.
 
-🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fansage_bei_ereignis.yaml)
+🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fansage_bei_ereignis.yaml)
 
-🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fen%2Fansage_bei_ereignis.yaml)
+🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fen%2Fansage_bei_ereignis.yaml)
 
 Import it, create an automation from it, and pick the triggering entity,
 target state, the Assist Satellite device (e.g. Lumi), and the text — for
@@ -443,9 +443,9 @@ and temperature on the display. Unlike the rest of the firmware, this
 needs a one-time automation in Home Assistant, because otherwise the
 firmware never learns more than the spoken reply text.
 
-🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fwetter_auf_nachfrage.yaml)
+🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fwetter_auf_nachfrage.yaml)
 
-🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fen%2Fwetter_auf_nachfrage.yaml)
+🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fen%2Fwetter_auf_nachfrage.yaml)
 
 Import it, create an automation from it, and pick your own `weather.*`
 entity (domain `weather`). As the optional **Weather Action**, look up
@@ -474,9 +474,9 @@ with the built-in local intent recognition just as well as with an LLM as
 the conversation agent, because the Assist pipeline's sentence trigger
 runs ahead of it. The automation must be exposed to the voice assistant.
 
-🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fmusik_abspielen.yaml)
+🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fmusik_abspielen.yaml)
 
-🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fen%2Fmusik_abspielen.yaml)
+🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fen%2Fmusik_abspielen.yaml)
 
 Import it, create an automation from it — no further inputs needed. If the
 sentence names no room or device, the Music Assistant player in the area
@@ -572,14 +572,14 @@ of each. Set them up in this order:
 PixxelSpool sensors and the language of the answers (German is the
 default). It only reads and changes nothing in PixxelSpool.
 
-[![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fpixxelvoice_filament.yaml)
+[![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fpixxelvoice_filament.yaml)
 
 **2. PixxelVoice Sentences**
 — the automation that recognizes the questions. Pick the script from step 1
 as the input. You can add your own sentences: `{color}` stands for the
 color, `{grams}` for the amount.
 
-[![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fpixxelvoice_sentences.yaml)
+[![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fpixxelvoice_sentences.yaml)
 
 Works with any Assist device and regardless of the chosen conversation
 agent. To ask in your own words, also expose the script from step 1 to
@@ -594,9 +594,9 @@ es morgen regnen?" ("Will it rain tomorrow?") or "Wie wird das Wetter
 Needs an AI/LLM pipeline as the conversation agent — this doesn't work
 with the built-in local intent recognition.
 
-🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Ffreie_wetterfragen.yaml)
+🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Ffreie_wetterfragen.yaml)
 
-🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fen%2Ffreie_wetterfragen.yaml)
+🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fen%2Ffreie_wetterfragen.yaml)
 
 Import it, create a script from it, and pick your own `weather.*` entity
 — as with "Weather on Request" above, optionally also your own
@@ -611,9 +611,9 @@ relaxing in the bathroom"). Needs an AI/LLM pipeline as the conversation agent
 and a configured Music Assistant integration — this doesn't work with the
 built-in local intent recognition.
 
-🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fmusikwunsch.yaml)
+🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fmusikwunsch.yaml)
 
-🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fen%2Fmusikwunsch.yaml)
+🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fen%2Fmusikwunsch.yaml)
 
 Import it, create a script from it — no further inputs needed — and expose
 the script to voice assistants. The agent picks the search term, media type
@@ -651,9 +651,9 @@ devices that can't be uniquely matched immediately via
 `persistent_notification`, instead of silently failing only once the wait
 is over. Stays internal, isn't exposed to Assist.
 
-🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fverzoegerte_aktion.yaml)
+🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fverzoegerte_aktion.yaml)
 
-🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fen%2Fverzoegerte_aktion.yaml)
+🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fen%2Fverzoegerte_aktion.yaml)
 
 **2. Start Timed Action**
 — the tool that gets exposed to Assist. Starts script 1 in the background
@@ -661,9 +661,9 @@ and doesn't wait for it to finish, so Assist can reply immediately. When
 setting it up, pick the script instance created from script 1 as the
 input.
 
-🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Ftimer_aktion_starten.yaml)
+🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Ftimer_aktion_starten.yaml)
 
-🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmohoel%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fen%2Ftimer_aktion_starten.yaml)
+🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fscript%2Flumi%2Fen%2Ftimer_aktion_starten.yaml)
 
 Afterward, expose only script 2 to Assist; script 1 stays internal. The
 reason for the name resolution living in script 1: the conversation agent

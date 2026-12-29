@@ -12,7 +12,7 @@ blueprint:
     Needs a script made from the blueprint "PixxelVoice Filament".
   domain: automation
   author: mohoel
-  source_url: https://github.com/mohoel/home-assistant-voice-display/blob/main/blueprints/automation/lumi/pixxelvoice_sentences.yaml
+  source_url: https://github.com/lumi-family/lumi-voice/blob/main/blueprints/automation/lumi/pixxelvoice_sentences.yaml
   homeassistant:
     min_version: 2024.12.0
   input:
