@@ -1,13 +1,13 @@
 {
   "name": "Lumi Beta",
-  "version": "0.8.0-beta.5",
+  "version": "0.8.0",
   "builds": [
     {
       "chipFamily": "ESP32-S3",
       "ota": {
         "path": "firmware.ota.bin",
-        "md5": "8de0425ea91ee612e0d6640adcec574b",
-        "release_url": "https://github.com/Lumi-Family/lumi-voice/releases/tag/v0.8.0-beta.5"
+        "md5": "9f8b2ca191dc044b3f27b3078b016335",
+        "release_url": "https://github.com/Lumi-Family/lumi-voice/releases/tag/v0.8.0"
       }
     }
   ]
