@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="185 146 96 148" width="96" height="148">
+<!-- Nicht verstanden: Fragezeichen auf Lumis Display statt Augen und Mund (page_lumi) -->
+<rect x="185" y="146" width="96" height="148" fill="#0b1220"/>
+<path d="M201 194A32 32 0 1 1 249 221.7Q233 231 233 246" fill="none" stroke="#7fd6ff" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="233" cy="276" r="11.5" fill="#7fd6ff"/>
+</svg>

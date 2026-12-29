@@ -1,12 +1,13 @@
 # Oberflaeche auf dem runden 466x466-AMOLED.
 #
-# Sieben Seiten:
+# Acht Seiten:
 #   page_main      Statusicon, Punkte oder Balken - je nach Phase
 #   page_standby   Uhr bzw. Countdown eines laufenden Timers
 #   page_dial      Zifferblatt (Alternative zur Uhr, waehlbar)
 #   page_face      Gesicht (dritte Alternative, siehe unten)
 #   page_binary    Binaeruhr mit HH MM SS
 #   page_segment   Siebensegmentuhr mit HH:MM
+#   page_lumi      Lumi als ganze Figur, ohne Uhr
 #   page_off       leer und schwarz - Bildschirm aus
 #
 # Der Standby ist der ausgeschaltete Bildschirm, nicht ein gedimmter: nach
@@ -24,8 +25,8 @@
 # nicht - wer einen Timer laufen hat, will beim Hinsehen aber genau ihn sehen
 # und nicht den Ring am Rand deuten muessen.
 #
-# page_face ist dabei die eine Seite, die mehr ist als eine Standby-Seite: ist
-# sie gewaehlt, traegt sie auch Zuhoeren, Verarbeitung und Sprachausgabe. Das
+# page_face und page_lumi sind dabei mehr als Standby-Seiten: ist eine davon
+# gewaehlt, traegt sie auch Zuhoeren, Verarbeitung und Sprachausgabe. Das
 # entscheidet wake_display, nicht update_ui - siehe dort.
 #
 # Der Touchscreen kennt eine Geste: Tippen weckt bzw. bricht einen laufenden
@@ -205,6 +206,30 @@ font:
     id: font_notify_small
     size: 36
     glyphsets: [GF_Latin_Core]
+
+image:
+  # Lumi als Figur (page_lumi), 2,8 px je Zeichnungspunkt (Schlaf 2,5). Die SVGs sind
+  # Ableitungen der Zeichnungen aus SchreibtischBuddy/docs/lumi/svg/dunkel.
+  - file: images/lumi-wach.svg
+    id: img_lumi_wach
+    type: RGB565
+    resize: 462x378
+  - file: images/lumi-schlaeft.svg
+    id: img_lumi_schlaeft
+    type: RGB565
+    resize: 440x440
+  - file: images/lumi-winkt-1.svg
+    id: img_lumi_winkt_1
+    type: RGB565
+    resize: 112x252
+  - file: images/lumi-winkt-2.svg
+    id: img_lumi_winkt_2
+    type: RGB565
+    resize: 112x252
+  - file: images/lumi-frage.svg
+    id: img_lumi_frage
+    type: RGB565
+    resize: 96x148
 
 lvgl:
   displays: [disp]
@@ -1188,6 +1213,151 @@ lvgl:
             shadow_opa: ${face_glow_opa}
             hidden: true
 
+    # -------------------------------------------- Standby: Lumi als Figur
+    # Lumi mit Huelle, Antenne, Armen und Fuessen, ohne Uhrzeit. Wie page_face
+    # traegt die Seite auch Zuhoeren, Verarbeitung, Sprachausgabe und die
+    # Bestaetigungen (wake_display); die Phase zeigt das Licht der Antenne.
+    # Im Leerlauf ist es fast aus, sonst waere Blau gegen Blau beim Zuhoeren
+    # kaum zu erkennen. Das Gesicht wechselt die Farbe bewusst nie.
+    #
+    # Die Bilder haben kein Alpha, sondern schwarzen Grund: das spart ein
+    # Drittel Flash und das Mischen beim Zeichnen. Der winkende Arm ist ein
+    # Ausschnitt, der deckungsgleich ueber dem haengenden liegt - so wird beim
+    # Winken nur dieses Stueck neu gezeichnet. Bewegt wird alles vom Takt am
+    # Dateiende.
+    - id: page_lumi
+      bg_color: 0x000000
+      bg_opa: COVER
+      scrollable: false
+      widgets:
+        - image: {id: lumi_body, align: CENTER, y: -14, src: img_lumi_wach}
+        - image: {id: lumi_wave_1, align: CENTER, x: 182, y: 0, src: img_lumi_winkt_1, hidden: true}
+        - image: {id: lumi_wave_2, align: CENTER, x: 182, y: 0, src: img_lumi_winkt_2, hidden: true}
+        - obj:
+            id: lumi_light
+            align: CENTER
+            y: -204
+            width: 50
+            height: 50
+            radius: 25
+            bg_color: ${color_lumi_light_idle}
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            scrollable: false
+            shadow_width: 40
+            shadow_spread: 0
+            shadow_color: ${color_lumi_light_idle}
+            shadow_opa: TRANSP
+            widgets:
+              - obj:
+                  align: CENTER
+                  x: -8
+                  y: -8
+                  width: 16
+                  height: 16
+                  radius: 8
+                  bg_color: 0xFFFFFF
+                  bg_opa: 67%
+                  border_width: 0
+                  clickable: false
+        - obj:
+            id: lumi_eye_l
+            align: CENTER
+            x: -${lumi_eye_dx}
+            y: -${lumi_eye_dy}
+            width: ${lumi_eye_w}
+            height: ${lumi_eye_h}
+            radius: 22
+            bg_color: ${color_lumi}
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+        - arc:
+            id: lumi_happy_l
+            align: CENTER
+            x: -${lumi_eye_dx}
+            y: -${lumi_happy_dy}
+            width: 70
+            height: 70
+            start_angle: 180
+            end_angle: 360
+            arc_width: 20
+            arc_color: ${color_lumi}
+            arc_opa: COVER
+            arc_rounded: true
+            bg_opa: TRANSP
+            pad_all: 0
+            hidden: true
+            indicator:
+              arc_opa: TRANSP
+        - obj:
+            id: lumi_eye_r
+            align: CENTER
+            x: ${lumi_eye_dx}
+            y: -${lumi_eye_dy}
+            width: ${lumi_eye_w}
+            height: ${lumi_eye_h}
+            radius: 22
+            bg_color: ${color_lumi}
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+        - arc:
+            id: lumi_happy_r
+            align: CENTER
+            x: ${lumi_eye_dx}
+            y: -${lumi_happy_dy}
+            width: 70
+            height: 70
+            start_angle: 180
+            end_angle: 360
+            arc_width: 20
+            arc_color: ${color_lumi}
+            arc_opa: COVER
+            arc_rounded: true
+            bg_opa: TRANSP
+            pad_all: 0
+            hidden: true
+            indicator:
+              arc_opa: TRANSP
+        - arc:
+            id: lumi_curve # Laecheln, bei Traurigkeit umgedreht
+            align: CENTER
+            y: ${lumi_smile_dy}
+            width: 112
+            height: 112
+            start_angle: 45
+            end_angle: 135
+            arc_width: 17
+            arc_color: ${color_lumi}
+            arc_opa: COVER
+            arc_rounded: true
+            bg_opa: TRANSP
+            pad_all: 0
+            indicator:
+              arc_opa: TRANSP
+        - obj:
+            id: lumi_mouth # gerader und offener Mund
+            align: CENTER
+            y: ${lumi_mouth_dy}
+            width: ${lumi_mouth_w}
+            height: ${lumi_mouth_h}
+            radius: 22
+            bg_color: ${color_lumi}
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            hidden: true
+        # Nicht verstanden: steht statt Augen und Mund auf dem Display.
+        - image: {id: lumi_quest, align: CENTER, y: -6, src: img_lumi_frage, hidden: true}
+        # Zuletzt, also ueber allem: deckt Koerper und Miene vollstaendig ab.
+        - image: {id: lumi_sleep, align: CENTER, src: img_lumi_schlaeft, hidden: true}
+
     # ------------------------------------------------------ Bildschirm aus
     # Leere schwarze Seite - der Standby-Zustand des Geraets. Sie ist der
     # zweite Teil des Ausschaltens: die Helligkeit allein genuegt nicht, weil
@@ -1469,7 +1639,8 @@ script:
           condition:
             lambda: |-
               return art != 0
-                  && id(sel_standby_page).active_index().value_or(0) == 2
+                  && (id(sel_standby_page).active_index().value_or(0) == 2
+                      || id(sel_standby_page).active_index().value_or(0) == 5)
                   && id(voice_assistant_phase) == ${phase_idle}
                   && !id(timer_active) && !id(hint_active);
           then:
@@ -1780,9 +1951,9 @@ script:
   # (lvgl_esphome.cpp) in die eingestellte Bildschirmrotation (sel_rotation:
   # 0/90/180/270 Grad) gedreht, damit die Richtung zur sichtbaren Anzeige passt:
   #   - Wischen nach links (dx < 0) schaltet eine Standby-Seite weiter
-  #     (Clock -> Dial -> Face -> Binary -> Segment -> Clock).
+  #     (Clock -> Dial -> Face -> Binary -> Segment -> Lumi -> Clock).
   #   - Wischen nach rechts (dx > 0) schaltet eine zurueck
-  #     (Clock -> Segment -> Binary -> Face -> Dial -> Clock).
+  #     (Clock -> Lumi -> Segment -> Binary -> Face -> Dial -> Clock).
   #   - Vertikales Wischen schaltet bei aktiviertem sw_swipe_mute das
   #     Mikrofon um und meldet swipe_up bzw. swipe_down.
   # Nicht aktivierte oder zu kurze Gesten gelten als Tippen.
@@ -1929,7 +2100,9 @@ script:
   # ausdruecklich ausgenommen: eine Zahl mit Einheit kennt das Design-Mockup
   # nicht als Miene, die bleibt wie Fehler, stumm, nicht bereit und
   # klingelnder Timer auf page_main. Ein Hinweis von aussen (hint_active)
-  # ebenso: seine beiden Widgets liegen auf page_main.
+  # ebenso: seine beiden Widgets liegen auf page_main. Nur Lumi als Figur
+  # traegt zusaetzlich "nicht verstanden" (error_kind == 1): das Fragezeichen
+  # steht dann auf seinem Display.
   - id: wake_display
     mode: restart
     then:
@@ -1937,15 +2110,25 @@ script:
       - if:
           condition:
             lambda: |-
-              return id(sel_standby_page).active_index().value_or(0) == 2
+              const auto seite = id(sel_standby_page).active_index().value_or(0);
+              return (seite == 2 || seite == 5)
                   && !id(hint_active)
                   && (id(voice_assistant_phase) == ${phase_listening}
                       || id(voice_assistant_phase) == ${phase_thinking}
                       || id(voice_assistant_phase) == ${phase_replying}
                       || (id(voice_assistant_phase) == ${phase_result}
-                          && (id(result_kind) == 2 || id(result_kind) == 4)));
+                          && (id(result_kind) == 2 || id(result_kind) == 4))
+                      || (seite == 5
+                          && id(voice_assistant_phase) == ${phase_error}
+                          && id(error_kind) == 1));
           then:
-            - lvgl.page.show: page_face
+            - if:
+                condition:
+                  lambda: return id(sel_standby_page).active_index().value_or(0) == 5;
+                then:
+                  - lvgl.page.show: page_lumi
+                else:
+                  - lvgl.page.show: page_face
           else:
             - lvgl.page.show: page_main
       - light.turn_on:
@@ -1999,7 +2182,7 @@ script:
 
   # Welche Standby-Seite gezeigt wird, entscheidet sel_standby_page aus
   # packages/display/settings.yaml, und zwar ueber den Index: 0 Uhr, 1 Zifferblatt,
-  # 2 Gesicht, 3 Binaeruhr, 4 Segmentuhr. Wer eine weitere hinzufuegt: eine
+  # 2 Gesicht, 3 Binaeruhr, 4 Segmentuhr, 5 Lumi. Wer eine weitere hinzufuegt: eine
   # Option am *Ende* von sel_standby_page, einen Zweig hier und - sofern die
   # Seite Zeit anzeigt - einen passenden Takt mit is_showing-Bedingung in
   # packages/display/core.yaml.
@@ -2051,8 +2234,16 @@ script:
                               - script.execute: update_segment
                               - lvgl.page.show: page_segment
                             else:
-                              - script.execute: update_clock
-                              - lvgl.page.show: page_standby
+                              - if:
+                                  condition:
+                                    lambda: |-
+                                      return id(sel_standby_page).active_index().value_or(0) == 5
+                                          && !id(timer_active);
+                                  then:
+                                    - lvgl.page.show: page_lumi
+                                  else:
+                                    - script.execute: update_clock
+                                    - lvgl.page.show: page_standby
       # Erst nach dem Seitenwechsel: update_timer_ui schreibt den Countdown nur,
       # wenn die Standby-Seite auch wirklich vorne liegt. Der Aufruf raeumt
       # ausserdem auf, wenn der letzte Timer ablief, waehrend eine andere Seite
@@ -2100,6 +2291,7 @@ script:
                   - lvgl.page.is_showing: page_face
                   - lvgl.page.is_showing: page_binary
                   - lvgl.page.is_showing: page_segment
+                  - lvgl.page.is_showing: page_lumi
               - lambda: return id(timer_active);
           then:
             - script.execute: update_clock
@@ -2133,7 +2325,13 @@ script:
                               - script.execute: update_segment
                               - lvgl.page.show: page_segment
                             else:
-                              - lvgl.page.show: page_face
+                              - if:
+                                  condition:
+                                    lambda: return id(sel_standby_page).active_index().value_or(0) == 5;
+                                  then:
+                                    - lvgl.page.show: page_lumi
+                                  else:
+                                    - lvgl.page.show: page_face
 
       - if:
           condition:
@@ -3209,4 +3407,233 @@ interval:
                     lv_obj_remove_flag(id(face_tongue), LV_OBJ_FLAG_HIDDEN);
                   else
                     lv_obj_add_flag(id(face_tongue), LV_OBJ_FLAG_HIDDEN);
+                }
+
+  # ---------------------------------------------------------- Takt der Figur
+  # Gleiche Bauart wie der Takt des Gesichts: Ziele je Phase, eingeschliffen,
+  # geschrieben nur bei echter Aenderung.
+  - interval: ${face_step_time}
+    then:
+      - if:
+          condition:
+            lvgl.page.is_showing: page_lumi
+          then:
+            - lambda: |-
+                enum Mund : uint8_t { M_LAECHELN, M_TRAURIG, M_FLACH, M_OFFEN };
+                static uint32_t t = 0;
+                static int a_phase = -1;
+                static float gx = 0, gy = 0, tx = 0, ty = 0;
+                static float lidl = 1.0f, lidr = 1.0f;
+                static float mh = ${lumi_mouth_h}, talk = ${lumi_mouth_h};
+                static uint32_t look_at = 0, blink_at = 60, blink_bis = 0;
+                static uint32_t quirk_at = 60, quirk_ab = 0, quirk_bis = 0;
+                static uint8_t quirk = 0;  // 1 winken, 2 zwinkern, 3 staunen
+                static uint8_t quirk_alt = 0;
+                static bool nacht = false;
+                auto wuerfel = [](uint32_t n) -> int {
+                  return (int) (esphome::random_uint32() % n);
+                };
+                auto zeige = [](lv_obj_t *w, bool an) {
+                  if (an) lv_obj_remove_flag(w, LV_OBJ_FLAG_HIDDEN);
+                  else lv_obj_add_flag(w, LV_OBJ_FLAG_HIDDEN);
+                };
+
+                const int phase = id(voice_assistant_phase);
+                const int rkind =
+                    (phase == ${phase_result}) ? id(result_kind) : 0;
+                const bool redet = (phase == ${phase_replying});
+                const bool wartet = (phase == ${phase_idle});
+                if (t % 30 == 0) {
+                  const auto jetzt = id(ha_time).now();
+                  nacht = jetzt.is_valid() &&
+                          (jetzt.hour >= ${lumi_night_from} ||
+                           jetzt.hour < ${lumi_night_to});
+                }
+                t++;
+                if (phase != a_phase) {
+                  a_phase = phase;
+                  quirk = 0;
+                  look_at = t;
+                  if (phase == ${phase_listening}) id(mood_kind) = 0;
+                }
+                const int laune =
+                    (phase == ${phase_listening} || phase == ${phase_thinking})
+                        ? 0 : id(mood_kind);
+
+                // --- Schlafen ---
+                const bool schlaeft =
+                    rkind == 4 || (wartet && nacht && laune == 0);
+                static bool a_schlaeft = false;
+                if (schlaeft != a_schlaeft) {
+                  a_schlaeft = schlaeft;
+                  zeige(id(lumi_sleep), schlaeft);
+                }
+                if (schlaeft) return;
+
+                // --- Antennenlicht: im Leerlauf und stumm fast aus ---
+                const bool ruhe = wartet || phase == ${phase_muted};
+                // Auf dieser Seite gibt es nur einen Fehler: nicht verstanden.
+                // Rot, weil Gelb an der Antenne schon Nachdenken heisst.
+                const bool frage = (phase == ${phase_error});
+                const uint32_t licht =
+                    (phase == ${phase_listening}) ? (uint32_t) id(listening_color)
+                    : (phase == ${phase_thinking}) ? (uint32_t) ${color_thinking}
+                    : (redet || rkind == 2) ? (uint32_t) id(replying_color)
+                    : frage ? (uint32_t) ${color_error}
+                    : ruhe ? (uint32_t) ${color_lumi_light_idle}
+                    : (uint32_t) ${color_lumi_light};
+                static uint32_t a_licht = ${color_lumi_light_idle};
+                if (licht != a_licht) {
+                  a_licht = licht;
+                  lv_obj_set_style_bg_color(id(lumi_light), lv_color_hex(licht), LV_PART_MAIN);
+                  lv_obj_set_style_shadow_color(id(lumi_light), lv_color_hex(licht), LV_PART_MAIN);
+                  lv_obj_set_style_shadow_opa(id(lumi_light),
+                                              ruhe ? LV_OPA_TRANSP : LV_OPA_60,
+                                              LV_PART_MAIN);
+                }
+
+                // --- Ziele ---
+                float tl = 1.0f, tr = 1.0f;
+                bool froh = (rkind == 2), winkt = false;
+                Mund mund = M_LAECHELN;
+                float tmh = ${lumi_mouth_h};
+                int32_t mw = ${lumi_mouth_w};
+                if (t >= blink_at) {
+                  blink_at = t + 72 + wuerfel(97);
+                  blink_bis = t + 4;
+                }
+                if (phase == ${phase_thinking}) {
+                  tx = 24; ty = -12;
+                  mund = M_FLACH;
+                } else if (redet) {
+                  tx = 0; ty = 0;
+                  mund = M_OFFEN;
+                  if (t % 4 == 0) talk = 12 + wuerfel(32);
+                  tmh = talk;
+                } else if (wartet && laune == 0) {
+                  if (t >= look_at) {
+                    look_at = t + 50 + wuerfel(60);
+                    // jeder dritte Blick geht geradeaus
+                    if (wuerfel(3) == 0) { tx = 0; ty = 0; }
+                    else { tx = wuerfel(49) - 24; ty = wuerfel(17) - 8; }
+                  }
+                  if (t >= quirk_at) {
+                    // nie zweimal dieselbe hintereinander
+                    do { quirk = 1 + wuerfel(3); } while (quirk == quirk_alt);
+                    quirk_alt = quirk;
+                    quirk_ab = t;
+                    quirk_bis = t + (quirk == 1 ? 64 : (quirk == 2 ? 10 : 30));
+                    quirk_at = t + 150 + wuerfel(120);
+                  }
+                  if (t >= quirk_bis) quirk = 0;
+                  if (quirk == 1) { winkt = true; froh = true; tx = 0; ty = 0; }
+                  if (quirk == 2) tr = 0.09f;
+                  if (quirk == 3) { mund = M_OFFEN; mw = 45; tmh = 50; ty = -8; }
+                } else {
+                  tx = 0; ty = 0;
+                }
+                switch (laune) {
+                  case 1: froh = true; break;                       // happy
+                  case 2:                                           // laughing
+                    froh = true;
+                    if (!redet) { mund = M_OFFEN; tmh = (t / 6) % 2 ? 40 : 28; }
+                    break;
+                  case 3:                                           // surprised
+                    mw = 45; ty = -8;
+                    if (!redet) { mund = M_OFFEN; tmh = 50; }
+                    break;
+                  case 4:                                           // skeptical
+                    tr = 0.55f; tx = 14;
+                    if (!redet) mund = M_FLACH;
+                    break;
+                  case 5:                                           // tired
+                    tl = 0.4f; tr = 0.4f;
+                    if (!redet) mund = M_FLACH;
+                    break;
+                  case 6: if (t % 66 < 10) tr = 0.09f; break;       // winking
+                  case 7:                                           // sad
+                    tl = 0.7f; tr = 0.7f; ty = 7;
+                    if (!redet) mund = M_TRAURIG;
+                    break;
+                }
+                if (t < blink_bis) { tl = 0.09f; tr = 0.09f; }
+
+                // --- Einlauf ---
+                gx += (tx - gx) * 0.14f;
+                gy += (ty - gy) * 0.14f;
+                lidl += (tl - lidl) * 0.5f;
+                lidr += (tr - lidr) * 0.5f;
+                mh += (tmh - mh) * 0.45f;
+
+                // --- Winken: Arm wechselt alle acht Takte die Stellung ---
+                const int8_t arm = winkt ? 1 + ((t - quirk_ab) / 8) % 2 : 0;
+                static int8_t a_arm = 0;
+                if (arm != a_arm) {
+                  a_arm = arm;
+                  zeige(id(lumi_wave_1), arm == 1);
+                  zeige(id(lumi_wave_2), arm == 2);
+                }
+
+                // --- Augen ---
+                const int32_t px = lroundf(gx), py = lroundf(gy);
+                static int32_t a_px = 0, a_py = 0;
+                const bool pos_neu = px != a_px || py != a_py;
+                a_px = px; a_py = py;
+                static bool a_froh = false;
+                static bool a_frage = false;
+                const bool frage_neu = frage != a_frage;
+                if (frage_neu) {
+                  a_frage = frage;
+                  zeige(id(lumi_quest), frage);
+                }
+                if (froh != a_froh || frage_neu) {
+                  a_froh = froh;
+                  zeige(id(lumi_eye_l), !froh && !frage);
+                  zeige(id(lumi_eye_r), !froh && !frage);
+                  zeige(id(lumi_happy_l), froh && !frage);
+                  zeige(id(lumi_happy_r), froh && !frage);
+                }
+                lv_obj_t *const augen[2] = {id(lumi_eye_l), id(lumi_eye_r)};
+                lv_obj_t *const boegen[2] = {id(lumi_happy_l), id(lumi_happy_r)};
+                const int32_t hoehe[2] = {
+                    (int32_t) lroundf(${lumi_eye_h} * lidl),
+                    (int32_t) lroundf(${lumi_eye_h} * lidr)};
+                static int32_t a_hoehe[2] = {${lumi_eye_h}, ${lumi_eye_h}};
+                for (int i = 0; i < 2; i++) {
+                  const int32_t x = px + (i ? ${lumi_eye_dx} : -${lumi_eye_dx});
+                  if (pos_neu)
+                    lv_obj_align(boegen[i], LV_ALIGN_CENTER, x, py - ${lumi_happy_dy});
+                  if (!pos_neu && hoehe[i] == a_hoehe[i]) continue;
+                  a_hoehe[i] = hoehe[i];
+                  lv_obj_set_size(augen[i], ${lumi_eye_w}, hoehe[i]);
+                  lv_obj_align(augen[i], LV_ALIGN_CENTER, x, py - ${lumi_eye_dy});
+                }
+
+                // --- Mund ---
+                static Mund a_mund = M_LAECHELN;
+                const bool mund_neu = mund != a_mund;
+                const bool bogen = mund == M_LAECHELN || mund == M_TRAURIG;
+                if (mund_neu || frage_neu) {
+                  a_mund = mund;
+                  zeige(id(lumi_curve), bogen && !frage);
+                  zeige(id(lumi_mouth), !bogen && !frage);
+                  if (mund == M_TRAURIG)
+                    lv_arc_set_bg_angles(id(lumi_curve), 225, 315);
+                  else if (bogen)
+                    lv_arc_set_bg_angles(id(lumi_curve), 45, 135);
+                }
+                if (bogen) {
+                  if (mund_neu || pos_neu)
+                    lv_obj_align(id(lumi_curve), LV_ALIGN_CENTER, px,
+                                 py + (mund == M_TRAURIG ? ${lumi_frown_dy}
+                                                         : ${lumi_smile_dy}));
+                } else {
+                  const int32_t h = lroundf(mh);
+                  static int32_t a_h = 0, a_mw = 0;
+                  if (mund_neu || pos_neu || h != a_h || mw != a_mw) {
+                    a_h = h; a_mw = mw;
+                    lv_obj_set_size(id(lumi_mouth), mw, h);
+                    lv_obj_align(id(lumi_mouth), LV_ALIGN_CENTER, px,
+                                 py + ${lumi_mouth_dy});
+                  }
                 }

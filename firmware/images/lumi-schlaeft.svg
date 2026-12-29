@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6.5 -1 176 176" width="440" height="440">
+<!-- Schlafender Lumi (page_lumi) -->
+<defs>
+<linearGradient id="v2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0ff"/><stop offset="1" stop-color="#2388e8"/></linearGradient>
+</defs>
+<rect x="6.5" y="-1" width="176" height="176" fill="#000000"/>
+<rect x="58.00" y="132.00" width="26.00" height="20.00" rx="10.00" fill="#1766bd"/>
+<rect x="100.00" y="132.00" width="26.00" height="20.00" rx="10.00" fill="#1766bd"/>
+<path d="M40.00 98.00Q20.00 104.00 22.00 122.00" fill="none" stroke="#1766bd" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M144.00 98.00Q164.00 104.00 162.00 122.00" fill="none" stroke="#1766bd" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="rotate(6 92.00 130.00)">
+<rect x="27.00" y="72.00" width="18.00" height="36.00" rx="9.00" fill="#1766bd"/>
+<rect x="139.00" y="72.00" width="18.00" height="36.00" rx="9.00" fill="#1766bd"/>
+<rect x="34.00" y="42.00" width="116.00" height="96.00" rx="42.00" fill="url(#v2)"/>
+<rect x="58.00" y="49.00" width="42.00" height="6.00" rx="3.00" fill="#ffffff" fill-opacity="0.43"/>
+<rect x="45.00" y="60.00" width="94.00" height="62.00" rx="27.00" fill="#0b1220"/>
+<rect x="64.00" y="81.00" width="16.00" height="6.00" rx="3.00" fill="#7fd6ff"/>
+<rect x="104.00" y="81.00" width="16.00" height="6.00" rx="3.00" fill="#7fd6ff"/>
+<path d="M80.00 107.00Q92.00 112.00 104.00 107.00" fill="none" stroke="#7fd6ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M46.00 54.00L138.00 54.00L102.00 8.00Z" fill="#f0b429"/>
+<path d="M96.00 12.00L122.00 54.00L150.00 24.00Z" fill="#f0b429"/>
+<path d="M100.00 18.00Q142.00 8.00 156.00 42.00" fill="none" stroke="#f0b429" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="158.00" cy="51.00" r="11.00" fill="#fff4d6"/>
+<rect x="40.00" y="44.00" width="104.00" height="18.00" rx="9.00" fill="#fff4d6"/>
+</g>
+</svg>

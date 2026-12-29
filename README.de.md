@@ -87,7 +87,7 @@ Ich habe dieses Tool für meinen eigenen Gebrauch und meine Bedürfnisse mit Cla
 - Enthält die Antwort das Wort „Nacht" (z. B. das eigene „Gute Nacht"-Skript), erscheint auf der Gesicht-Seite statt des grünen Hakens eine Schlafmütze — sonst wie jede andere Bestätigung. **Diese Erkennung (das Wort „Nacht" ebenso wie die Bestätigungswörter „eingeschaltet"/„gestellt"/… und die Messwert-Einheiten „Grad"/„Prozent"/…) sucht ausschließlich nach deutschen Wörtern im Antworttext** — sie hängt an der Sprache der eigenen Assist-Pipeline, nicht an der Displaysprache der Entities. Läuft die Pipeline auf Englisch, bleibt es bei Messwerten und Bestätigungen beim Äqualizer, weil die englischen Antworttexte diese deutschen Wörter nicht enthalten.
 
 ### Standby-Seiten
-Fünf Ansichten, umschaltbar über eine Select-Entity oder per Wischen nach
+Sechs Ansichten, umschaltbar über eine Select-Entity oder per Wischen nach
 links/rechts auf dem Display (**Swipe Standby Pages**), wirkt sofort:
 
 - **Clock** — Uhrzeit mit Datum
@@ -95,14 +95,18 @@ links/rechts auf dem Display (**Swipe Standby Pages**), wirkt sofort:
 - **Face** — wartend umherblickende Augen, dreizehn zufällige Marotten
 - **Binary** — 24-Stunden-Zeit als HH MM SS, jede Ziffer als Punkte (von unten: 1, 2, 4, 8) und darunter als Dezimalziffer; weiß auf Schwarz, ungesetzte Punkte gedimmt, ohne Datum
 - **Segment** — 24-Stunden-Zeit als HH:MM mit weißen Siebensegmentziffern und festem Doppelpunkt auf Schwarz; ohne Datum und Sekunden
+- **Lumi** — Lumi als ganze Figur ohne Uhr: schaut umher, blinzelt, zwinkert, staunt und winkt; von 22 bis 6 Uhr schläft er mit Mütze
 
 Ist **Face** gewählt, übernimmt es auch Zuhören, Verarbeiten und Antworten
-(Augen richten sich auf, Mund bewegt sich, Farbwechsel je Phase); bei
+(Augen richten sich auf, Mund bewegt sich, Farbwechsel je Phase). **Lumi**
+macht das ebenso, die Farbe trägt dort das Licht an seiner Antenne; im
+Standby ist es fast aus. Hat er etwas nicht verstanden, leuchtet es rot und auf
+seinem Display steht ein Fragezeichen. Bei
 allen anderen Seiten bleibt es bei Mikrofon, Punkten und Balken.
 
 ### Timer
 - Ring am Bildschirmrand, sichtbar auf jeder Seite — im Standby tritt der Countdown an die Stelle der Uhr
-- Sticht die gewählte Standby-Seite aus, solange er läuft; während eines Sprachvorgangs bleibt es bei **Face**
+- Sticht die gewählte Standby-Seite aus, solange er läuft; während eines Sprachvorgangs bleibt es bei **Face** oder **Lumi**
 - Am Ende klingelt es fünf Sekunden lang und eine Glocke erscheint; Antippen beendet beides vorher
 - Abbrechen per Sprache ("Timer abbrechen") — kein Bedienelement am Gerät
 - Restzeit und Name des nächstfälligen Timers stehen auch als Text-Sensoren in Home Assistant, für Dashboards oder Automationen
@@ -277,9 +281,9 @@ Mikrofon um; bei ausgeschaltetem Display zuerst tippen.
 | Entity (Name in Home Assistant) | Wirkung |
 |---|---|
 | **Orientation** | Dreht das Bild in 90-Grad-Schritten (0/90/180/270), Touch-Koordinaten drehen mit. |
-| **Standby Page** | Clock, Dial oder Face. Läuft ein Timer, zeigt der Standby unabhängig davon den Countdown. |
+| **Standby Page** | Clock, Dial, Face, Binary, Segment oder Lumi. Läuft ein Timer, zeigt der Standby unabhängig davon den Countdown. |
 | **Display Language** | Sprache der Datumszeile auf der Clock-Standby-Seite (`English` oder `German`, Standard `English`). |
-| **Swipe Standby Pages** | Erlaubt Wischen nach links oder rechts auf einer sichtbaren Standby-Seite, um zwischen Clock, Dial und Face zu wechseln (Standard an). |
+| **Swipe Standby Pages** | Erlaubt Wischen nach links oder rechts auf einer sichtbaren Standby-Seite, um zwischen den Standby-Seiten zu wechseln (Standard an). |
 | **Swipe to Mute** | Wischen nach oben oder unten im sichtbaren Leerlauf oder Stummzustand schaltet **Microphone Muted** um (Standard an). |
 | **Standby Timeout** | Wie lange der Bildschirm nach der letzten Berührung anbleibt, bevor er ausgeht (Sekunden, 5–300). |
 | **Standby Brightness** | Helligkeit von Clock, Dial, wartendem Face sowie den Statusicons bei Stummschaltung/Verbindungsabbruch (Prozent, 10–100, Standard 80). |
@@ -398,7 +402,7 @@ dieselben wie bei `show_hint`.
 Stimmungen sind `happy` (fröhlich), `laughing` (lachend), `surprised`
 (überrascht), `skeptical` (skeptisch), `tired` (müde), `winking` (zwinkernd)
 und `sad` (traurig); `neutral` beendet eine vorzeitig. Zu sehen sind sie beim
-Sprechen und im Leerlauf, und nur mit **Face** als Standby-Seite. Beim
+Sprechen und im Leerlauf, und nur mit **Face** oder **Lumi** als Standby-Seite. Beim
 Sprechen bewegt sich der Mund weiter, dann tragen vor allem die Augen die
 Stimmung. Kommt sie, während Lumi nachdenkt, bleibt sie mindestens bis zum
 Ende der Antwort.

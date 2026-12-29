@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="137 48 40 90" width="112" height="252">
+<!-- Ausschnitt mit winkendem Arm, liegt deckungsgleich auf lumi-wach.svg -->
+<defs>
+<linearGradient id="v3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0ff"/><stop offset="1" stop-color="#2388e8"/></linearGradient>
+</defs>
+<rect x="137" y="48" width="40" height="90" fill="#000000"/>
+<rect x="58.00" y="132.00" width="26.00" height="20.00" rx="10.00" fill="#1766bd"/>
+<rect x="100.00" y="132.00" width="26.00" height="20.00" rx="10.00" fill="#1766bd"/>
+<path d="M40.00 98.00Q20.00 104.00 22.00 122.00" fill="none" stroke="#1766bd" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M144.00 96.00Q164.00 92.00 156.00 66.00" fill="none" stroke="#1766bd" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="156.00" cy="62.00" r="9.00" fill="#7fd0ff"/>
+<g transform="rotate(0 92.00 130.00)">
+<path d="M92.00 46.00Q92.00 32.00 92.00 24.00" fill="none" stroke="#1766bd" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="27.00" y="72.00" width="18.00" height="36.00" rx="9.00" fill="#1766bd"/>
+<rect x="139.00" y="72.00" width="18.00" height="36.00" rx="9.00" fill="#1766bd"/>
+<rect x="34.00" y="42.00" width="116.00" height="96.00" rx="42.00" fill="url(#v3)"/>
+<rect x="58.00" y="49.00" width="42.00" height="6.00" rx="3.00" fill="#ffffff" fill-opacity="0.43"/>
+<rect x="45.00" y="60.00" width="94.00" height="62.00" rx="27.00" fill="#0b1220"/>
+</g>
+</svg>

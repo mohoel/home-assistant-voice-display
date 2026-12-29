@@ -233,7 +233,8 @@ api:
     # Stimmung fuers Gesicht: happy, laughing, surprised, skeptical, tired,
     # winking, sad - und neutral, um sie vorzeitig zu beenden. Der Aufrufer
     # waehlt die Stimmung, das Aussehen bestimmt Lumi (packages/display/ui.yaml,
-    # Takt von page_face). Sichtbar nur mit "Face" als Standby-Seite.
+    # Takt von page_face). Sichtbar nur mit "Face" oder "Lumi" als
+    # Standby-Seite.
     - action: show_mood
       variables:
         mood: string
@@ -304,8 +305,8 @@ time:
       # Achtung: Es gibt einen Zweig je Standby-Seite, *die Zeit anzeigt*.
       # Sobald show_standby_page (ui.yaml) eine weitere schaltet, muss hier
       # einer dazukommen - sonst laeuft der Minutentakt auf ihr gar nicht.
-      # page_face braucht deshalb keinen: das Gesicht kennt keine Uhrzeit, und
-      # seine Bewegung haengt an einem eigenen interval in ui.yaml.
+      # page_face und page_lumi brauchen keinen: sie zeigen keine Uhrzeit, und
+      # ihre Bewegung haengt an einem eigenen interval in ui.yaml.
       - seconds: 0
         then:
           - if:

@@ -95,7 +95,7 @@ fun with Lumi!
 - If the reply contains the German word „Nacht" ("night", e.g. from your own "Gute Nacht"/"Good Night" script), a sleepy cap appears on the Face page instead of the green checkmark — otherwise treated like any other confirmation. **This detection (the word „Nacht" as well as the German confirmation words „eingeschaltet"/„gestellt"/… and the German measurement units „Grad"/„Prozent"/…) only matches German words in the reply text** — it depends on the language of your own Assist pipeline, not on the display language of the entities. If your pipeline runs in English, measured values and confirmations stay at the equalizer, because the English reply text doesn't contain these German words. Bringing this heuristic up to English replies is a separate, larger piece of work not covered by this release — see [Background](#background) if you want to help.
 
 ### Standby Pages
-Five views, switchable via a select entity or by swiping left/right on the
+Six views, switchable via a select entity or by swiping left/right on the
 display (**Swipe Standby Pages**), takes effect immediately:
 
 - **Clock** — time of day with date
@@ -103,14 +103,18 @@ display (**Swipe Standby Pages**), takes effect immediately:
 - **Face** — idly wandering eyes, thirteen random quirks
 - **Binary** — 24-hour HH MM SS, each digit encoded by dots (bottom to top: 1, 2, 4, 8), with decimal digits below; white on black, unset dots dimmed, no date
 - **Segment** — 24-hour HH:MM with white seven-segment digits and a steady colon on black; no date or seconds
+- **Lumi** — Lumi as a full figure without a clock: he looks around, blinks, winks, looks surprised, and waves; from 10 pm to 6 am he sleeps in a nightcap
 
 If **Face** is selected, it also takes over listening, processing, and
-replying (eyes focus, mouth moves, color changes per phase); with
+replying (eyes focus, mouth moves, color changes per phase). **Lumi** does
+the same, with the light on his antenna carrying the color; in standby it is
+almost off. If he did not understand, it turns red and his display shows a
+question mark. With
 all other pages it stays with the microphone, dots, and bars.
 
 ### Timer
 - Ring around the screen edge, visible on every page — in standby, the countdown takes the clock's place
-- Overrides the selected standby page while it runs; during a voice interaction it stays with **Face**
+- Overrides the selected standby page while it runs; during a voice interaction it stays with **Face** or **Lumi**
 - Rings for five seconds at the end and shows a bell; tapping stops both early
 - Cancel by voice ("Timer abbrechen" — "Cancel timer") — no control on the device itself
 - Remaining time and name of the next-due timer are also available as text sensors in Home Assistant, for dashboards or automations
@@ -280,9 +284,9 @@ or muted screen toggles the microphone; tap first if the screen is off.
 | Entity (name in Home Assistant) | Effect |
 |---|---|
 | **Orientation** | Rotates the image in 90-degree steps (0/90/180/270), touch coordinates rotate along with it. |
-| **Standby Page** | Clock, Dial, or Face. While a timer runs, standby shows the countdown regardless of this setting. |
+| **Standby Page** | Clock, Dial, Face, Binary, Segment, or Lumi. While a timer runs, standby shows the countdown regardless of this setting. |
 | **Display Language** | Language of the date line on the Clock standby page (`English` or `German`, default `English`). |
-| **Swipe Standby Pages** | Allows swiping left or right on an active standby view to cycle through Clock, Dial, and Face (default on). |
+| **Swipe Standby Pages** | Allows swiping left or right on an active standby view to cycle through the standby pages (default on). |
 | **Swipe to Mute** | Swiping up or down on the visible idle or muted screen toggles **Microphone Muted** (default on). |
 | **Standby Timeout** | How long the screen stays on after the last touch before it turns off (seconds, 5–300). |
 | **Standby Brightness** | Brightness of Clock, Dial, idle Face, and the muted/disconnected status icons (percent, 10–100, default 80). |
@@ -401,7 +405,7 @@ spoken messages. The icons are the same as for `show_hint`.
 
 Moods are `happy`, `laughing`, `surprised`, `skeptical`, `tired`, `winking`,
 and `sad`; `neutral` ends one early. They appear while Lumi speaks and when
-idle, and only if **Face** is selected as the standby page. While Lumi speaks,
+idle, and only if **Face** or **Lumi** is selected as the standby page. While Lumi speaks,
 the mouth keeps moving and mostly the eyes carry the mood. A mood sent while
 Lumi is thinking lasts at least until the end of the answer.
 
