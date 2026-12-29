@@ -169,18 +169,61 @@ nothing to solder.
 > [issue #39](https://github.com/lumi-family/lumi-voice/issues/39).
 > Other boards run the same firmware without this problem.
 
-**Enclosure (optional):** a one-piece, 3D-printed enclosure that takes an
-ordinary USB-C cable from below. The plug can be up to about 20 mm wide,
-11.5 mm thick and 32 mm long. There are two versions, and their parts can't
-be mixed:
+#### Enclosure (optional)
 
-| Board | File | Part | Size (mm) |
-|---|---|---|---|
-| with the black case (Ø 51 mm) | [`lumi-enclosure.stl`](stl/lumi-enclosure.stl) | Enclosure | 57 × 100 × 38 |
-| | [`lumi-enclosure-latch.stl`](stl/lumi-enclosure-latch.stl) | Speaker latch | 23 × 10 × 9 |
-| without the case | [`lumi-enclosure-no-case-test-ring.stl`](stl/lumi-enclosure-no-case-test-ring.stl) | Test ring, print this first | 53 × 53 × 13 |
-| | [`lumi-enclosure-no-case.stl`](stl/lumi-enclosure-no-case.stl) | Enclosure | 55 × 98 × 38 |
-| | [`lumi-enclosure-no-case-latch.stl`](stl/lumi-enclosure-no-case-latch.stl) | Speaker latch | 23 × 10 × 11 |
+<p align="center">
+<img src="stl/images/lumi-enclosure.png" alt="Illustration of the enclosure from the front with Lumi's face and from the back with the speaker holes and cable opening" width="420">
+</p>
+
+A one-piece, 3D-printed enclosure that takes an ordinary USB-C cable from
+below. The plug can be up to about 20 mm wide, 11.5 mm thick and 32 mm long.
+
+There are two versions, depending on whether your board came in a black case.
+Their parts can't be mixed.
+
+**Your board has the black case (Ø 51 mm)**
+
+<table>
+<tr>
+<td align="center" valign="top" width="283">
+<a href="stl/lumi-enclosure.stl"><img src="stl/images/part-enclosure.png" alt="Enclosure" width="200"></a>
+<br><b>Enclosure</b>
+<br>57 × 100 × 38 mm
+<br><a href="stl/lumi-enclosure.stl">3D view</a> · <a href="https://github.com/lumi-family/lumi-voice/raw/main/stl/lumi-enclosure.stl">Download</a>
+</td>
+<td align="center" valign="top" width="283">
+<a href="stl/lumi-enclosure-latch.stl"><img src="stl/images/part-latch.png" alt="Speaker latch" width="200"></a>
+<br><b>Speaker latch</b>
+<br>23 × 10 × 9 mm
+<br><a href="stl/lumi-enclosure-latch.stl">3D view</a> · <a href="https://github.com/lumi-family/lumi-voice/raw/main/stl/lumi-enclosure-latch.stl">Download</a>
+</td>
+</tr>
+</table>
+
+**Your board has no case**
+
+<table>
+<tr>
+<td align="center" valign="top" width="283">
+<a href="stl/lumi-enclosure-no-case-test-ring.stl"><img src="stl/images/part-no-case-test-ring.png" alt="Test ring" width="200"></a>
+<br><b>Test ring</b>
+<br><i>Print this first</i><br>53 × 53 × 13 mm
+<br><a href="stl/lumi-enclosure-no-case-test-ring.stl">3D view</a> · <a href="https://github.com/lumi-family/lumi-voice/raw/main/stl/lumi-enclosure-no-case-test-ring.stl">Download</a>
+</td>
+<td align="center" valign="top" width="283">
+<a href="stl/lumi-enclosure-no-case.stl"><img src="stl/images/part-no-case-enclosure.png" alt="Enclosure" width="200"></a>
+<br><b>Enclosure</b>
+<br>55 × 98 × 38 mm
+<br><a href="stl/lumi-enclosure-no-case.stl">3D view</a> · <a href="https://github.com/lumi-family/lumi-voice/raw/main/stl/lumi-enclosure-no-case.stl">Download</a>
+</td>
+<td align="center" valign="top" width="283">
+<a href="stl/lumi-enclosure-no-case-latch.stl"><img src="stl/images/part-no-case-latch.png" alt="Speaker latch" width="200"></a>
+<br><b>Speaker latch</b>
+<br>23 × 10 × 11 mm
+<br><a href="stl/lumi-enclosure-no-case-latch.stl">3D view</a> · <a href="https://github.com/lumi-family/lumi-voice/raw/main/stl/lumi-enclosure-no-case-latch.stl">Download</a>
+</td>
+</tr>
+</table>
 
 #### Assembling the Enclosure
 

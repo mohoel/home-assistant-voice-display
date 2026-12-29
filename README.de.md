@@ -162,18 +162,62 @@ wird nichts.
 > untersucht. Andere Boards laufen mit derselben Firmware ohne dieses
 > Problem.
 
-**Gehäuse (optional):** ein einteiliges Gehäuse zum 3D-Drucken, in das
-ein gewöhnliches USB-C-Kabel von unten passt. Der Stecker darf etwa 20 mm
-breit, 11,5 mm dick und 32 mm lang sein. Es gibt zwei Versionen, die Teile
-lassen sich nicht mischen:
+#### Gehäuse (optional)
 
-| Board | Datei | Teil | Größe (mm) |
-|---|---|---|---|
-| mit schwarzem Case (Ø 51 mm) | [`lumi-enclosure.stl`](stl/lumi-enclosure.stl) | Gehäuse | 57 × 100 × 38 |
-| | [`lumi-enclosure-latch.stl`](stl/lumi-enclosure-latch.stl) | Riegel für den Lautsprecher | 23 × 10 × 9 |
-| ohne Case | [`lumi-enclosure-no-case-test-ring.stl`](stl/lumi-enclosure-no-case-test-ring.stl) | Prüfring, zuerst drucken | 53 × 53 × 13 |
-| | [`lumi-enclosure-no-case.stl`](stl/lumi-enclosure-no-case.stl) | Gehäuse | 55 × 98 × 38 |
-| | [`lumi-enclosure-no-case-latch.stl`](stl/lumi-enclosure-no-case-latch.stl) | Riegel für den Lautsprecher | 23 × 10 × 11 |
+<p align="center">
+<img src="stl/images/lumi-enclosure.png" alt="Darstellung des Gehäuses von vorn mit Lumis Gesicht und von hinten mit Schalllöchern und Kabelöffnung" width="420">
+</p>
+
+Ein Gehäuse aus einem Stück für den 3D-Drucker. Ein gewöhnliches USB-C-Kabel
+kommt von unten hinein, der Stecker darf bis etwa 20 mm breit, 11,5 mm dick und
+32 mm lang sein.
+
+Es gibt zwei Fassungen, je nachdem, ob dein Board in einem schwarzen Case
+steckt. Ihre Teile lassen sich nicht mischen.
+
+**Dein Board hat das schwarze Case (Ø 51 mm)**
+
+<table>
+<tr>
+<td align="center" valign="top" width="283">
+<a href="stl/lumi-enclosure.stl"><img src="stl/images/part-enclosure.png" alt="Gehäuse" width="200"></a>
+<br><b>Gehäuse</b>
+<br>57 × 100 × 38 mm
+<br><a href="stl/lumi-enclosure.stl">3D-Ansicht</a> · <a href="https://github.com/lumi-family/lumi-voice/raw/main/stl/lumi-enclosure.stl">Herunterladen</a>
+</td>
+<td align="center" valign="top" width="283">
+<a href="stl/lumi-enclosure-latch.stl"><img src="stl/images/part-latch.png" alt="Riegel für den Lautsprecher" width="200"></a>
+<br><b>Riegel für den Lautsprecher</b>
+<br>23 × 10 × 9 mm
+<br><a href="stl/lumi-enclosure-latch.stl">3D-Ansicht</a> · <a href="https://github.com/lumi-family/lumi-voice/raw/main/stl/lumi-enclosure-latch.stl">Herunterladen</a>
+</td>
+</tr>
+</table>
+
+**Dein Board hat kein Case**
+
+<table>
+<tr>
+<td align="center" valign="top" width="283">
+<a href="stl/lumi-enclosure-no-case-test-ring.stl"><img src="stl/images/part-no-case-test-ring.png" alt="Prüfring" width="200"></a>
+<br><b>Prüfring</b>
+<br><i>Zuerst drucken</i><br>53 × 53 × 13 mm
+<br><a href="stl/lumi-enclosure-no-case-test-ring.stl">3D-Ansicht</a> · <a href="https://github.com/lumi-family/lumi-voice/raw/main/stl/lumi-enclosure-no-case-test-ring.stl">Herunterladen</a>
+</td>
+<td align="center" valign="top" width="283">
+<a href="stl/lumi-enclosure-no-case.stl"><img src="stl/images/part-no-case-enclosure.png" alt="Gehäuse" width="200"></a>
+<br><b>Gehäuse</b>
+<br>55 × 98 × 38 mm
+<br><a href="stl/lumi-enclosure-no-case.stl">3D-Ansicht</a> · <a href="https://github.com/lumi-family/lumi-voice/raw/main/stl/lumi-enclosure-no-case.stl">Herunterladen</a>
+</td>
+<td align="center" valign="top" width="283">
+<a href="stl/lumi-enclosure-no-case-latch.stl"><img src="stl/images/part-no-case-latch.png" alt="Riegel für den Lautsprecher" width="200"></a>
+<br><b>Riegel für den Lautsprecher</b>
+<br>23 × 10 × 11 mm
+<br><a href="stl/lumi-enclosure-no-case-latch.stl">3D-Ansicht</a> · <a href="https://github.com/lumi-family/lumi-voice/raw/main/stl/lumi-enclosure-no-case-latch.stl">Herunterladen</a>
+</td>
+</tr>
+</table>
 
 #### Gehäuse zusammenbauen
 
