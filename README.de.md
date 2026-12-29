@@ -121,6 +121,8 @@ Dann zeigt er, was dir gefällt. Du wechselst mit einem Wisch.
 
 Nach kurzer Zeit ohne Berührung geht das Display ganz aus. Nachts leuchtet also nichts.
 
+<a name="hinweis-bei-ereignis"></a>
+
 ## Frag ihn doch mal
 
 | Du sagst | Dafür brauchst du |
@@ -172,6 +174,8 @@ ist fertig, ein Fenster steht offen. Dafür gibt es
 
 Updates bietet dir danach Home Assistant an. Alles Weitere, auch zur Sicherheit im
 Heimnetz und zur Beta, steht in der [Einrichtung](guide/setup.de.md).
+
+<a name="gehäuse-zusammenbauen"></a>
 
 ## Ein Zuhause für Lumi
 

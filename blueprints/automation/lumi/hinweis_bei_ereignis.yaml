@@ -10,7 +10,7 @@ blueprint:
     (Aktions-Editor öffnen, nach dem kompilierten Gerätenamen suchen, z. B.
     „lumi_a0d0a8") und dort Icon, Text und Anzeigedauer eintragen. Welche
     `mdi:`-Icons eingebettet sind, steht in der
-    [Lumi-Doku](https://github.com/lumi-family/lumi-voice#hinweis-bei-ereignis).
+    [Lumi-Doku](https://github.com/lumi-family/lumi-voice/blob/main/guide/blueprints.de.md#hinweis-bei-ereignis).
   domain: automation
   source_url: https://github.com/lumi-family/lumi-voice/blob/main/blueprints/automation/lumi/hinweis_bei_ereignis.yaml
   homeassistant:
