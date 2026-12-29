@@ -129,7 +129,7 @@ Nach kurzer Zeit ohne Berührung geht das Display ganz aus. Nachts leuchtet also
 | „Stell einen Pizza-Timer auf zehn Minuten“ | nichts weiter |
 | „Wie wird das Wetter morgen um 14 Uhr?“ | [Wetter auf Nachfrage](guide/blueprints.de.md#wetter-auf-nachfrage-lokal) |
 | „Spiele das Album Mensch in der Küche“ | [Musik abspielen](guide/blueprints.de.md#musik-abspielen-lokal) |
-| „Wo ist mein braunes Filament?“ | [PixxelVoice](guide/blueprints.de.md#pixxelvoice-filament-erfragen-lokal) |
+| „Wo ist mein braunes Filament?“ | [PixxelSpool](https://github.com/pixxelhoff/PixxelSpool), so [richtest du es ein](guide/blueprints.de.md#pixxelvoice-filament-erfragen-lokal) |
 | „Mach das Licht in fünf Minuten aus“ | [Verzögerte Aktionen](guide/blueprints.de.md#verzögerte-aktionen-nicht-lokal) und ein KI-Modell |
 
 Lumi meldet sich auch von selbst, wenn du möchtest: Es klingelt, die Waschmaschine
