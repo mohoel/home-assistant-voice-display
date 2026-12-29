@@ -379,7 +379,7 @@ swipe_min_distance: "60"
 # Jede Geraetedatei setzt `variant` selbst; daran haengt, dass sich jede
 # Variante nur ihre eigene Firmware holt. Bewusst nicht ${name}: den darf man
 # beim lokalen Bauen frei waehlen.
-update_manifest_url: "https://mohoel.github.io/home-assistant-voice-display/firmware/${variant}/ota-manifest.json"
+update_manifest_url: "https://lumi-family.github.io/lumi-voice/firmware/${variant}/ota-manifest.json"
 # Default von update: http_request waere ohnehin 6h - hier trotzdem explizit
 # als Erweiterungspunkt, falls das mal haeufiger geprueft werden soll.
 update_check_interval: 6h

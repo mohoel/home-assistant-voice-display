@@ -13,11 +13,11 @@
 # Die Substitutions hier gewinnen gegen die gleichnamigen aus lumi.yaml.
 
 substitutions:
-  update_manifest_url: "https://mohoel.github.io/home-assistant-voice-display/beta/lumi/ota-manifest.json"
+  update_manifest_url: "https://lumi-family.github.io/lumi-voice/beta/lumi/ota-manifest.json"
   channel_button_name: "Install Stable Version"
   channel_button_icon: mdi:backup-restore
   channel_button_hidden: "false"
-  channel_target_url: "https://mohoel.github.io/home-assistant-voice-display/firmware/lumi/"
+  channel_target_url: "https://lumi-family.github.io/lumi-voice/firmware/lumi/"
 
 packages:
   lumi: !include lumi.yaml
