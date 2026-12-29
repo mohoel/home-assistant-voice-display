@@ -135,23 +135,24 @@ stays intact, because it was never part of the firmware image.
 
 ## Variants
 
-The [flashing page](https://lumi-family.github.io/lumi-voice/) asks a few questions and
-then shows the parts, the wiring, and the matching firmware.
+Lumi Voice comes in three variants. Voice control, timers, and updates work
+the same in all of them.
 
-| Variant | Hardware | Firmware |
+| Variant | What you get | What you need |
 |---|---|---|
-| [With display](https://lumi-family.github.io/lumi-voice/#lumi) | Waveshare ESP32-S3-Touch-AMOLED-1.75 | `lumi` |
-| [Without display](https://lumi-family.github.io/lumi-voice/#lumi-devkit) | ESP32-S3-DevKitC-1 N16R8, INMP441, MAX98357A, LED ring | `lumi-devkit` |
-| [Without display, with presence sensor](https://lumi-family.github.io/lumi-voice/#lumi-radar) | as without display, plus LD2410C | `lumi-radar` |
+| [**With display**](https://lumi-family.github.io/lumi-voice/#lumi) | Lumi's face, a clock, and timers on a round touchscreen | A ready-made Waveshare board with display, microphone, and speaker |
+| [**Without display**](https://lumi-family.github.io/lumi-voice/#lumi-devkit) | An LED ring shows what Lumi is doing and doubles as a lamp | An ESP32-S3 board, a microphone, an amplifier with speaker, and an LED ring |
+| [**Without display, with presence sensor**](https://lumi-family.github.io/lumi-voice/#lumi-radar) | The same, and Home Assistant also knows whether someone is in the room | The same parts plus a radar module |
 
-Without a display, an LED ring shows the phases: it breathes blue while
-listening, circles orange while processing and green while replying. In Home
-Assistant, the same ring is also an ordinary RGB lamp (**LED Ring**). Voice
-control, timers, and updates work the same in all variants. Everything in
-this README about the display, touch, and standby pages applies only to
-the variant with a display.
+The [flashing page](https://lumi-family.github.io/lumi-voice/) asks a few questions and then shows
+the exact parts, the wiring, and the matching firmware.
 
-The presence sensor appears in Home Assistant as an occupancy sensor. Its
+**The LED ring** breathes blue while listening, circles orange while
+processing and green while replying. In Home Assistant, it is also an ordinary
+RGB lamp (**LED Ring**). Everything in this README about the display, touch,
+and standby pages applies only to the variant with a display.
+
+**The presence sensor** appears in Home Assistant as an occupancy sensor. Its
 range and sensitivity are set there as well (**Radar Max Move Distance
 Gate**, **Radar Max Still Distance Gate**, and the thresholds per gate).
 
@@ -173,18 +174,61 @@ nothing to solder.
 > [issue #39](https://github.com/lumi-family/lumi-voice/issues/39).
 > Other boards run the same firmware without this problem.
 
-**Enclosure (optional):** a one-piece, 3D-printed enclosure that takes an
-ordinary USB-C cable from below. The plug can be up to about 20 mm wide,
-11.5 mm thick and 32 mm long. There are two versions, and their parts can't
-be mixed:
+#### Enclosure (optional)
 
-| Board | File | Part | Size (mm) |
-|---|---|---|---|
-| with the black case (Ø 51 mm) | [`lumi-enclosure.stl`](stl/lumi-enclosure.stl) | Enclosure | 57 × 100 × 38 |
-| | [`lumi-enclosure-latch.stl`](stl/lumi-enclosure-latch.stl) | Speaker latch | 23 × 10 × 9 |
-| without the case | [`lumi-enclosure-no-case-test-ring.stl`](stl/lumi-enclosure-no-case-test-ring.stl) | Test ring, print this first | 53 × 53 × 13 |
-| | [`lumi-enclosure-no-case.stl`](stl/lumi-enclosure-no-case.stl) | Enclosure | 55 × 98 × 38 |
-| | [`lumi-enclosure-no-case-latch.stl`](stl/lumi-enclosure-no-case-latch.stl) | Speaker latch | 23 × 10 × 11 |
+<p align="center">
+<img src="stl/images/lumi-enclosure.png" alt="Illustration of the enclosure from the front with Lumi's face and from the back with the speaker holes and cable opening" width="420">
+</p>
+
+A one-piece, 3D-printed enclosure that takes an ordinary USB-C cable from
+below. The plug can be up to about 20 mm wide, 11.5 mm thick and 32 mm long.
+
+There are two versions, depending on whether your board came in a black case.
+Their parts can't be mixed.
+
+**Your board has the black case (Ø 51 mm)**
+
+<table>
+<tr>
+<td align="center" valign="top" width="283">
+<a href="stl/lumi-enclosure.stl"><img src="stl/images/part-enclosure.png" alt="Enclosure" width="200"></a>
+<br><b>Enclosure</b>
+<br>57 × 100 × 38 mm
+<br><a href="stl/lumi-enclosure.stl">3D view</a> · <a href="https://github.com/lumi-family/lumi-voice/raw/main/stl/lumi-enclosure.stl">Download</a>
+</td>
+<td align="center" valign="top" width="283">
+<a href="stl/lumi-enclosure-latch.stl"><img src="stl/images/part-latch.png" alt="Speaker latch" width="200"></a>
+<br><b>Speaker latch</b>
+<br>23 × 10 × 9 mm
+<br><a href="stl/lumi-enclosure-latch.stl">3D view</a> · <a href="https://github.com/lumi-family/lumi-voice/raw/main/stl/lumi-enclosure-latch.stl">Download</a>
+</td>
+</tr>
+</table>
+
+**Your board has no case**
+
+<table>
+<tr>
+<td align="center" valign="top" width="283">
+<a href="stl/lumi-enclosure-no-case-test-ring.stl"><img src="stl/images/part-no-case-test-ring.png" alt="Test ring" width="200"></a>
+<br><b>Test ring</b>
+<br><i>Print this first</i><br>53 × 53 × 13 mm
+<br><a href="stl/lumi-enclosure-no-case-test-ring.stl">3D view</a> · <a href="https://github.com/lumi-family/lumi-voice/raw/main/stl/lumi-enclosure-no-case-test-ring.stl">Download</a>
+</td>
+<td align="center" valign="top" width="283">
+<a href="stl/lumi-enclosure-no-case.stl"><img src="stl/images/part-no-case-enclosure.png" alt="Enclosure" width="200"></a>
+<br><b>Enclosure</b>
+<br>55 × 98 × 38 mm
+<br><a href="stl/lumi-enclosure-no-case.stl">3D view</a> · <a href="https://github.com/lumi-family/lumi-voice/raw/main/stl/lumi-enclosure-no-case.stl">Download</a>
+</td>
+<td align="center" valign="top" width="283">
+<a href="stl/lumi-enclosure-no-case-latch.stl"><img src="stl/images/part-no-case-latch.png" alt="Speaker latch" width="200"></a>
+<br><b>Speaker latch</b>
+<br>23 × 10 × 11 mm
+<br><a href="stl/lumi-enclosure-no-case-latch.stl">3D view</a> · <a href="https://github.com/lumi-family/lumi-voice/raw/main/stl/lumi-enclosure-no-case-latch.stl">Download</a>
+</td>
+</tr>
+</table>
 
 #### Assembling the Enclosure
 

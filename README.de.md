@@ -127,23 +127,24 @@ WLAN bleibt dabei erhalten, weil es nie Teil des Firmware-Images war.
 
 ## Varianten
 
-Die [Flash-Seite](https://lumi-family.github.io/lumi-voice/) stellt ein paar Fragen und
-zeigt danach Teile, Verkabelung und die passende Firmware.
+Lumi Voice gibt es in drei Varianten. Sprachsteuerung, Timer und Updates
+funktionieren in allen gleich.
 
-| Variante | Hardware | Firmware |
+| Variante | Das bekommst du | Das brauchst du |
 |---|---|---|
-| [Mit Display](https://lumi-family.github.io/lumi-voice/#lumi) | Waveshare ESP32-S3-Touch-AMOLED-1.75 | `lumi` |
-| [Ohne Display](https://lumi-family.github.io/lumi-voice/#lumi-devkit) | ESP32-S3-DevKitC-1 N16R8, INMP441, MAX98357A, LED-Ring | `lumi-devkit` |
-| [Ohne Display, mit Präsenzmelder](https://lumi-family.github.io/lumi-voice/#lumi-radar) | wie ohne Display, dazu LD2410C | `lumi-radar` |
+| [**Mit Display**](https://lumi-family.github.io/lumi-voice/#lumi) | Lumis Gesicht, Uhr und Timer auf einem runden Touchscreen | Ein fertiges Waveshare-Board mit Display, Mikrofon und Lautsprecher |
+| [**Ohne Display**](https://lumi-family.github.io/lumi-voice/#lumi-devkit) | Ein LED-Ring zeigt, was Lumi gerade tut, und dient nebenbei als Lampe | Ein ESP32-S3-Board, Mikrofon, Verstärker mit Lautsprecher und LED-Ring |
+| [**Ohne Display, mit Präsenzmelder**](https://lumi-family.github.io/lumi-voice/#lumi-radar) | Dasselbe, und Home Assistant weiß zusätzlich, ob jemand im Raum ist | Dieselben Teile und ein Radarmodul |
 
-Ohne Display zeigt ein LED-Ring die Phasen: Beim Zuhören atmet er blau, beim
-Verarbeiten läuft er orange um, bei der Antwort grün. In Home Assistant ist
-derselbe Ring außerdem eine gewöhnliche RGB-Lampe (**LED Ring**).
-Sprachsteuerung, Timer und Updates funktionieren in allen Varianten gleich.
-Was in diesem README zu Display, Touch und Standby-Seiten steht, gilt nur für
-die Variante mit Display.
+Die [Flash-Seite](https://lumi-family.github.io/lumi-voice/) stellt ein paar Fragen und zeigt
+danach die genauen Teile, die Verkabelung und die passende Firmware.
 
-Der Präsenzmelder erscheint in Home Assistant als Belegungssensor.
+**Der LED-Ring** atmet beim Zuhören blau, läuft beim Verarbeiten orange um und
+bei der Antwort grün. In Home Assistant ist er außerdem eine gewöhnliche
+RGB-Lampe (**LED Ring**). Was in diesem README zu Display, Touch und
+Standby-Seiten steht, gilt nur für die Variante mit Display.
+
+**Der Präsenzmelder** erscheint in Home Assistant als Belegungssensor.
 Reichweite und Empfindlichkeit stellst du ebenfalls dort ein (**Radar Max Move
 Distance Gate**, **Radar Max Still Distance Gate** und die Schwellen je Gate).
 
@@ -166,18 +167,62 @@ wird nichts.
 > untersucht. Andere Boards laufen mit derselben Firmware ohne dieses
 > Problem.
 
-**Gehäuse (optional):** ein einteiliges Gehäuse zum 3D-Drucken, in das
-ein gewöhnliches USB-C-Kabel von unten passt. Der Stecker darf etwa 20 mm
-breit, 11,5 mm dick und 32 mm lang sein. Es gibt zwei Versionen, die Teile
-lassen sich nicht mischen:
+#### Gehäuse (optional)
 
-| Board | Datei | Teil | Größe (mm) |
-|---|---|---|---|
-| mit schwarzem Case (Ø 51 mm) | [`lumi-enclosure.stl`](stl/lumi-enclosure.stl) | Gehäuse | 57 × 100 × 38 |
-| | [`lumi-enclosure-latch.stl`](stl/lumi-enclosure-latch.stl) | Riegel für den Lautsprecher | 23 × 10 × 9 |
-| ohne Case | [`lumi-enclosure-no-case-test-ring.stl`](stl/lumi-enclosure-no-case-test-ring.stl) | Prüfring, zuerst drucken | 53 × 53 × 13 |
-| | [`lumi-enclosure-no-case.stl`](stl/lumi-enclosure-no-case.stl) | Gehäuse | 55 × 98 × 38 |
-| | [`lumi-enclosure-no-case-latch.stl`](stl/lumi-enclosure-no-case-latch.stl) | Riegel für den Lautsprecher | 23 × 10 × 11 |
+<p align="center">
+<img src="stl/images/lumi-enclosure.png" alt="Darstellung des Gehäuses von vorn mit Lumis Gesicht und von hinten mit Schalllöchern und Kabelöffnung" width="420">
+</p>
+
+Ein Gehäuse aus einem Stück für den 3D-Drucker. Ein gewöhnliches USB-C-Kabel
+kommt von unten hinein, der Stecker darf bis etwa 20 mm breit, 11,5 mm dick und
+32 mm lang sein.
+
+Es gibt zwei Fassungen, je nachdem, ob dein Board in einem schwarzen Case
+steckt. Ihre Teile lassen sich nicht mischen.
+
+**Dein Board hat das schwarze Case (Ø 51 mm)**
+
+<table>
+<tr>
+<td align="center" valign="top" width="283">
+<a href="stl/lumi-enclosure.stl"><img src="stl/images/part-enclosure.png" alt="Gehäuse" width="200"></a>
+<br><b>Gehäuse</b>
+<br>57 × 100 × 38 mm
+<br><a href="stl/lumi-enclosure.stl">3D-Ansicht</a> · <a href="https://github.com/lumi-family/lumi-voice/raw/main/stl/lumi-enclosure.stl">Herunterladen</a>
+</td>
+<td align="center" valign="top" width="283">
+<a href="stl/lumi-enclosure-latch.stl"><img src="stl/images/part-latch.png" alt="Riegel für den Lautsprecher" width="200"></a>
+<br><b>Riegel für den Lautsprecher</b>
+<br>23 × 10 × 9 mm
+<br><a href="stl/lumi-enclosure-latch.stl">3D-Ansicht</a> · <a href="https://github.com/lumi-family/lumi-voice/raw/main/stl/lumi-enclosure-latch.stl">Herunterladen</a>
+</td>
+</tr>
+</table>
+
+**Dein Board hat kein Case**
+
+<table>
+<tr>
+<td align="center" valign="top" width="283">
+<a href="stl/lumi-enclosure-no-case-test-ring.stl"><img src="stl/images/part-no-case-test-ring.png" alt="Prüfring" width="200"></a>
+<br><b>Prüfring</b>
+<br><i>Zuerst drucken</i><br>53 × 53 × 13 mm
+<br><a href="stl/lumi-enclosure-no-case-test-ring.stl">3D-Ansicht</a> · <a href="https://github.com/lumi-family/lumi-voice/raw/main/stl/lumi-enclosure-no-case-test-ring.stl">Herunterladen</a>
+</td>
+<td align="center" valign="top" width="283">
+<a href="stl/lumi-enclosure-no-case.stl"><img src="stl/images/part-no-case-enclosure.png" alt="Gehäuse" width="200"></a>
+<br><b>Gehäuse</b>
+<br>55 × 98 × 38 mm
+<br><a href="stl/lumi-enclosure-no-case.stl">3D-Ansicht</a> · <a href="https://github.com/lumi-family/lumi-voice/raw/main/stl/lumi-enclosure-no-case.stl">Herunterladen</a>
+</td>
+<td align="center" valign="top" width="283">
+<a href="stl/lumi-enclosure-no-case-latch.stl"><img src="stl/images/part-no-case-latch.png" alt="Riegel für den Lautsprecher" width="200"></a>
+<br><b>Riegel für den Lautsprecher</b>
+<br>23 × 10 × 11 mm
+<br><a href="stl/lumi-enclosure-no-case-latch.stl">3D-Ansicht</a> · <a href="https://github.com/lumi-family/lumi-voice/raw/main/stl/lumi-enclosure-no-case-latch.stl">Herunterladen</a>
+</td>
+</tr>
+</table>
 
 #### Gehäuse zusammenbauen
 
