@@ -137,23 +137,22 @@ stays intact, because it was never part of the firmware image.
 The [flashing page](https://mohoel.github.io/home-assistant-voice-display/) asks a few questions and
 then shows the parts, the wiring, and the matching firmware.
 
-| Variant | Hardware | Display | Presence sensor |
-|---|---|---|---|
-| [`lumi`](https://mohoel.github.io/home-assistant-voice-display/#lumi) | Waveshare ESP32-S3-Touch-AMOLED-1.75 | yes | – |
-| [`lumi-devkit`](https://mohoel.github.io/home-assistant-voice-display/#lumi-devkit) | ESP32-S3-DevKitC-1 N16R8, INMP441, MAX98357A, LED ring | – | – |
-| [`lumi-radar`](https://mohoel.github.io/home-assistant-voice-display/#lumi-radar) | like `lumi-devkit`, plus LD2410C | – | yes |
+| Variant | Hardware | Firmware |
+|---|---|---|
+| [With display](https://mohoel.github.io/home-assistant-voice-display/#lumi) | Waveshare ESP32-S3-Touch-AMOLED-1.75 | `lumi` |
+| [Without display](https://mohoel.github.io/home-assistant-voice-display/#lumi-devkit) | ESP32-S3-DevKitC-1 N16R8, INMP441, MAX98357A, LED ring | `lumi-devkit` |
+| [Without display, with presence sensor](https://mohoel.github.io/home-assistant-voice-display/#lumi-radar) | as without display, plus LD2410C | `lumi-radar` |
 
 Without a display, an LED ring shows the phases: it breathes blue while
 listening, circles orange while processing and green while replying. In Home
 Assistant, the same ring is also an ordinary RGB lamp (**LED Ring**). Voice
 control, timers, and updates work the same in all variants. Everything in
 this README about the display, touch, and standby pages applies only to
-`lumi`.
+the variant with a display.
 
-With `lumi-radar`, the presence sensor appears in Home Assistant as an
-occupancy sensor. Its range and sensitivity are set there as well (**Radar
-Max Move Distance Gate**, **Radar Max Still Distance Gate**, and the
-thresholds per gate).
+The presence sensor appears in Home Assistant as an occupancy sensor. Its
+range and sensitivity are set there as well (**Radar Max Move Distance
+Gate**, **Radar Max Still Distance Gate**, and the thresholds per gate).
 
 ## Setup
 
@@ -226,7 +225,7 @@ release **BOOT** (download mode).
 
 ### 2. Add to Home Assistant
 
-The device announces itself via mDNS under the name of its variant (such as
+The device announces itself via mDNS under the name of its firmware (such as
 `lumi`) and shows up under
 *Settings → Devices & Services* as an ESPHome device. When adding it, Home
 Assistant asks for an encryption key — a fixed, non-secret placeholder

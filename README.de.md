@@ -129,23 +129,22 @@ WLAN bleibt dabei erhalten, weil es nie Teil des Firmware-Images war.
 Die [Flash-Seite](https://mohoel.github.io/home-assistant-voice-display/) stellt ein paar Fragen und
 zeigt danach Teile, Verkabelung und die passende Firmware.
 
-| Variante | Hardware | Display | Präsenzmelder |
-|---|---|---|---|
-| [`lumi`](https://mohoel.github.io/home-assistant-voice-display/#lumi) | Waveshare ESP32-S3-Touch-AMOLED-1.75 | ja | – |
-| [`lumi-devkit`](https://mohoel.github.io/home-assistant-voice-display/#lumi-devkit) | ESP32-S3-DevKitC-1 N16R8, INMP441, MAX98357A, LED-Ring | – | – |
-| [`lumi-radar`](https://mohoel.github.io/home-assistant-voice-display/#lumi-radar) | wie `lumi-devkit`, dazu LD2410C | – | ja |
+| Variante | Hardware | Firmware |
+|---|---|---|
+| [Mit Display](https://mohoel.github.io/home-assistant-voice-display/#lumi) | Waveshare ESP32-S3-Touch-AMOLED-1.75 | `lumi` |
+| [Ohne Display](https://mohoel.github.io/home-assistant-voice-display/#lumi-devkit) | ESP32-S3-DevKitC-1 N16R8, INMP441, MAX98357A, LED-Ring | `lumi-devkit` |
+| [Ohne Display, mit Präsenzmelder](https://mohoel.github.io/home-assistant-voice-display/#lumi-radar) | wie ohne Display, dazu LD2410C | `lumi-radar` |
 
 Ohne Display zeigt ein LED-Ring die Phasen: Beim Zuhören atmet er blau, beim
 Verarbeiten läuft er orange um, bei der Antwort grün. In Home Assistant ist
 derselbe Ring außerdem eine gewöhnliche RGB-Lampe (**LED Ring**).
 Sprachsteuerung, Timer und Updates funktionieren in allen Varianten gleich.
 Was in diesem README zu Display, Touch und Standby-Seiten steht, gilt nur für
-`lumi`.
+die Variante mit Display.
 
-Bei `lumi-radar` erscheint der Präsenzmelder in Home Assistant als
-Belegungssensor. Reichweite und Empfindlichkeit stellst du ebenfalls dort ein
-(**Radar Max Move Distance Gate**, **Radar Max Still Distance Gate** und die
-Schwellen je Gate).
+Der Präsenzmelder erscheint in Home Assistant als Belegungssensor.
+Reichweite und Empfindlichkeit stellst du ebenfalls dort ein (**Radar Max Move
+Distance Gate**, **Radar Max Still Distance Gate** und die Schwellen je Gate).
 
 ## Einrichtung
 
@@ -221,7 +220,7 @@ Meldet sich das Board nicht: **BOOT** halten, **RESET** kurz drücken,
 
 ### 2. In Home Assistant einbinden
 
-Das Gerät meldet sich per mDNS unter dem Namen seiner Variante (etwa `lumi`)
+Das Gerät meldet sich per mDNS unter dem Namen seiner Firmware (etwa `lumi`)
 und taucht unter *Einstellungen →
 Geräte & Dienste* als ESPHome-Gerät auf. Beim Hinzufügen fragt Home
 Assistant nach einem Verschlüsselungscode — ein fester, nicht geheimer
