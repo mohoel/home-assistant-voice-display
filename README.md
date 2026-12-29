@@ -130,26 +130,26 @@ stays intact, because it was never part of the firmware image.
 
 ## Variants
 
-The [flashing page](https://lumi-family.github.io/lumi-voice/) asks a few questions and
-then shows the parts, the wiring, and the matching firmware.
+Lumi Voice comes in three variants. Voice control, timers, and updates work
+the same in all of them.
 
-| Variant | Hardware | Display | Presence sensor |
-|---|---|---|---|
-| [`lumi`](https://lumi-family.github.io/lumi-voice/#lumi) | Waveshare ESP32-S3-Touch-AMOLED-1.75 | yes | – |
-| [`lumi-devkit`](https://lumi-family.github.io/lumi-voice/#lumi-devkit) | ESP32-S3-DevKitC-1 N16R8, INMP441, MAX98357A, LED ring | – | – |
-| [`lumi-radar`](https://lumi-family.github.io/lumi-voice/#lumi-radar) | like `lumi-devkit`, plus LD2410C | – | yes |
+| Variant | What you get | What you need |
+|---|---|---|
+| [**With display**](https://lumi-family.github.io/lumi-voice/#lumi) | Lumi's face, a clock, and timers on a round touchscreen | A ready-made Waveshare board with display, microphone, and speaker |
+| [**Without display**](https://lumi-family.github.io/lumi-voice/#lumi-devkit) | An LED ring shows what Lumi is doing and doubles as a lamp | An ESP32-S3 board, a microphone, an amplifier with speaker, and an LED ring |
+| [**Without display, with presence sensor**](https://lumi-family.github.io/lumi-voice/#lumi-radar) | The same, and Home Assistant also knows whether someone is in the room | The same parts plus a radar module |
 
-Without a display, an LED ring shows the phases: it breathes blue while
-listening, circles orange while processing and green while replying. In Home
-Assistant, the same ring is also an ordinary RGB lamp (**LED Ring**). Voice
-control, timers, and updates work the same in all variants. Everything in
-this README about the display, touch, and standby pages applies only to
-`lumi`.
+The [flashing page](https://lumi-family.github.io/lumi-voice/) asks a few questions and then shows
+the exact parts, the wiring, and the matching firmware.
 
-With `lumi-radar`, the presence sensor appears in Home Assistant as an
-occupancy sensor. Its range and sensitivity are set there as well (**Radar
-Max Move Distance Gate**, **Radar Max Still Distance Gate**, and the
-thresholds per gate).
+**The LED ring** breathes blue while listening, circles orange while
+processing and green while replying. In Home Assistant, it is also an ordinary
+RGB lamp (**LED Ring**). Everything in this README about the display, touch,
+and standby pages applies only to the variant with a display.
+
+**The presence sensor** appears in Home Assistant as an occupancy sensor. Its
+range and sensitivity are set there as well (**Radar Max Move Distance
+Gate**, **Radar Max Still Distance Gate**, and the thresholds per gate).
 
 ## Setup
 
@@ -250,7 +250,7 @@ release **BOOT** (download mode).
 
 ### 2. Add to Home Assistant
 
-The device announces itself via mDNS under the name of its variant (such as
+The device announces itself via mDNS under the name of its firmware (such as
 `lumi`) and shows up under
 *Settings → Devices & Services* as an ESPHome device. When adding it, Home
 Assistant asks for an encryption key — a fixed, non-secret placeholder
