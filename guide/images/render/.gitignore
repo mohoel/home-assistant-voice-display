@@ -1,0 +1,5 @@
+schirm/
+video/
+*.png
+anzahl.json
+__pycache__/

@@ -5,7 +5,11 @@
 <p align="center"><b>Dein Home Assistant bekommt ein Gesicht.</b></p>
 
 <p align="center">
-<img src="https://github.com/user-attachments/assets/01953505-16d6-4f89-a1f1-64327d13944e" alt="Lumi auf einem Schreibtisch, das Gesicht leuchtet auf dem runden Display" width="640">
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="guide/images/lumi-voice-still.webp">
+<img src="guide/images/lumi-voice.webp" alt="Rendering: Lumi steht in seinem hellen Gehäuse auf einem Holzboard. Auf dem runden Display winkt er als kleiner Roboter, hört zu, denkt nach und antwortet." width="850">
+</picture>
+<br><sub>3D-Rendering mit dem Gehäuse zum Selberdrucken</sub>
 </p>
 
 <p align="center">
