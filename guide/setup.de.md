@@ -12,12 +12,11 @@ Mikrofone sitzen auf dem Board, der Lautsprecher wird eingesteckt, gelötet
 wird nichts.
 
 > **Bekanntes Problem: Board-Revision Rev1.1.** Auf der Revision Rev1.1
-> des Standard-Boards (SKU 31261) erscheint das Bild derzeit nach links
-> verschoben, mit einem hellen Streifen am rechten Rand. Die Ursache wird
-> noch in
-> [Issue #39](https://github.com/lumi-family/lumi-voice/issues/39)
-> untersucht. Andere Boards laufen mit derselben Firmware ohne dieses
-> Problem.
+> des Standard-Boards (SKU 31261) kann am rechten Rand ein schmaler heller
+> Streifen (etwa 3 bis 4 mm) sichtbar sein, auch bei ausgeschaltetem
+> Display. Alles andere funktioniert normal. Die Ursache ist nicht geklärt,
+> Einzelheiten stehen in
+> [Issue #39](https://github.com/lumi-family/lumi-voice/issues/39).
 
 ## 1. Firmware flashen
 

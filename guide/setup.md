@@ -12,11 +12,11 @@ microphones are on the board, and the speaker plugs into it, so there's
 nothing to solder.
 
 > **Known issue: board revision Rev1.1.** On the Rev1.1 revision of the
-> standard board (SKU 31261), the image currently appears shifted to the
-> left, with a bright band along the right edge. The cause is still being
-> investigated in
-> [issue #39](https://github.com/lumi-family/lumi-voice/issues/39).
-> Other boards run the same firmware without this problem.
+> standard board (SKU 31261), a narrow bright band (about 3 to 4 mm) can be
+> visible along the right edge, even when the display is off. Everything
+> else works normally. The cause is not known, see
+> [issue #39](https://github.com/lumi-family/lumi-voice/issues/39) for
+> details.
 
 ## 1. Flash the Firmware
 
