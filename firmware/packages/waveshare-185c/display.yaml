@@ -1,0 +1,66 @@
+# Display-Teil des Waveshare ESP32-S3-Touch-LCD-1.85C: rundes LCD 360x360
+# (ST77916, QSPI), Touch CST816, Hintergrundlicht. Gleich bei V1 und V2.
+#
+# Baut auf packages/display/hardware.yaml auf und tauscht nur aus, was an der
+# Hardware haengt. Lichter, Gesten und das Ereignis "Display Touch" kommen
+# unveraendert von dort.
+#
+# Pins und Reset nach Waveshares Beispielcode
+# (waveshareteam/ESP32-S3-Touch-LCD-1.85C, 01_lvgl_example).
+
+packages:
+  hardware: !include ../display/hardware.yaml
+
+spi:
+  - id: !remove bus_qspi
+  - id: bus_qspi_185c
+    type: quad
+    clk_pin: GPIO40
+    # GPIO45 und GPIO46 sind Strapping-Pins, auf dem Board aber fest so verdrahtet.
+    data_pins:
+      - number: GPIO46
+        ignore_strapping_warning: true
+      - number: GPIO45
+        ignore_strapping_warning: true
+      - GPIO42
+      - GPIO41
+
+display:
+  - id: !extend disp
+    # ESPHome kennt das Board nicht mit Namen. Die Init-Sequenz dieses Modells
+    # ist Befehl fuer Befehl dieselbe wie vendor_specific_init_new in
+    # Waveshares Beispielcode, der fuer V1 und V2 identisch ist.
+    # Zeigt ein Geraet nur Schnee oder Streifen, hat es das aeltere Panel, das
+    # Waveshare mit vendor_specific_init_default anspricht.
+    model: JC3636W518V2
+    spi_id: bus_qspi_185c
+    cs_pin: GPIO21
+    reset_pin:
+      pca9554: io_expander
+      number: 1 # EXIO2
+
+# Anders als das AMOLED hat das LCD ein Hintergrundlicht.
+output:
+  - id: !remove out_brightness
+  - platform: ledc
+    id: out_backlight
+    pin: GPIO5
+    frequency: 20kHz
+
+light:
+  - id: !extend display_level
+    output: out_backlight
+
+touchscreen:
+  - id: !extend touch
+    platform: cst816
+    interrupt_pin: GPIO4
+    reset_pin:
+      pca9554: io_expander
+      number: 0 # EXIO1
+    # Der CST816 schlaeft ohne Beruehrung ein und antwortet dann nicht auf I2C.
+    # Faellt die Abfrage beim Start da hinein, bliebe der Touch sonst tot.
+    skip_probe: true
+    transform:
+      mirror_x: false
+      mirror_y: false

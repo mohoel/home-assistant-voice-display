@@ -1,0 +1,54 @@
+# Ton der V2 (Aufdruck "Rev2.0" oder neuer): ES8311 und ES7210 mit zwei
+# Mikrofonen an einem gemeinsamen I2S-Bus. Dieselben Bausteine wie auf dem
+# AMOLED-Board, Begruendungen in packages/waveshare/board.yaml.
+# Pins nach Waveshares Beispielcode (03_audio_out_no_tf, 08_esp_sr).
+
+i2s_audio:
+  - id: bus_i2s
+    i2s_mclk_pin: GPIO2
+    i2s_bclk_pin: GPIO48
+    i2s_lrclk_pin: GPIO38
+
+audio_adc:
+  - platform: es7210
+    id: adc_es7210
+    i2c_id: bus_i2c
+    sample_rate: 16000
+    bits_per_sample: 16bit
+
+audio_dac:
+  - platform: es8311
+    id: dac_es8311
+    i2c_id: bus_i2c
+    sample_rate: 48000
+    bits_per_sample: 16bit
+
+microphone:
+  - platform: i2s_audio
+    id: mic
+    i2s_audio_id: bus_i2s
+    i2s_din_pin: GPIO39
+    adc_type: external
+    sample_rate: 16000
+    bits_per_sample: 16bit
+    channel: stereo
+
+speaker:
+  - platform: i2s_audio
+    id: spk
+    i2s_audio_id: bus_i2s
+    i2s_dout_pin: GPIO47
+    dac_type: external
+    audio_dac: dac_es8311
+    sample_rate: 48000
+    bits_per_sample: 16bit
+    channel: mono
+    buffer_duration: 500ms
+
+switch:
+  # Verstaerker-Enable, dauerhaft an.
+  - platform: gpio
+    id: amp_enable
+    internal: true
+    pin: GPIO15
+    restore_mode: ALWAYS_ON

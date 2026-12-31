@@ -1,0 +1,55 @@
+# Platine des Waveshare ESP32-S3-Touch-LCD-1.85C, soweit V1 und V2 gleich sind:
+# I2C, Portexpander, Media Player. Mikrofon und Lautsprecher stehen in
+# audio-v1.yaml und audio-v2.yaml.
+#
+# Stellt dieselben IDs bereit wie packages/waveshare/board.yaml, damit
+# packages/common/voice.yaml unveraendert bleibt. Kein AXP2101: Das Board hat
+# nur einen einfachen Laderegler, Akkustand und Netzbetrieb gibt es hier nicht.
+
+i2c:
+  - id: bus_i2c
+    sda: GPIO11
+    scl: GPIO10
+    scan: true
+    frequency: 400kHz
+
+# TCA9554, registergleich mit dem PCA9554. Waveshare zaehlt ab EXIO1, ESPHome
+# ab 0: EXIO1 Touch-Reset, EXIO2 Display-Reset.
+pca9554:
+  - id: io_expander
+    i2c_id: bus_i2c
+    address: 0x20
+
+# Begruendungen in packages/waveshare/board.yaml.
+media_player:
+  - platform: speaker
+    id: media_out
+    name: None
+    volume_min: 0.4
+    volume_max: 0.85
+    announcement_pipeline:
+      speaker: spk
+      format: FLAC
+      sample_rate: 48000
+      num_channels: 1
+    files:
+      - id: snd_timer
+        file: sounds/timer_finished.flac
+      - id: snd_confirm
+        file: sounds/center_button_press.flac
+    on_announcement:
+      - if:
+          condition:
+            lambda: return id(pipeline_session) && id(had_tts);
+          then:
+            - lambda: id(tts_playback_seen) = true;
+            - logger.log:
+                level: INFO
+                format: "LUMI-AUDIO: media player accepted TTS announcement"
+      - script.execute: announcement_guard
+
+globals:
+  - id: on_battery
+    type: bool
+    restore_value: false
+    initial_value: "false"

@@ -11,10 +11,22 @@
 | [`firmware/packages/display/`](../firmware/packages/display/) | Screen, touch, and user interface |
 | [`firmware/packages/headless/`](../firmware/packages/headless/) | LED ring for the variants without a display |
 | [`firmware/packages/waveshare/`](../firmware/packages/waveshare/), [`devkit/`](../firmware/packages/devkit/) | The two boards |
+| [`firmware/packages/waveshare-185c/`](../firmware/packages/waveshare-185c/) | Waveshare ESP32-S3-Touch-LCD-1.85C, 360 × 360 |
 | [`blueprints/`](../blueprints/) | Blueprints for Home Assistant |
 | [`guide/`](.) | These guides and their pictures |
 | [`stl/`](../stl/) | Printed parts for the enclosure |
 | [`docs/`](../docs/) | Flashing page and released firmware |
+
+## Waveshare ESP32-S3-Touch-LCD-1.85C
+
+`lumi-185c-v1.yaml` and `lumi-185c-v2.yaml` build Lumi with display for this board. The revision is
+printed on the board: V2 says "Rev2.0" or higher, V1 has no marking. They only differ in their audio
+hardware. The 360 px interface is calculated from the large one. After changing
+`packages/display/ui.yaml` or `packages/common/substitutions.yaml`, run this in `firmware/`:
+
+```bash
+python3 tools/ui_360.py
+```
 
 ## Background
 

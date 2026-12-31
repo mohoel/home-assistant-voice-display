@@ -1,0 +1,34 @@
+# Ton der V1 (kein Aufdruck "Rev2.0"): DAC PCM5101 und ein digitales
+# Mikrofon an zwei getrennten I2S-Bussen, beide ohne I2C.
+# Pins nach Waveshares Dokumentation, Mikrofonformat nach dem V1-Beispielcode
+# (MIC_Speech.c: 32 Bit, mono, rechter Kanal).
+
+i2s_audio:
+  - id: bus_i2s_in
+    i2s_bclk_pin: GPIO15
+    i2s_lrclk_pin: GPIO2
+  - id: bus_i2s_out
+    i2s_bclk_pin: GPIO48
+    i2s_lrclk_pin: GPIO38
+
+microphone:
+  - platform: i2s_audio
+    id: mic
+    i2s_audio_id: bus_i2s_in
+    i2s_din_pin: GPIO39
+    adc_type: external
+    pdm: false
+    sample_rate: 16000
+    bits_per_sample: 32bit
+    channel: right
+
+speaker:
+  - platform: i2s_audio
+    id: spk
+    i2s_audio_id: bus_i2s_out
+    i2s_dout_pin: GPIO47
+    dac_type: external
+    sample_rate: 48000
+    bits_per_sample: 16bit
+    channel: mono
+    buffer_duration: 500ms

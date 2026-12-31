@@ -1,0 +1,2796 @@
+# Erzeugt von tools/ui_360.py aus packages/display/ui.yaml, nicht von Hand aendern.
+# Oberflaeche fuer 360x360. Kommentare und Begruendungen stehen in der Quelle.
+
+font:
+  - file: "gfonts://Figtree@500"
+    id: font_small
+    size: 17
+    glyphsets: [GF_Latin_Core]
+  - file: "gfonts://Figtree@600"
+    id: font_date
+    size: 24
+    glyphsets: [GF_Latin_Core]
+
+  - file: "gfonts://Figtree@500"
+    id: font_unit
+    size: 60
+    glyphsets: [GF_Latin_Core]
+    glyphs: ["°", "/"]
+  - file: "gfonts://Figtree@700"
+    id: font_clock
+    size: 108
+    glyphsets: [GF_Latin_Core]
+
+  - file: "gfonts://Figtree@500"
+    id: font_dial
+    size: 25
+    glyphs: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+
+  - file: "gfonts://Figtree@700"
+    id: font_timer
+    size: ${timer_font_size}
+    glyphs: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ":", ",", ".", "-"]
+
+  - file: "gfonts://Figtree@700"
+    id: font_result_value
+    size: ${result_value_font_size}
+    glyphs: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ",", ".", "-"]
+
+  - file: "gfonts://Material+Symbols+Outlined"
+    id: font_icon
+    size: 167
+    glyphs:
+      - "\U0000E31D"
+      - "\U0000E02B"
+      - "\U0000F083"
+      - "\U0000E648"
+      - "\U0000EB8B"
+      - "\U0000E668"
+      - "\U0000E7F7"
+
+  - file: "gfonts://Material+Symbols+Outlined"
+    id: font_weather_icon
+    size: ${weather_icon_font_size}
+    glyphs:
+      - "\U0000E81A"
+      - "\U0000F159"
+      - "\U0000F15C"
+      - "\U0000F176"
+      - "\U0000EBDB"
+      - "\U0000E2CD"
+      - "\U0000EFD8"
+
+  - file: "https://github.com/Templarian/MaterialDesign-Webfont/raw/master/fonts/materialdesignicons-webfont.ttf"
+    id: font_hint_icon
+    size: 167
+    glyphs: &hint_glyphs
+      - "\U000F036C"
+      - "\U000F036D"
+      - "\U000F0026"
+      - "\U000F05AA"
+      - "\U000F02D6"
+      - "\U000F012C"
+      - "\U000F009A"
+      - "\U000F0028"
+      - "\U000F081A"
+      - "\U000F081C"
+      - "\U000F0D91"
+      - "\U000F058C"
+      - "\U000F1502"
+      - "\U000F0238"
+      - "\U000F050F"
+      - "\U000F03D6"
+      - "\U000F033E"
+      - "\U000F033F"
+      - "\U000F0083"
+      - "\U000F01EE"
+      - "\U000F1941"
+      - "\U000F057D"
+      - "\U000F03FA"
+
+  - file: "https://github.com/Templarian/MaterialDesign-Webfont/raw/master/fonts/materialdesignicons-webfont.ttf"
+    id: font_notify_icon
+    size: 85
+    glyphs: *hint_glyphs
+  - file: "gfonts://Figtree@600"
+    id: font_notify
+    size: 34
+    glyphsets: [GF_Latin_Core]
+  - file: "gfonts://Figtree@600"
+    id: font_notify_small
+    size: 28
+    glyphsets: [GF_Latin_Core]
+
+image:
+  - file: images/lumi-wach.svg
+    id: img_lumi_wach
+    type: RGB565
+    resize: 357x292
+  - file: images/lumi-schlaeft.svg
+    id: img_lumi_schlaeft
+    type: RGB565
+    resize: 340x340
+  - file: images/lumi-winkt-1.svg
+    id: img_lumi_winkt_1
+    type: RGB565
+    resize: 87x195
+  - file: images/lumi-winkt-2.svg
+    id: img_lumi_winkt_2
+    type: RGB565
+    resize: 87x195
+  - file: images/lumi-frage.svg
+    id: img_lumi_frage
+    type: RGB565
+    resize: 74x114
+
+lvgl:
+  displays: [disp]
+  touchscreens: [touch]
+  buffer_size: 12%
+  bg_color: 0x000000
+  on_idle:
+    timeout: !lambda "return (uint32_t) id(num_standby_timeout).state * 1000;"
+    then:
+      - if:
+          condition:
+            lambda: |-
+              return id(voice_assistant_phase) != ${phase_listening}
+                  && id(voice_assistant_phase) != ${phase_thinking}
+                  && id(voice_assistant_phase) != ${phase_replying}
+                  && id(voice_assistant_phase) != ${phase_result}
+                  && id(voice_assistant_phase) != ${phase_error}
+                  && id(voice_assistant_phase) != ${phase_timer_ringing}
+                  && !id(hint_active);
+          then:
+            - script.execute: sleep_display
+
+  style_definitions:
+    - id: dial_st_h
+      align: CENTER
+      line_width: 2
+      line_color: ${color_text}
+      line_opa: 50%
+      line_rounded: true
+    - id: dial_st_m
+      align: CENTER
+      line_width: 2
+      line_color: ${color_text}
+      line_opa: 22%
+      line_rounded: true
+    - id: dial_st_num
+      align: CENTER
+      text_font: font_dial
+      text_color: ${color_text}
+      text_opa: 80%
+      text_align: CENTER
+    - id: binary_dot
+      align: CENTER
+      width: 28
+      height: 28
+      radius: 14
+      bg_color: 0xFFFFFF
+      bg_opa: 22%
+      border_width: 0
+      pad_all: 0
+    - id: binary_digit
+      align: CENTER
+      y: 89
+      width: 31
+      text_font: font_dial
+      text_color: 0xFFFFFF
+      text_align: CENTER
+    - id: segment_bar
+      align: CENTER
+      radius: 2
+      bg_color: 0xFFFFFF
+      bg_opa: COVER
+      border_width: 0
+      pad_all: 0
+    - id: segment_horizontal
+      width: 39
+      height: 9
+    - id: segment_vertical
+      width: 9
+      height: 46
+
+  top_layer:
+    widgets:
+      - arc:
+          id: ring_timer
+          align: CENTER
+          width: ${timer_ring_size}
+          height: ${timer_ring_size}
+          min_value: 0
+          max_value: 1000
+          value: 1000
+          start_angle: 270
+          end_angle: 269
+          arc_width: ${timer_ring_width}
+          arc_opa: TRANSP
+          bg_opa: TRANSP
+          pad_all: 0
+          hidden: true
+          indicator:
+            arc_width: ${timer_ring_width}
+            arc_color: ${color_timer}
+            arc_opa: COVER
+            arc_rounded: false
+
+  pages:
+    - id: page_main
+      bg_color: 0x000000
+      bg_opa: COVER
+      widgets:
+
+        - label:
+            id: lbl_icon
+            align: CENTER
+            width: 185
+            height: 185
+            text: ""
+            text_font: font_icon
+            text_color: ${color_text}
+            text_align: CENTER
+            hidden: true
+
+        - obj:
+            id: dot_1
+            align: CENTER
+            x: -${dot_gap}
+            width: ${dot_size}
+            height: ${dot_size}
+            radius: 31
+            bg_color: ${color_thinking}
+            bg_opa: COVER
+            border_width: 0
+            hidden: true
+        - obj:
+            id: dot_2
+            align: CENTER
+            x: 0
+            width: ${dot_size}
+            height: ${dot_size}
+            radius: 31
+            bg_color: ${color_thinking}
+            bg_opa: COVER
+            border_width: 0
+            hidden: true
+        - obj:
+            id: dot_3
+            align: CENTER
+            x: ${dot_gap}
+            width: ${dot_size}
+            height: ${dot_size}
+            radius: 31
+            bg_color: ${color_thinking}
+            bg_opa: COVER
+            border_width: 0
+            hidden: true
+
+        - obj:
+            id: bar_1
+            align: CENTER
+            x: -74
+            width: ${bar_width}
+            height: ${bar_size_min}
+            radius: 15
+            bg_color: ${color_replying}
+            bg_opa: COVER
+            border_width: 0
+            hidden: true
+        - obj:
+            id: bar_2
+            align: CENTER
+            x: -37
+            width: ${bar_width}
+            height: ${bar_size_min}
+            radius: 15
+            bg_color: ${color_replying}
+            bg_opa: COVER
+            border_width: 0
+            hidden: true
+        - obj:
+            id: bar_3
+            align: CENTER
+            x: 0
+            width: ${bar_width}
+            height: ${bar_size_min}
+            radius: 15
+            bg_color: ${color_replying}
+            bg_opa: COVER
+            border_width: 0
+            hidden: true
+        - obj:
+            id: bar_4
+            align: CENTER
+            x: 37
+            width: ${bar_width}
+            height: ${bar_size_min}
+            radius: 15
+            bg_color: ${color_replying}
+            bg_opa: COVER
+            border_width: 0
+            hidden: true
+        - obj:
+            id: bar_5
+            align: CENTER
+            x: 74
+            width: ${bar_width}
+            height: ${bar_size_min}
+            radius: 15
+            bg_color: ${color_replying}
+            bg_opa: COVER
+            border_width: 0
+            hidden: true
+
+        - obj:
+            id: box_result
+            align: CENTER
+            width: 340
+            height: SIZE_CONTENT
+            bg_opa: TRANSP
+            border_width: 0
+            pad_all: 0
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: CENTER
+              flex_align_cross: CENTER
+              pad_row: ${result_gap}
+            hidden: true
+            widgets:
+              - label:
+                  id: lbl_value
+                  text: ""
+                  text_font: font_result_value
+                  text_color: ${color_text}
+                  text_align: CENTER
+                  width: 340
+              - obj:
+                  id: result_divider
+                  width: ${result_divider_width}
+                  height: ${result_divider_height}
+                  bg_color: ${color_result}
+                  bg_opa: COVER
+                  border_width: 0
+                  radius: 0
+              - label:
+                  id: lbl_unit
+                  text: ""
+                  text_font: font_unit
+                  text_color: ${color_result}
+                  text_align: CENTER
+                  text_letter_space: ${result_unit_letter_space}
+                  width: 340
+
+        - label:
+            id: lbl_hint_icon
+            align: CENTER
+            y: -46
+            width: 185
+            height: 185
+            text: ""
+            text_font: font_hint_icon
+            text_color: ${color_text}
+            text_align: CENTER
+            hidden: true
+        - label:
+            id: lbl_hint_text
+            align: CENTER
+            y: 93
+            width: 278
+            text: ""
+            text_font: font_date
+            text_color: ${color_text}
+            text_align: CENTER
+            long_mode: WRAP
+            hidden: true
+        - label:
+            id: lbl_notify_icon
+            align: CENTER
+            text: ""
+            text_font: font_notify_icon
+            text_color: ${color_text}
+            text_align: CENTER
+            hidden: true
+        - label:
+            id: lbl_notify_text
+            align: CENTER
+            width: 294
+            text: ""
+            text_font: font_notify
+            text_color: ${color_text}
+            text_align: CENTER
+            long_mode: DOT
+            hidden: true
+
+        - obj:
+            id: box_weather
+            align: CENTER
+            width: 340
+            height: SIZE_CONTENT
+            bg_opa: TRANSP
+            border_width: 0
+            pad_all: 0
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: CENTER
+              flex_align_cross: CENTER
+              pad_row: ${result_gap}
+            hidden: true
+            widgets:
+              - label:
+                  id: lbl_weather_icon
+                  text: ""
+                  text_font: font_weather_icon
+                  text_color: ${color_result}
+                  text_align: CENTER
+                  width: 340
+              - label:
+                  id: lbl_weather_value
+                  text: ""
+                  text_font: font_result_value
+                  text_color: ${color_text}
+                  text_align: CENTER
+                  width: 340
+              - obj:
+                  id: weather_divider
+                  width: ${result_divider_width}
+                  height: ${result_divider_height}
+                  bg_color: ${color_result}
+                  bg_opa: COVER
+                  border_width: 0
+                  radius: 0
+              - label:
+                  id: lbl_weather_unit
+                  text: ""
+                  text_font: font_unit
+                  text_color: ${color_result}
+                  text_align: CENTER
+                  text_letter_space: ${result_unit_letter_space}
+                  width: 340
+
+    - id: page_standby
+      bg_color: 0x000000
+      bg_opa: COVER
+      widgets:
+        - label:
+            id: lbl_clock
+            align: CENTER
+            y: -15
+            text: "--:--"
+            text_font: font_clock
+            text_color: ${color_text}
+            text_align: CENTER
+        - label:
+            id: lbl_timer_pre
+            align: CENTER
+            x: -${timer_part_offset}
+            y: -12
+            width: ${timer_part_width}
+            text: ""
+            text_font: font_timer
+            text_color: ${color_text}
+            text_align: RIGHT
+            hidden: true
+        - label:
+            id: lbl_timer_colon
+            align: CENTER
+            x: 0
+            y: -12
+            width: ${timer_colon_width}
+            text: ""
+            text_font: font_timer
+            text_color: ${color_text}
+            text_align: CENTER
+            hidden: true
+        - label:
+            id: lbl_timer_sec
+            align: CENTER
+            x: ${timer_part_offset}
+            y: -12
+            width: ${timer_part_width}
+            text: ""
+            text_font: font_timer
+            text_color: ${color_text}
+            text_align: LEFT
+            hidden: true
+
+        - label:
+            id: lbl_date
+            align: CENTER
+            y: 63
+            text: ""
+            text_font: font_date
+            text_color: ${color_text_dim}
+            text_align: CENTER
+
+    - id: page_binary
+      bg_color: 0x000000
+      bg_opa: COVER
+      scrollable: false
+      widgets:
+        - obj: {id: binary_h10_b0, styles: [binary_dot], x: -124, y: 39}
+        - obj: {id: binary_h10_b1, styles: [binary_dot], x: -124, y: -1}
+        - obj: {id: binary_h1_b0, styles: [binary_dot], x: -83, y: 39}
+        - obj: {id: binary_h1_b1, styles: [binary_dot], x: -83, y: -1}
+        - obj: {id: binary_h1_b2, styles: [binary_dot], x: -83, y: -41}
+        - obj: {id: binary_h1_b3, styles: [binary_dot], x: -83, y: -81}
+        - obj: {id: binary_m10_b0, styles: [binary_dot], x: -20, y: 39}
+        - obj: {id: binary_m10_b1, styles: [binary_dot], x: -20, y: -1}
+        - obj: {id: binary_m10_b2, styles: [binary_dot], x: -20, y: -41}
+        - obj: {id: binary_m1_b0, styles: [binary_dot], x: 20, y: 39}
+        - obj: {id: binary_m1_b1, styles: [binary_dot], x: 20, y: -1}
+        - obj: {id: binary_m1_b2, styles: [binary_dot], x: 20, y: -41}
+        - obj: {id: binary_m1_b3, styles: [binary_dot], x: 20, y: -81}
+        - obj: {id: binary_s10_b0, styles: [binary_dot], x: 83, y: 39}
+        - obj: {id: binary_s10_b1, styles: [binary_dot], x: 83, y: -1}
+        - obj: {id: binary_s10_b2, styles: [binary_dot], x: 83, y: -41}
+        - obj: {id: binary_s1_b0, styles: [binary_dot], x: 124, y: 39}
+        - obj: {id: binary_s1_b1, styles: [binary_dot], x: 124, y: -1}
+        - obj: {id: binary_s1_b2, styles: [binary_dot], x: 124, y: -41}
+        - obj: {id: binary_s1_b3, styles: [binary_dot], x: 124, y: -81}
+        - label: {id: binary_h10, styles: [binary_digit], x: -124, text: "-"}
+        - label: {id: binary_h1, styles: [binary_digit], x: -83, text: "-"}
+        - label: {id: binary_m10, styles: [binary_digit], x: -20, text: "-"}
+        - label: {id: binary_m1, styles: [binary_digit], x: 20, text: "-"}
+        - label: {id: binary_s10, styles: [binary_digit], x: 83, text: "-"}
+        - label: {id: binary_s1, styles: [binary_digit], x: 124, text: "-"}
+
+    - id: page_segment
+      bg_color: 0x000000
+      bg_opa: COVER
+      scrollable: false
+      widgets:
+        - obj: {id: segment_h10_a, styles: [segment_bar, segment_horizontal], x: -112, y: -60, hidden: true}
+        - obj: {id: segment_h10_b, styles: [segment_bar, segment_vertical], x: -88, y: -30, hidden: true}
+        - obj: {id: segment_h10_c, styles: [segment_bar, segment_vertical], x: -88, y: 30, hidden: true}
+        - obj: {id: segment_h10_d, styles: [segment_bar, segment_horizontal], x: -112, y: 60, hidden: true}
+        - obj: {id: segment_h10_e, styles: [segment_bar, segment_vertical], x: -136, y: 30, hidden: true}
+        - obj: {id: segment_h10_f, styles: [segment_bar, segment_vertical], x: -136, y: -30, hidden: true}
+        - obj: {id: segment_h10_g, styles: [segment_bar, segment_horizontal], x: -112, y: 0, hidden: true}
+        - obj: {id: segment_h1_a, styles: [segment_bar, segment_horizontal], x: -46, y: -60, hidden: true}
+        - obj: {id: segment_h1_b, styles: [segment_bar, segment_vertical], x: -22, y: -30, hidden: true}
+        - obj: {id: segment_h1_c, styles: [segment_bar, segment_vertical], x: -22, y: 30, hidden: true}
+        - obj: {id: segment_h1_d, styles: [segment_bar, segment_horizontal], x: -46, y: 60, hidden: true}
+        - obj: {id: segment_h1_e, styles: [segment_bar, segment_vertical], x: -70, y: 30, hidden: true}
+        - obj: {id: segment_h1_f, styles: [segment_bar, segment_vertical], x: -70, y: -30, hidden: true}
+        - obj: {id: segment_h1_g, styles: [segment_bar, segment_horizontal], x: -46, y: 0, hidden: true}
+        - obj: {id: segment_m10_a, styles: [segment_bar, segment_horizontal], x: 46, y: -60, hidden: true}
+        - obj: {id: segment_m10_b, styles: [segment_bar, segment_vertical], x: 70, y: -30, hidden: true}
+        - obj: {id: segment_m10_c, styles: [segment_bar, segment_vertical], x: 70, y: 30, hidden: true}
+        - obj: {id: segment_m10_d, styles: [segment_bar, segment_horizontal], x: 46, y: 60, hidden: true}
+        - obj: {id: segment_m10_e, styles: [segment_bar, segment_vertical], x: 22, y: 30, hidden: true}
+        - obj: {id: segment_m10_f, styles: [segment_bar, segment_vertical], x: 22, y: -30, hidden: true}
+        - obj: {id: segment_m10_g, styles: [segment_bar, segment_horizontal], x: 46, y: 0, hidden: true}
+        - obj: {id: segment_m1_a, styles: [segment_bar, segment_horizontal], x: 112, y: -60, hidden: true}
+        - obj: {id: segment_m1_b, styles: [segment_bar, segment_vertical], x: 136, y: -30, hidden: true}
+        - obj: {id: segment_m1_c, styles: [segment_bar, segment_vertical], x: 136, y: 30, hidden: true}
+        - obj: {id: segment_m1_d, styles: [segment_bar, segment_horizontal], x: 112, y: 60, hidden: true}
+        - obj: {id: segment_m1_e, styles: [segment_bar, segment_vertical], x: 88, y: 30, hidden: true}
+        - obj: {id: segment_m1_f, styles: [segment_bar, segment_vertical], x: 88, y: -30, hidden: true}
+        - obj: {id: segment_m1_g, styles: [segment_bar, segment_horizontal], x: 112, y: 0, hidden: true}
+        - obj: {styles: [segment_bar], x: 0, y: -22, width: 8, height: 8}
+        - obj: {styles: [segment_bar], x: 0, y: 22, width: 8, height: 8}
+
+    - id: page_dial
+      bg_color: 0x000000
+      bg_opa: COVER
+      scrollable: false
+      widgets:
+        - obj:
+            id: dial_face
+            align: CENTER
+            width: 360
+            height: 360
+            bg_opa: TRANSP
+            border_width: 0
+            radius: 0
+            pad_all: 0
+            clickable: false
+            scrollable: false
+            widgets:
+
+              - line: {id: dial_t00, styles: [dial_st_h], x: 0, y: -168, width: 1, height: 12, points: [[0, 12], [0, 0]]}
+              - line: {id: dial_t01, styles: [dial_st_m], x: 18, y: -167, width: 1, height: 5, points: [[0, 5], [1, 0]]}
+              - line: {id: dial_t02, styles: [dial_st_m], x: 35, y: -164, width: 1, height: 5, points: [[0, 5], [1, 0]]}
+              - line: {id: dial_t03, styles: [dial_st_m], x: 52, y: -160, width: 2, height: 5, points: [[0, 5], [2, 0]]}
+              - line: {id: dial_t04, styles: [dial_st_m], x: 68, y: -153, width: 2, height: 5, points: [[0, 5], [2, 0]]}
+              - line: {id: dial_t05, styles: [dial_st_h], x: 84, y: -145, width: 6, height: 10, points: [[0, 10], [6, 0]]}
+              - line: {id: dial_t06, styles: [dial_st_m], x: 99, y: -136, width: 3, height: 4, points: [[0, 4], [3, 0]]}
+              - line: {id: dial_t07, styles: [dial_st_m], x: 112, y: -125, width: 3, height: 4, points: [[0, 4], [3, 0]]}
+              - line: {id: dial_t08, styles: [dial_st_m], x: 125, y: -112, width: 4, height: 3, points: [[0, 3], [4, 0]]}
+              - line: {id: dial_t09, styles: [dial_st_m], x: 136, y: -99, width: 4, height: 3, points: [[0, 3], [4, 0]]}
+              - line: {id: dial_t10, styles: [dial_st_h], x: 145, y: -84, width: 10, height: 6, points: [[0, 6], [10, 0]]}
+              - line: {id: dial_t11, styles: [dial_st_m], x: 153, y: -68, width: 5, height: 2, points: [[0, 2], [5, 0]]}
+              - line: {id: dial_t12, styles: [dial_st_m], x: 160, y: -52, width: 5, height: 2, points: [[0, 2], [5, 0]]}
+              - line: {id: dial_t13, styles: [dial_st_m], x: 164, y: -35, width: 5, height: 1, points: [[0, 1], [5, 0]]}
+              - line: {id: dial_t14, styles: [dial_st_m], x: 167, y: -18, width: 5, height: 1, points: [[0, 1], [5, 0]]}
+              - line: {id: dial_t15, styles: [dial_st_h], x: 168, y: 0, width: 12, height: 1, points: [[0, 0], [12, 0]]}
+              - line: {id: dial_t16, styles: [dial_st_m], x: 167, y: 18, width: 5, height: 1, points: [[0, 0], [5, 1]]}
+              - line: {id: dial_t17, styles: [dial_st_m], x: 164, y: 35, width: 5, height: 1, points: [[0, 0], [5, 1]]}
+              - line: {id: dial_t18, styles: [dial_st_m], x: 160, y: 52, width: 5, height: 2, points: [[0, 0], [5, 2]]}
+              - line: {id: dial_t19, styles: [dial_st_m], x: 153, y: 68, width: 5, height: 2, points: [[0, 0], [5, 2]]}
+              - line: {id: dial_t20, styles: [dial_st_h], x: 145, y: 84, width: 10, height: 6, points: [[0, 0], [10, 6]]}
+              - line: {id: dial_t21, styles: [dial_st_m], x: 136, y: 99, width: 4, height: 3, points: [[0, 0], [4, 3]]}
+              - line: {id: dial_t22, styles: [dial_st_m], x: 125, y: 112, width: 4, height: 3, points: [[0, 0], [4, 3]]}
+              - line: {id: dial_t23, styles: [dial_st_m], x: 112, y: 125, width: 3, height: 4, points: [[0, 0], [3, 4]]}
+              - line: {id: dial_t24, styles: [dial_st_m], x: 99, y: 136, width: 3, height: 4, points: [[0, 0], [3, 4]]}
+              - line: {id: dial_t25, styles: [dial_st_h], x: 84, y: 145, width: 6, height: 10, points: [[0, 0], [6, 10]]}
+              - line: {id: dial_t26, styles: [dial_st_m], x: 68, y: 153, width: 2, height: 5, points: [[0, 0], [2, 5]]}
+              - line: {id: dial_t27, styles: [dial_st_m], x: 52, y: 160, width: 2, height: 5, points: [[0, 0], [2, 5]]}
+              - line: {id: dial_t28, styles: [dial_st_m], x: 35, y: 164, width: 1, height: 5, points: [[0, 0], [1, 5]]}
+              - line: {id: dial_t29, styles: [dial_st_m], x: 18, y: 167, width: 1, height: 5, points: [[0, 0], [1, 5]]}
+              - line: {id: dial_t30, styles: [dial_st_h], x: 0, y: 168, width: 1, height: 12, points: [[0, 0], [0, 12]]}
+              - line: {id: dial_t31, styles: [dial_st_m], x: -18, y: 167, width: 1, height: 5, points: [[1, 0], [0, 5]]}
+              - line: {id: dial_t32, styles: [dial_st_m], x: -35, y: 164, width: 1, height: 5, points: [[1, 0], [0, 5]]}
+              - line: {id: dial_t33, styles: [dial_st_m], x: -52, y: 160, width: 2, height: 5, points: [[2, 0], [0, 5]]}
+              - line: {id: dial_t34, styles: [dial_st_m], x: -68, y: 153, width: 2, height: 5, points: [[2, 0], [0, 5]]}
+              - line: {id: dial_t35, styles: [dial_st_h], x: -84, y: 145, width: 6, height: 10, points: [[6, 0], [0, 10]]}
+              - line: {id: dial_t36, styles: [dial_st_m], x: -99, y: 136, width: 3, height: 4, points: [[3, 0], [0, 4]]}
+              - line: {id: dial_t37, styles: [dial_st_m], x: -112, y: 125, width: 3, height: 4, points: [[3, 0], [0, 4]]}
+              - line: {id: dial_t38, styles: [dial_st_m], x: -125, y: 112, width: 4, height: 3, points: [[4, 0], [0, 3]]}
+              - line: {id: dial_t39, styles: [dial_st_m], x: -136, y: 99, width: 4, height: 3, points: [[4, 0], [0, 3]]}
+              - line: {id: dial_t40, styles: [dial_st_h], x: -145, y: 84, width: 10, height: 6, points: [[10, 0], [0, 6]]}
+              - line: {id: dial_t41, styles: [dial_st_m], x: -153, y: 68, width: 5, height: 2, points: [[5, 0], [0, 2]]}
+              - line: {id: dial_t42, styles: [dial_st_m], x: -160, y: 52, width: 5, height: 2, points: [[5, 0], [0, 2]]}
+              - line: {id: dial_t43, styles: [dial_st_m], x: -164, y: 35, width: 5, height: 1, points: [[5, 0], [0, 1]]}
+              - line: {id: dial_t44, styles: [dial_st_m], x: -167, y: 18, width: 5, height: 1, points: [[5, 0], [0, 1]]}
+              - line: {id: dial_t45, styles: [dial_st_h], x: -168, y: 0, width: 12, height: 1, points: [[12, 0], [0, 0]]}
+              - line: {id: dial_t46, styles: [dial_st_m], x: -167, y: -18, width: 5, height: 1, points: [[5, 1], [0, 0]]}
+              - line: {id: dial_t47, styles: [dial_st_m], x: -164, y: -35, width: 5, height: 1, points: [[5, 1], [0, 0]]}
+              - line: {id: dial_t48, styles: [dial_st_m], x: -160, y: -52, width: 5, height: 2, points: [[5, 2], [0, 0]]}
+              - line: {id: dial_t49, styles: [dial_st_m], x: -153, y: -68, width: 5, height: 2, points: [[5, 2], [0, 0]]}
+              - line: {id: dial_t50, styles: [dial_st_h], x: -145, y: -84, width: 10, height: 6, points: [[10, 6], [0, 0]]}
+              - line: {id: dial_t51, styles: [dial_st_m], x: -136, y: -99, width: 4, height: 3, points: [[4, 3], [0, 0]]}
+              - line: {id: dial_t52, styles: [dial_st_m], x: -125, y: -112, width: 4, height: 3, points: [[4, 3], [0, 0]]}
+              - line: {id: dial_t53, styles: [dial_st_m], x: -112, y: -125, width: 3, height: 4, points: [[3, 4], [0, 0]]}
+              - line: {id: dial_t54, styles: [dial_st_m], x: -99, y: -136, width: 3, height: 4, points: [[3, 4], [0, 0]]}
+              - line: {id: dial_t55, styles: [dial_st_h], x: -84, y: -145, width: 6, height: 10, points: [[6, 10], [0, 0]]}
+              - line: {id: dial_t56, styles: [dial_st_m], x: -68, y: -153, width: 2, height: 5, points: [[2, 5], [0, 0]]}
+              - line: {id: dial_t57, styles: [dial_st_m], x: -52, y: -160, width: 2, height: 5, points: [[2, 5], [0, 0]]}
+              - line: {id: dial_t58, styles: [dial_st_m], x: -35, y: -164, width: 1, height: 5, points: [[1, 5], [0, 0]]}
+              - line: {id: dial_t59, styles: [dial_st_m], x: -18, y: -167, width: 1, height: 5, points: [[1, 5], [0, 0]]}
+
+              - line:
+                  id: dial_active
+                  align: CENTER
+                  x: 0
+                  y: -${dial_radius}
+                  width: 1
+                  height: ${dial_mark_len}
+                  points: [[0, "${dial_mark_len}"], [0, 0]]
+                  line_width: 3
+                  line_color: ${color_dial}
+                  line_opa: COVER
+                  line_rounded: true
+                  hidden: true
+
+              - label: {id: dial_n01, styles: [dial_st_num], x: 65, y: -112, text: "1"}
+              - label: {id: dial_n02, styles: [dial_st_num], x: 112, y: -65, text: "2"}
+              - label: {id: dial_n03, styles: [dial_st_num], x: 130, y: 0, text: "3"}
+              - label: {id: dial_n04, styles: [dial_st_num], x: 112, y: 65, text: "4"}
+              - label: {id: dial_n05, styles: [dial_st_num], x: 65, y: 112, text: "5"}
+              - label: {id: dial_n06, styles: [dial_st_num], x: 0, y: 130, text: "6"}
+              - label: {id: dial_n07, styles: [dial_st_num], x: -65, y: 112, text: "7"}
+              - label: {id: dial_n08, styles: [dial_st_num], x: -112, y: 65, text: "8"}
+              - label: {id: dial_n09, styles: [dial_st_num], x: -130, y: 0, text: "9"}
+              - label: {id: dial_n10, styles: [dial_st_num], x: -112, y: -65, text: "10"}
+              - label: {id: dial_n11, styles: [dial_st_num], x: -65, y: -112, text: "11"}
+              - label: {id: dial_n12, styles: [dial_st_num], x: 0, y: -130, text: "12"}
+
+    - id: page_face
+      bg_color: 0x000000
+      bg_opa: COVER
+      scrollable: false
+      widgets:
+        - obj:
+            id: face_tongue
+            align: CENTER
+            x: 0
+            y: ${face_tongue_dy}
+            width: ${face_tongue_w}
+            height: ${face_tongue_h}
+            radius: 15
+            bg_color: ${color_face}
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            shadow_width: ${face_glow}
+            shadow_spread: 0
+            shadow_color: ${color_face}
+            shadow_opa: ${face_glow_opa}
+            hidden: true
+
+        - obj:
+            id: face_mouth
+            align: CENTER
+            x: 0
+            y: ${face_mouth_dy}
+            width: ${face_mouth_w}
+            height: ${face_mouth_h}
+            radius: ${face_mouth_radius}
+            bg_color: ${color_face}
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            shadow_width: ${face_glow}
+            shadow_spread: 0
+            shadow_color: ${color_face}
+            shadow_opa: ${face_glow_opa}
+
+        - arc:
+            id: face_curve
+            align: CENTER
+            y: ${face_smile_dy}
+            width: ${face_curve_d}
+            height: ${face_curve_d}
+            start_angle: 60
+            end_angle: 120
+            arc_width: ${face_mouth_h}
+            arc_color: ${color_face}
+            arc_opa: COVER
+            arc_rounded: true
+            bg_opa: TRANSP
+            pad_all: 0
+            hidden: true
+            indicator:
+              arc_opa: TRANSP
+
+        - obj:
+            id: face_eye_l
+            align: CENTER
+            x: -${face_eye_dx}
+            y: -${face_eye_dy}
+            width: ${face_eye_w}
+            height: ${face_eye_h}
+            radius: ${face_eye_radius}
+            bg_color: ${color_face}
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            shadow_width: ${face_glow}
+            shadow_spread: 0
+            shadow_color: ${color_face}
+            shadow_opa: ${face_glow_opa}
+        - obj:
+            id: face_eye_r
+            align: CENTER
+            x: ${face_eye_dx}
+            y: -${face_eye_dy}
+            width: ${face_eye_w}
+            height: ${face_eye_h}
+            radius: ${face_eye_radius}
+            bg_color: ${color_face}
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            shadow_width: ${face_glow}
+            shadow_spread: 0
+            shadow_color: ${color_face}
+            shadow_opa: ${face_glow_opa}
+
+        - obj:
+            id: face_cap_band
+            align: CENTER
+            x: 0
+            y: -${face_cap_band_dy}
+            width: ${face_cap_band_w}
+            height: ${face_cap_band_h}
+            radius: ${face_cap_band_radius}
+            bg_color: ${color_face}
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            shadow_width: ${face_glow}
+            shadow_spread: 0
+            shadow_color: ${color_face}
+            shadow_opa: ${face_glow_opa}
+            hidden: true
+        - obj:
+            id: face_cap_pom
+            align: CENTER
+            x: ${face_cap_pom_dx}
+            y: -${face_cap_pom_dy}
+            width: ${face_cap_pom_d}
+            height: ${face_cap_pom_d}
+            radius: ${face_cap_pom_radius}
+            bg_color: ${color_face}
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            shadow_width: ${face_glow}
+            shadow_spread: 0
+            shadow_color: ${color_face}
+            shadow_opa: ${face_glow_opa}
+            hidden: true
+
+    - id: page_lumi
+      bg_color: 0x000000
+      bg_opa: COVER
+      scrollable: false
+      widgets:
+        - image: {id: lumi_body, align: CENTER, y: -11, src: img_lumi_wach}
+        - image: {id: lumi_wave_1, align: CENTER, x: 141, y: 0, src: img_lumi_winkt_1, hidden: true}
+        - image: {id: lumi_wave_2, align: CENTER, x: 141, y: 0, src: img_lumi_winkt_2, hidden: true}
+        - obj:
+            id: lumi_light
+            align: CENTER
+            y: -158
+            width: 39
+            height: 39
+            radius: 19
+            bg_color: ${color_lumi_light_idle}
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            scrollable: false
+            shadow_width: 31
+            shadow_spread: 0
+            shadow_color: ${color_lumi_light_idle}
+            shadow_opa: TRANSP
+            widgets:
+              - obj:
+                  align: CENTER
+                  x: -6
+                  y: -6
+                  width: 12
+                  height: 12
+                  radius: 6
+                  bg_color: 0xFFFFFF
+                  bg_opa: 67%
+                  border_width: 0
+                  clickable: false
+        - obj:
+            id: lumi_eye_l
+            align: CENTER
+            x: -${lumi_eye_dx}
+            y: -${lumi_eye_dy}
+            width: ${lumi_eye_w}
+            height: ${lumi_eye_h}
+            radius: 17
+            bg_color: ${color_lumi}
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+        - arc:
+            id: lumi_happy_l
+            align: CENTER
+            x: -${lumi_eye_dx}
+            y: -${lumi_happy_dy}
+            width: 54
+            height: 54
+            start_angle: 180
+            end_angle: 360
+            arc_width: 15
+            arc_color: ${color_lumi}
+            arc_opa: COVER
+            arc_rounded: true
+            bg_opa: TRANSP
+            pad_all: 0
+            hidden: true
+            indicator:
+              arc_opa: TRANSP
+        - obj:
+            id: lumi_eye_r
+            align: CENTER
+            x: ${lumi_eye_dx}
+            y: -${lumi_eye_dy}
+            width: ${lumi_eye_w}
+            height: ${lumi_eye_h}
+            radius: 17
+            bg_color: ${color_lumi}
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+        - arc:
+            id: lumi_happy_r
+            align: CENTER
+            x: ${lumi_eye_dx}
+            y: -${lumi_happy_dy}
+            width: 54
+            height: 54
+            start_angle: 180
+            end_angle: 360
+            arc_width: 15
+            arc_color: ${color_lumi}
+            arc_opa: COVER
+            arc_rounded: true
+            bg_opa: TRANSP
+            pad_all: 0
+            hidden: true
+            indicator:
+              arc_opa: TRANSP
+        - arc:
+            id: lumi_curve
+            align: CENTER
+            y: ${lumi_smile_dy}
+            width: 87
+            height: 87
+            start_angle: 45
+            end_angle: 135
+            arc_width: 13
+            arc_color: ${color_lumi}
+            arc_opa: COVER
+            arc_rounded: true
+            bg_opa: TRANSP
+            pad_all: 0
+            indicator:
+              arc_opa: TRANSP
+        - obj:
+            id: lumi_mouth
+            align: CENTER
+            y: ${lumi_mouth_dy}
+            width: ${lumi_mouth_w}
+            height: ${lumi_mouth_h}
+            radius: 17
+            bg_color: ${color_lumi}
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            hidden: true
+        - image: {id: lumi_quest, align: CENTER, y: -5, src: img_lumi_frage, hidden: true}
+        - image: {id: lumi_sleep, align: CENTER, src: img_lumi_schlaeft, hidden: true}
+
+    - id: page_off
+      bg_color: 0x000000
+      bg_opa: COVER
+      scrollable: false
+
+globals:
+  - id: tap_count
+    type: int
+    restore_value: false
+    initial_value: "0"
+
+  - id: touch_start_x
+    type: int
+    restore_value: false
+    initial_value: "0"
+  - id: touch_start_y
+    type: int
+    restore_value: false
+    initial_value: "0"
+  - id: touch_last_x
+    type: int
+    restore_value: false
+    initial_value: "0"
+  - id: touch_last_y
+    type: int
+    restore_value: false
+    initial_value: "0"
+  - id: touch_deferred
+    type: bool
+    restore_value: false
+    initial_value: "false"
+
+  - id: hint_active
+    type: bool
+    restore_value: false
+    initial_value: "false"
+
+  - id: hint_text_only
+    type: bool
+    restore_value: false
+    initial_value: "false"
+
+  - id: hint_compact
+    type: bool
+    restore_value: false
+    initial_value: "false"
+
+  - id: mood_kind
+    type: int
+    restore_value: false
+    initial_value: "0"
+  - id: ring_fade_from
+    type: int
+    restore_value: false
+    initial_value: "0"
+  - id: ring_fade_step
+    type: int
+    restore_value: false
+    initial_value: "0"
+
+script:
+  - id: show_hint
+    parameters:
+      icon: string
+      nachricht: string
+      sekunden: int
+    then:
+      - script.execute:
+          id: push_hint
+          kennzeichen: ""
+          icon: !lambda return icon;
+          nachricht: !lambda return nachricht;
+          sekunden: !lambda return sekunden;
+
+  - id: push_hint
+    parameters:
+      kennzeichen: string
+      icon: string
+      nachricht: string
+      sekunden: int
+    then:
+      - lambda: hints::put(kennzeichen, icon, nachricht, sekunden, millis());
+      - script.execute: refresh_hint
+
+  - id: clear_hint
+    parameters:
+      kennzeichen: string
+    then:
+      - if:
+          condition:
+            lambda: return hints::drop(kennzeichen);
+          then:
+            - script.execute: refresh_hint
+
+  - id: refresh_hint
+    mode: restart
+    then:
+      - while:
+          condition:
+            lambda: return hints::top(millis()) != nullptr;
+          then:
+            - lambda: |-
+                const hints::Hint *h = hints::top(millis());
+                if (h == nullptr) return;
+                // icon ist ein Name aus der Liste unten - entweder einer der
+                // sieben alten deutschen Namen (bleiben aus Kompatibilitaet
+                // erhalten) oder ein echter mdi:name wie ihn Home Assistants
+                // Icon-Picker verwendet (z.B. "mdi:door-open"). Der Font
+                // font_hint_icon traegt dafuer den echten MDI-Webfont mit
+                // identischen Codepoints - "mdi:" ist deshalb kein Etikettenschwindel,
+                // sondern rendert echt. Eingebettet ist trotzdem nur eine feste,
+                // zur Compile-Zeit gewaehlte Auswahl (siehe font_hint_icon oben);
+                // jeder andere mdi:-Name ergab bisher das leere Kaestchen des Fonts
+                // und zeigt deshalb gar kein Icon, nur den Text. Ein "mdi-" statt
+                // "mdi:" wird ebenso akzeptiert, falls jemand den Doppelpunkt in
+                // einer Automation nicht einfach eintippen kann.
+                //
+                // Ein roher Codepoint funktioniert weiterhin (alles, was ein Byte
+                // >= 0x80 enthaelt, geht unveraendert durch) - dann muss der Glyph
+                // aber in font_hint_icon eingebettet sein.
+                struct Eintrag { const char *name; const char *glyph; };
+                static const Eintrag ICONS[] = {
+                    // Alte deutsche Namen - unveraendert nutzbar, jetzt auf den
+                    // dazu naechstliegenden MDI-Glyphen statt auf Material Symbols.
+                    {"mikrofon", "\U000F036C"}, {"stumm",   "\U000F036D"},
+                    {"warnung",  "\U000F0026"}, {"offline", "\U000F05AA"},
+                    {"frage",    "\U000F02D6"}, {"haken",   "\U000F012C"},
+                    {"glocke",   "\U000F009A"},
+                    // mdi:-Namen, direkt aus der MDI-Bibliothek. Deckungsgleich mit
+                    // den sieben oben (microphone == mikrofon usw.) plus ein
+                    // Startset gaengiger Benachrichtigungs-Icons.
+                    {"microphone", "\U000F036C"}, {"microphone-off", "\U000F036D"},
+                    {"alert",      "\U000F0026"}, {"wifi-off",       "\U000F05AA"},
+                    {"help",       "\U000F02D6"}, {"check",          "\U000F012C"},
+                    {"bell",       "\U000F009A"}, {"alert-circle",   "\U000F0028"},
+                    {"door",       "\U000F081A"}, {"door-open",      "\U000F081C"},
+                    {"motion-sensor", "\U000F0D91"}, {"water",       "\U000F058C"},
+                    {"water-alert",   "\U000F1502"}, {"fire",        "\U000F0238"},
+                    {"thermometer",   "\U000F050F"},
+                    {"package-variant", "\U000F03D6"},
+                    {"lock",       "\U000F033E"}, {"lock-open",      "\U000F033F"},
+                    {"battery-alert", "\U000F0083"}, {"email",       "\U000F01EE"},
+                    // Von Mira verwendet (notify).
+                    {"message-badge", "\U000F1941"}, {"voicemail",   "\U000F057D"},
+                    {"phone-missed",  "\U000F03FA"}};
+
+                const std::string icon = h->icon;
+                std::string name = icon;
+                for (char &c : name)
+                  if (c >= 'A' && c <= 'Z') c += 32;
+                if (name.rfind("mdi:", 0) == 0 || name.rfind("mdi-", 0) == 0)
+                  name = name.substr(4);
+
+                const char *glyph = nullptr;
+                for (const Eintrag &e : ICONS)
+                  if (name == e.name) { glyph = e.glyph; break; }
+                if (glyph == nullptr)
+                  for (unsigned char c : name)
+                    if (c >= 0x80) { glyph = icon.c_str(); break; }
+
+                // Sichtbar macht die Widgets allein update_ui.
+                if (h->tag.empty()) {
+                  lv_label_set_text(id(lbl_hint_icon), glyph != nullptr ? glyph : "");
+                  lv_label_set_text(id(lbl_hint_text), h->text.c_str());
+                } else {
+                  // Kurzanzeige: gross, solange zwei Zeilen reichen, sonst klein
+                  // mit hoechstens drei. Was dann noch uebersteht, kuerzt
+                  // long_mode DOT anhand der festen Hoehe.
+                  const std::string text = hints::shorten(h->text);
+                  const lv_font_t *font = id(font_notify).get_lv_font();
+                  lv_point_t size;
+                  lv_text_get_size(&size, text.c_str(), font, 0, 0, 294, LV_TEXT_FLAG_NONE);
+                  if (size.y > 2 * lv_font_get_line_height(font)) {
+                    font = id(font_notify_small).get_lv_font();
+                    lv_text_get_size(&size, text.c_str(), font, 0, 0, 294, LV_TEXT_FLAG_NONE);
+                  }
+                  const int hoehe = std::min<int>(size.y, 3 * lv_font_get_line_height(font));
+                  // 110 px Icon plus 16 px Abstand, beides zusammen mittig.
+                  const int icon_h = glyph != nullptr ? 97 : 0;
+                  lv_obj_set_style_text_font(id(lbl_notify_text), font, 0);
+                  lv_obj_set_style_text_line_space(id(lbl_notify_text), 0, 0);
+                  lv_obj_set_height(id(lbl_notify_text), hoehe);
+                  lv_obj_align(id(lbl_notify_text), LV_ALIGN_CENTER, 0, icon_h / 2);
+                  lv_obj_align(id(lbl_notify_icon), LV_ALIGN_CENTER, 0, -(hoehe + 12) / 2);
+                  lv_label_set_text(id(lbl_notify_icon), glyph != nullptr ? glyph : "");
+                  lv_label_set_text(id(lbl_notify_text), text.c_str());
+                }
+                // Wie die ergebnis-Zeile in voice.yaml: ohne sie ist nicht zu
+                // unterscheiden, ob der Name nicht erkannt wurde oder die Anzeige
+                // klemmt - und diese Frage kostet sonst eine Runde aus Compile
+                // und OTA.
+                ESP_LOGI("hinweis", "icon='%s' -> %s", icon.c_str(),
+                         glyph == nullptr ? "kein Glyph" : "erkannt");
+                id(hint_text_only) = (glyph == nullptr);
+                id(hint_compact) = !h->tag.empty();
+                id(hint_active) = true;
+            - script.execute: update_ui
+            - delay: !lambda return hints::remaining(millis());
+      - lambda: id(hint_active) = false;
+      - script.execute: update_ui
+
+  - id: show_mood
+    parameters:
+      stimmung: string
+      sekunden: int
+    then:
+      - lambda: |-
+          static const char *const NAMEN[] = {
+              "neutral", "happy", "laughing", "surprised", "skeptical",
+              "tired", "winking", "sad"};
+          std::string name = stimmung;
+          for (char &c : name)
+            if (c >= 'A' && c <= 'Z') c += 32;
+          for (int i = 0; i < 8; i++) {
+            if (name != NAMEN[i]) continue;
+            ESP_LOGI("stimmung", "%s", NAMEN[i]);
+            id(hold_mood).execute(i, sekunden);
+            return;
+          }
+          ESP_LOGW("stimmung", "unbekannt: '%s'", stimmung.c_str());
+
+  - id: hold_mood
+    mode: restart
+    parameters:
+      art: int
+      sekunden: int
+    then:
+      - lambda: id(mood_kind) = art;
+      - if:
+          condition:
+            lambda: |-
+              return art != 0
+                  && (id(sel_standby_page).active_index().value_or(0) == 2
+                      || id(sel_standby_page).active_index().value_or(0) == 5)
+                  && id(voice_assistant_phase) == ${phase_idle}
+                  && !id(timer_active) && !id(hint_active);
+          then:
+            - script.execute: update_ui
+      - if:
+          condition:
+            lambda: return art != 0;
+          then:
+            - delay: !lambda |-
+                return (sekunden <= 0 ? 10 : (sekunden > 60 ? 60 : sekunden)) * 1000;
+            - wait_until:
+                condition:
+                  lambda: |-
+                    return id(voice_assistant_phase) != ${phase_thinking}
+                        && id(voice_assistant_phase) != ${phase_replying};
+                timeout: 90s
+            - lambda: id(mood_kind) = 0;
+
+  - id: update_ui
+    mode: restart
+    then:
+      - lambda: |-
+          lv_obj_t *const alle[] = {
+              id(lbl_icon), id(dot_1), id(dot_2), id(dot_3),
+              id(bar_1), id(bar_2), id(bar_3), id(bar_4), id(bar_5),
+              id(box_result), id(box_weather),
+              id(lbl_hint_icon), id(lbl_hint_text),
+              id(lbl_notify_icon), id(lbl_notify_text)};
+          for (lv_obj_t *w : alle)
+            lv_obj_add_flag(w, LV_OBJ_FLAG_HIDDEN);
+
+          // Ein Hinweis von aussen (API-Aktion show_hint) belegt die
+          // Anzeige nur, solange nichts Wichtigeres los ist. Faengt ein
+          // Sprachvorgang an, tritt er zurueck und kommt danach von selbst
+          // wieder - sein Skript laeuft im Hintergrund weiter und raeumt am
+          // Ende auf.
+          if (id(hint_active) &&
+              (id(voice_assistant_phase) == ${phase_idle} ||
+               id(voice_assistant_phase) == ${phase_muted})) {
+            // Ohne erkanntes Icon bleibt es beim Text - siehe show_hint.
+            if (!id(hint_text_only))
+              lv_obj_remove_flag(id(hint_compact) ? id(lbl_notify_icon) : id(lbl_hint_icon), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_remove_flag(id(hint_compact) ? id(lbl_notify_text) : id(lbl_hint_text), LV_OBJ_FLAG_HIDDEN);
+            return;
+          }
+
+          // Glyph und Farbe des Statusicons. Seit dem Wegfall des Rings traegt
+          // das Icon die Farbcodierung.
+          const char *glyph = nullptr;
+          int farbe = ${color_text_dim};
+
+          switch (id(voice_assistant_phase)) {
+            case ${phase_thinking}:
+              lv_obj_remove_flag(id(dot_1), LV_OBJ_FLAG_HIDDEN);
+              lv_obj_remove_flag(id(dot_2), LV_OBJ_FLAG_HIDDEN);
+              lv_obj_remove_flag(id(dot_3), LV_OBJ_FLAG_HIDDEN);
+              break;
+
+            case ${phase_replying}:
+              lv_obj_remove_flag(id(bar_1), LV_OBJ_FLAG_HIDDEN);
+              lv_obj_remove_flag(id(bar_2), LV_OBJ_FLAG_HIDDEN);
+              lv_obj_remove_flag(id(bar_3), LV_OBJ_FLAG_HIDDEN);
+              lv_obj_remove_flag(id(bar_4), LV_OBJ_FLAG_HIDDEN);
+              lv_obj_remove_flag(id(bar_5), LV_OBJ_FLAG_HIDDEN);
+              break;
+
+            case ${phase_result}:
+              if (id(result_kind) == 1) {
+                // Zahl (schon auf eine Nachkommastelle gerundet) und Einheit
+                // (schon grossgeschrieben) kommen fertig aus on_tts_start in
+                // packages/common/voice.yaml - hier wird nur noch gesetzt und
+                // gezeigt. Kein Icon mehr zur Einheit: das Design "Rundes
+                // Display Konzepte" traegt die Messwertanzeige allein ueber
+                // Zahl, Trennlinie und Einheitstext.
+                lv_label_set_text(id(lbl_value), id(result_value).c_str());
+                lv_label_set_text(id(lbl_unit), id(result_unit).c_str());
+                lv_obj_remove_flag(id(box_result), LV_OBJ_FLAG_HIDDEN);
+              } else if (id(result_kind) == 3) {
+                // Wetter auf Nachfrage (show_weather -> stage_weather). Icon,
+                // Zahl und Einheit kommen fertig aus stage_weather in
+                // packages/common/voice.yaml - hier wird nur noch gesetzt und
+                // gezeigt, wie beim Messwert oben.
+                lv_label_set_text(id(lbl_weather_icon),
+                                   id(weather_icon_glyph).c_str());
+                lv_label_set_text(id(lbl_weather_value),
+                                   id(result_value).c_str());
+                lv_label_set_text(id(lbl_weather_unit),
+                                   id(result_unit).c_str());
+                lv_obj_remove_flag(id(box_weather), LV_OBJ_FLAG_HIDDEN);
+              } else {
+                glyph = "\U0000E668";  // check
+                farbe = id(replying_color);
+              }
+              break;
+
+            case ${phase_timer_ringing}:
+              glyph = "\U0000E7F7";  // notifications_active
+              farbe = ${color_timer};
+              break;
+
+            case ${phase_listening}:
+              // Ohne vorangegangenes Wake Word ist das die Antwort auf eine
+              // Rueckfrage von Home Assistant - das Fragezeichen macht
+              // sichtbar, dass das Geraet auf eine Antwort wartet und nicht
+              // auf einen neuen Befehl. Beide Glyphen atmen (interval: am
+              // Dateiende).
+              glyph = id(is_followup) ? "\U0000EB8B" : "\U0000E31D";
+              farbe = id(listening_color);
+              break;
+
+            case ${phase_error}:
+              // Drei sehr verschiedene Lagen, die frueher alle gleich rot
+              // aussahen: nicht verstanden, Home Assistant nicht erreichbar,
+              // echter Fehler.
+              if (id(error_kind) == 1) {
+                glyph = "\U0000EB8B";  // question_mark
+                farbe = ${color_thinking};
+              } else if (id(error_kind) == 2) {
+                glyph = "\U0000E648";  // wifi_off
+                farbe = ${color_text_dim};
+              } else {
+                glyph = "\U0000F083";  // warning
+                farbe = ${color_error};
+              }
+              break;
+
+            case ${phase_muted}:
+              glyph = "\U0000E02B";  // mic_off
+              break;
+
+            case ${phase_not_ready}:
+              glyph = "\U0000E648";  // wifi_off
+              break;
+
+            default:
+              // phase_idle: nichts in der Mitte, es geht ohnehin in den Standby
+              break;
+          }
+
+          if (glyph != nullptr) {
+            lv_label_set_text(id(lbl_icon), glyph);
+            lv_obj_set_style_text_color(
+                id(lbl_icon), lv_color_hex((uint32_t) farbe), LV_PART_MAIN);
+            lv_obj_remove_flag(id(lbl_icon), LV_OBJ_FLAG_HIDDEN);
+          }
+
+          // Gegenstueck zur Logzeile in on_tts_start (packages/common/voice.yaml):
+          // dort steht, was erkannt wurde, hier, was daraus auf dem Schirm
+          // wurde. Erst beides zusammen trennt "falsch erkannt" von "nicht
+          // angezeigt" - ohne das kostet die Unterscheidung eine Runde aus
+          // Compile und OTA.
+          ESP_LOGI("anzeige",
+                   "phase=%d art=%d wert_sichtbar=%d wetter_sichtbar=%d icon_sichtbar=%d",
+                   id(voice_assistant_phase), id(result_kind),
+                   !lv_obj_has_flag(id(box_result), LV_OBJ_FLAG_HIDDEN),
+                   !lv_obj_has_flag(id(box_weather), LV_OBJ_FLAG_HIDDEN),
+                   !lv_obj_has_flag(id(lbl_icon), LV_OBJ_FLAG_HIDDEN));
+
+      - if:
+          condition:
+            lambda: |-
+              return (id(voice_assistant_phase) == ${phase_idle}
+                      || id(voice_assistant_phase) == ${phase_muted}
+                      || id(voice_assistant_phase) == ${phase_not_ready})
+                  && !id(hint_active);
+          then:
+            - if:
+                condition:
+                  lambda: return id(voice_assistant_phase) == ${phase_idle};
+                then:
+                  - script.execute: show_standby_page
+                else:
+                  - lvgl.page.show: page_main
+            - light.turn_on:
+                id: display_level
+                brightness: !lambda "return id(num_standby_brightness).state / 100.0f;"
+            - light.turn_on: display_brightness
+            - script.execute: standby_return
+          else:
+            - script.execute: wake_display
+
+  - id: on_screen_touch
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: return id(timer_ringing);
+          then:
+            - script.execute: timer_stop_ringing
+          else:
+            - if:
+                condition:
+                  lambda: |-
+                    return id(voice_assistant_phase) == ${phase_listening}
+                        || id(voice_assistant_phase) == ${phase_thinking}
+                        || id(voice_assistant_phase) == ${phase_replying};
+                then:
+                  - script.execute: abort_session
+                else:
+                  - if:
+                      condition:
+                        lambda: |-
+                          return id(voice_assistant_phase) == ${phase_idle}
+                              || id(voice_assistant_phase) == ${phase_muted}
+                              || id(voice_assistant_phase) == ${phase_not_ready};
+                      then:
+                        - if:
+                            condition:
+                              lvgl.page.is_showing: page_off
+                            then:
+                              - if:
+                                  condition:
+                                    lambda: return id(voice_assistant_phase) == ${phase_idle};
+                                  then:
+                                    - script.execute: show_standby_page
+                                  else:
+                                    - lvgl.page.show: page_main
+                              - light.turn_on:
+                                  id: display_level
+                                  brightness: !lambda "return id(num_standby_brightness).state / 100.0f;"
+                              - light.turn_on: display_brightness
+                              - script.execute: standby_return
+                            else:
+                              - if:
+                                  condition:
+                                    lambda: return !id(hint_active);
+                                  then:
+                                    - script.stop: standby_return
+                                    - script.execute: sleep_display
+                                  else:
+                                    - lambda: |-
+                                        const hints::Hint *h = hints::top(millis());
+                                        if (h == nullptr || h->tag.empty()) return;
+                                        const std::string gelesen = h->tag;
+                                        id(clear_hint).execute(gelesen);
+                      else:
+                        - script.execute: wake_display
+
+  - id: on_touch_release
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: return id(touch_deferred);
+          then:
+            - lambda: |-
+                id(touch_deferred) = false;
+                if (id(timer_ringing) || id(hint_active) ||
+                    (id(voice_assistant_phase) != ${phase_idle} &&
+                     id(voice_assistant_phase) != ${phase_muted})) {
+                  return;
+                }
+                const int32_t raw_dx = id(touch_last_x) - id(touch_start_x);
+                const int32_t raw_dy = id(touch_last_y) - id(touch_start_y);
+                int32_t dx = raw_dx;
+                int32_t dy = raw_dy;
+                switch (id(sel_rotation).active_index().value_or(0)) {
+                  case 1:  // 90°
+                    dx = raw_dy;
+                    dy = -raw_dx;
+                    break;
+                  case 2:  // 180°
+                    dx = -raw_dx;
+                    dy = -raw_dy;
+                    break;
+                  case 3:  // 270°
+                    dx = -raw_dy;
+                    dy = raw_dx;
+                    break;
+                  default:  // 0°
+                    break;
+                }
+                const int32_t adx = dx < 0 ? -dx : dx;
+                const int32_t ady = dy < 0 ? -dy : dy;
+                if (adx >= ${swipe_min_distance} && adx > ady &&
+                    id(sw_swipe_standby_page).state && !id(timer_active) &&
+                    id(voice_assistant_phase) == ${phase_idle}) {
+                  id(evt_display_touch).trigger(dx < 0 ? "swipe_left"
+                                                       : "swipe_right");
+                  auto call = id(sel_standby_page).make_call();
+                  if (dx < 0)
+                    call.select_next(true);
+                  else
+                    call.select_previous(true);
+                  call.perform();
+                  id(standby_return).execute();
+                } else if (ady >= ${swipe_min_distance} && ady > adx &&
+                           id(sw_swipe_mute).state) {
+                  id(evt_display_touch).trigger(dy < 0 ? "swipe_up"
+                                                       : "swipe_down");
+                  id(mute).toggle();
+                } else {
+                  id(on_screen_touch).execute();
+                  id(detect_tap).execute();
+                }
+
+  - id: detect_tap
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: |-
+              return id(voice_assistant_phase) == ${phase_idle}
+                  || id(voice_assistant_phase) == ${phase_muted};
+          then:
+            - lambda: id(tap_count)++;
+            - delay: ${double_tap_window}
+            - lambda: |-
+                const bool doppelt = id(tap_count) > 1;
+                id(tap_count) = 0;
+                id(evt_display_touch).trigger(doppelt ? "double_press"
+                                                       : "single_press");
+
+  - id: wake_display
+    mode: restart
+    then:
+      - script.stop: standby_return
+      - if:
+          condition:
+            lambda: |-
+              const auto seite = id(sel_standby_page).active_index().value_or(0);
+              return (seite == 2 || seite == 5)
+                  && !id(hint_active)
+                  && (id(voice_assistant_phase) == ${phase_listening}
+                      || id(voice_assistant_phase) == ${phase_thinking}
+                      || id(voice_assistant_phase) == ${phase_replying}
+                      || (id(voice_assistant_phase) == ${phase_result}
+                          && (id(result_kind) == 2 || id(result_kind) == 4))
+                      || (seite == 5
+                          && id(voice_assistant_phase) == ${phase_error}
+                          && id(error_kind) == 1));
+          then:
+            - if:
+                condition:
+                  lambda: return id(sel_standby_page).active_index().value_or(0) == 5;
+                then:
+                  - lvgl.page.show: page_lumi
+                else:
+                  - lvgl.page.show: page_face
+          else:
+            - lvgl.page.show: page_main
+      - light.turn_on:
+          id: display_level
+          brightness: !lambda "return id(num_display_brightness).state / 100.0f;"
+      - light.turn_on: display_brightness
+
+  - id: sleep_display
+    mode: restart
+    then:
+      - light.turn_off: display_level
+      - light.turn_off: display_brightness
+      - lvgl.page.show: page_off
+
+  - id: standby_return
+    mode: restart
+    then:
+      - delay: !lambda "return (uint32_t) id(num_standby_timeout).state * 1000;"
+      - script.execute: sleep_display
+
+  - id: show_standby_page
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: |-
+              return id(sel_standby_page).active_index().value_or(0) == 1
+                  && !id(timer_active);
+          then:
+            - script.execute: update_dial
+            - lvgl.page.show: page_dial
+          else:
+            - if:
+                condition:
+                  lambda: |-
+                    return id(sel_standby_page).active_index().value_or(0) == 2
+                        && !id(timer_active);
+                then:
+                  - lvgl.page.show: page_face
+                else:
+                  - if:
+                      condition:
+                        lambda: |-
+                          return id(sel_standby_page).active_index().value_or(0) == 3
+                              && !id(timer_active);
+                      then:
+                        - script.execute: update_binary
+                        - lvgl.page.show: page_binary
+                      else:
+                        - if:
+                            condition:
+                              lambda: |-
+                                return id(sel_standby_page).active_index().value_or(0) == 4
+                                    && !id(timer_active);
+                            then:
+                              - script.execute: update_segment
+                              - lvgl.page.show: page_segment
+                            else:
+                              - if:
+                                  condition:
+                                    lambda: |-
+                                      return id(sel_standby_page).active_index().value_or(0) == 5
+                                          && !id(timer_active);
+                                  then:
+                                    - lvgl.page.show: page_lumi
+                                  else:
+                                    - script.execute: update_clock
+                                    - lvgl.page.show: page_standby
+      - script.execute: update_timer_ui
+
+  - id: update_timer_ui
+    mode: restart
+    then:
+      - if:
+          condition:
+            and:
+              - lambda: return id(voice_assistant_phase) == ${phase_idle};
+              - or:
+                  - lvgl.page.is_showing: page_dial
+                  - lvgl.page.is_showing: page_face
+                  - lvgl.page.is_showing: page_binary
+                  - lvgl.page.is_showing: page_segment
+                  - lvgl.page.is_showing: page_lumi
+              - lambda: return id(timer_active);
+          then:
+            - script.execute: update_clock
+            - lvgl.page.show: page_standby
+      - if:
+          condition:
+            and:
+              - lambda: |-
+                  return !id(timer_active)
+                      && id(sel_standby_page).active_index().value_or(0) != 0;
+              - lvgl.page.is_showing: page_standby
+          then:
+            - if:
+                condition:
+                  lambda: return id(sel_standby_page).active_index().value_or(0) == 1;
+                then:
+                  - script.execute: update_dial
+                  - lvgl.page.show: page_dial
+                else:
+                  - if:
+                      condition:
+                        lambda: return id(sel_standby_page).active_index().value_or(0) == 3;
+                      then:
+                        - script.execute: update_binary
+                        - lvgl.page.show: page_binary
+                      else:
+                        - if:
+                            condition:
+                              lambda: return id(sel_standby_page).active_index().value_or(0) == 4;
+                            then:
+                              - script.execute: update_segment
+                              - lvgl.page.show: page_segment
+                            else:
+                              - if:
+                                  condition:
+                                    lambda: return id(sel_standby_page).active_index().value_or(0) == 5;
+                                  then:
+                                    - lvgl.page.show: page_lumi
+                                  else:
+                                    - lvgl.page.show: page_face
+
+      - if:
+          condition:
+            lambda: return id(timer_active) && id(timer_total) > 0;
+          then:
+            - script.stop: ring_fade_out
+            - lambda: |-
+                int32_t wert = (int32_t) (1000.0f * (float) id(timer_left) /
+                                          (float) id(timer_total));
+                if (wert < 0) wert = 0;
+                if (wert > 1000) wert = 1000;
+                lv_arc_set_value(id(ring_timer), wert);
+                lv_obj_set_style_arc_opa(id(ring_timer), LV_OPA_COVER,
+                                         LV_PART_INDICATOR);
+                lv_obj_remove_flag(id(ring_timer), LV_OBJ_FLAG_HIDDEN);
+                // lv_arc_set_value invalidiert nur die Flaeche zwischen altem
+                // und neuem Winkel (inv_arc_area in lv_arc.c). Deren
+                // Quadrant-Aufteilung (lv_draw_arc_get_area, alle 90 Grad)
+                // lässt an genau diesen Grenzen - hier bei Wert 500, also
+                // 6-Uhr-Position - ein bis zwei Pixel der alten Fuellung
+                // stehen. Volles Invalidieren kostet hier nichts: der Wert
+                // aendert sich nur einmal pro Sekunde, nicht 25 Mal.
+                lv_obj_invalidate(id(ring_timer));
+                // Wert 500 liegt bei start_angle 270 fast exakt auf dem
+                // Sued-Kardinalwinkel (270+179.5=449.5 mod 360=89.5 Grad,
+                // hinter dem Countdown-Text) - das trifft *jeden* Timer bei
+                // 50 % Restlaufzeit, unabhaengig von der Gesamtdauer. Das
+                // volle Invalidieren oben behebt nur die Redraw-Flaeche,
+                // nicht einen zusaetzlichen, davon unabhaengigen Rest: die
+                // runde Kappe von LVGLs Arc-Renderer zieht an exakten
+                // Kardinalwinkeln einen Anti-Aliasing-Saum, der bei jedem
+                // Redraw gleich wieder erscheint. Deshalb arc_rounded: false
+                // am Indikator oben, statt hier weiter an der
+                // Invalidierungsflaeche zu drehen.
+          else:
+            - if:
+                condition:
+                  lambda: |-
+                    return !lv_obj_has_flag(id(ring_timer), LV_OBJ_FLAG_HIDDEN)
+                        && !id(ring_fade_out).is_running();
+                then:
+                  - script.execute: ring_fade_out
+
+      - if:
+          condition:
+            lvgl.page.is_showing: page_standby
+          then:
+            - lambda: |-
+                lv_obj_t *const teile[3] = {id(lbl_timer_pre),
+                                            id(lbl_timer_colon),
+                                            id(lbl_timer_sec)};
+                if (id(timer_active)) {
+                  const int rest = id(timer_left);
+                  const int stunden = rest / 3600;
+                  const int minuten = (rest % 3600) / 60;
+                  const int sekunden = rest % 60;
+                  // Links vom letzten Doppelpunkt steht bei einem langen Timer
+                  // "1:23", sonst nur "05". Der letzte Doppelpunkt ist der
+                  // Ankerpunkt in der Bildschirmmitte.
+                  const std::string vorn =
+                      stunden > 0
+                          ? esphome::str_sprintf("%d:%02d", stunden, minuten)
+                          : esphome::str_sprintf("%02d", minuten);
+                  lv_label_set_text(id(lbl_timer_pre), vorn.c_str());
+                  lv_label_set_text(id(lbl_timer_colon), ":");
+                  lv_label_set_text(
+                      id(lbl_timer_sec),
+                      esphome::str_sprintf("%02d", sekunden).c_str());
+
+                  // Mit Stunden waere die linke Box zu breit fuer den runden
+                  // Bildschirm - dann wandert die ganze Gruppe nach rechts.
+                  //
+                  // lv_obj_set_style_x und nicht lv_obj_set_x: der Codegen
+                  // legt `x:` als Style-Property an (lv_obj_set_style_x im
+                  // generierten main.cpp), und `lvgl.widget.update` schreibt
+                  // dorthin zurueck.
+                  // Ab zehn Stunden kommt links eine Ziffer dazu, und der
+                  // Countdown steht dann nicht mehr sauber im runden Bild.
+                  // Ein zweiter Versatz war der naheliegende Versuch und hat
+                  // es schlimmer gemacht: die Gruppe rutschte sichtbar aus der
+                  // Mitte. Es bleibt bei einem Versatz - Timer ueber zehn
+                  // Stunden sind der dokumentierte Grenzfall (README).
+                  const int16_t versatz = stunden > 0 ? ${timer_hour_shift} : 0;
+                  lv_obj_set_style_x(id(lbl_timer_pre),
+                                     -${timer_part_offset} + versatz, LV_PART_MAIN);
+                  lv_obj_set_style_x(id(lbl_timer_colon), versatz, LV_PART_MAIN);
+                  lv_obj_set_style_x(id(lbl_timer_sec),
+                                     ${timer_part_offset} + versatz, LV_PART_MAIN);
+
+                  lv_label_set_text(id(lbl_date), id(timer_name).empty()
+                                                      ? "Timer"
+                                                      : id(timer_name).c_str());
+                  lv_obj_add_flag(id(lbl_clock), LV_OBJ_FLAG_HIDDEN);
+                  for (lv_obj_t *w : teile)
+                    lv_obj_remove_flag(w, LV_OBJ_FLAG_HIDDEN);
+                } else {
+                  for (lv_obj_t *w : teile)
+                    lv_obj_add_flag(w, LV_OBJ_FLAG_HIDDEN);
+                  lv_obj_remove_flag(id(lbl_clock), LV_OBJ_FLAG_HIDDEN);
+                }
+      - if:
+          condition:
+            lambda: return !id(timer_active);
+          then:
+            - script.execute: update_clock
+
+  - id: ring_fade_out
+    mode: restart
+    then:
+      - lambda: |-
+          id(ring_fade_from) = lv_arc_get_value(id(ring_timer));
+          id(ring_fade_step) = 0;
+      - repeat:
+          count: ${ring_fade_steps}
+          then:
+            - lambda: |-
+                id(ring_fade_step)++;
+                const float f = 1.0f - (float) id(ring_fade_step) /
+                                           (float) ${ring_fade_steps};
+                lv_arc_set_value(id(ring_timer),
+                                 (int32_t) (id(ring_fade_from) * f));
+                lv_obj_set_style_arc_opa(id(ring_timer),
+                                         (lv_opa_t) (255.0f * f),
+                                         LV_PART_INDICATOR);
+                // Siehe update_timer_ui: dieselbe Quadranten-Randluecke von
+                // lv_arc_set_value, hier bei jedem der 14 Schritte moeglich.
+                lv_obj_invalidate(id(ring_timer));
+            - delay: ${ring_fade_step_time}
+      - lambda: |-
+          lv_obj_add_flag(id(ring_timer), LV_OBJ_FLAG_HIDDEN);
+          lv_obj_set_style_arc_opa(id(ring_timer), LV_OPA_COVER,
+                                   LV_PART_INDICATOR);
+
+  - id: update_clock
+    then:
+      - if:
+          condition:
+            lambda: return !id(timer_active);
+          then:
+            - lvgl.label.update:
+                id: lbl_clock
+                text: !lambda |-
+                  return id(ha_time).now().is_valid()
+                       ? id(ha_time).now().strftime("%H:%M")
+                       : std::string("--:--");
+            - lvgl.label.update:
+                id: lbl_date
+                text: !lambda |-
+                  static const char *const WEEKDAY_EN[] = {
+                    "Sunday", "Monday", "Tuesday", "Wednesday",
+                    "Thursday", "Friday", "Saturday"};
+                  static const char *const MONTH_EN[] = {
+                    "January", "February", "March", "April", "May", "June",
+                    "July", "August", "September", "October", "November",
+                    "December"};
+                  static const char *const WOCHENTAG_DE[] = {
+                    "Sonntag", "Montag", "Dienstag", "Mittwoch",
+                    "Donnerstag", "Freitag", "Samstag"};
+                  static const char *const MONAT_DE[] = {
+                    "Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
+                    "August", "September", "Oktober", "November", "Dezember"};
+                  auto t = id(ha_time).now();
+                  if (!t.is_valid() || t.day_of_week < 1 || t.day_of_week > 7 ||
+                      t.month < 1 || t.month > 12)
+                    return std::string("");
+                  if (id(sel_display_language).active_index().value_or(0) == 1) {
+                    return esphome::str_sprintf("%s, %d. %s",
+                                                WOCHENTAG_DE[t.day_of_week - 1],
+                                                t.day_of_month,
+                                                MONAT_DE[t.month - 1]);
+                  }
+                  return esphome::str_sprintf("%s, %s %d",
+                                              WEEKDAY_EN[t.day_of_week - 1],
+                                              MONTH_EN[t.month - 1],
+                                              t.day_of_month);
+
+  - id: update_segment
+    mode: restart
+    then:
+      - lambda: |-
+          const auto t = id(ha_time).now();
+          const int digits[4] = {t.hour / 10, t.hour % 10, t.minute / 10, t.minute % 10};
+          static const uint8_t masks[10] = {
+              0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F};
+          lv_obj_t *const segments[4][7] = {
+              {id(segment_h10_a), id(segment_h10_b), id(segment_h10_c), id(segment_h10_d),
+               id(segment_h10_e), id(segment_h10_f), id(segment_h10_g)},
+              {id(segment_h1_a), id(segment_h1_b), id(segment_h1_c), id(segment_h1_d),
+               id(segment_h1_e), id(segment_h1_f), id(segment_h1_g)},
+              {id(segment_m10_a), id(segment_m10_b), id(segment_m10_c), id(segment_m10_d),
+               id(segment_m10_e), id(segment_m10_f), id(segment_m10_g)},
+              {id(segment_m1_a), id(segment_m1_b), id(segment_m1_c), id(segment_m1_d),
+               id(segment_m1_e), id(segment_m1_f), id(segment_m1_g)}};
+          for (int col = 0; col < 4; col++) {
+            const uint8_t mask = t.is_valid() ? masks[digits[col]] : 0x40;
+            for (int bit = 0; bit < 7; bit++) {
+              if (mask & (1 << bit))
+                lv_obj_remove_flag(segments[col][bit], LV_OBJ_FLAG_HIDDEN);
+              else
+                lv_obj_add_flag(segments[col][bit], LV_OBJ_FLAG_HIDDEN);
+            }
+          }
+
+  - id: update_binary
+    mode: restart
+    then:
+      - lambda: |-
+          const auto t = id(ha_time).now();
+          const bool valid = t.is_valid();
+          const int digits[6] = {
+              t.hour / 10, t.hour % 10, t.minute / 10,
+              t.minute % 10, t.second / 10, t.second % 10};
+          lv_obj_t *const labels[6] = {
+              id(binary_h10), id(binary_h1), id(binary_m10),
+              id(binary_m1), id(binary_s10), id(binary_s1)};
+          lv_obj_t *const dots[6][4] = {
+              {id(binary_h10_b0), id(binary_h10_b1), nullptr, nullptr},
+              {id(binary_h1_b0), id(binary_h1_b1), id(binary_h1_b2), id(binary_h1_b3)},
+              {id(binary_m10_b0), id(binary_m10_b1), id(binary_m10_b2), nullptr},
+              {id(binary_m1_b0), id(binary_m1_b1), id(binary_m1_b2), id(binary_m1_b3)},
+              {id(binary_s10_b0), id(binary_s10_b1), id(binary_s10_b2), nullptr},
+              {id(binary_s1_b0), id(binary_s1_b1), id(binary_s1_b2), id(binary_s1_b3)}};
+          for (int col = 0; col < 6; col++) {
+            const char text[2] = {valid ? static_cast<char>('0' + digits[col]) : '-', '\0'};
+            lv_label_set_text(labels[col], text);
+            for (int bit = 0; bit < 4; bit++) {
+              if (dots[col][bit] == nullptr) continue;
+              const bool on = valid && (digits[col] & (1 << bit));
+              lv_obj_set_style_bg_opa(dots[col][bit], on ? LV_OPA_COVER : 56,
+                                      LV_PART_MAIN);
+            }
+          }
+
+  - id: update_dial
+    mode: restart
+    then:
+      - lambda: |-
+          auto t = id(ha_time).now();
+          if (!t.is_valid()) {
+            // Vor der ersten Zeit aus Home Assistant gibt es nichts
+            // hervorzuheben. Der Kranz steht, die Marke bleibt weg - eine
+            // Marke auf der Zwoelf waere eine Falschaussage.
+            lv_obj_add_flag(id(dial_active)->obj, LV_OBJ_FLAG_HIDDEN);
+            return;
+          }
+
+          static const float BOGEN = 3.14159265f / 180.0f;
+
+          // --- Minutenmarke ---
+          // Dieselbe Rechnung wie fuer die festen Striche (Kopfkommentar von
+          // page_dial), nur mit Laenge ${dial_mark_len}. Das Punktearray muss
+          // LVGL ueberdauern: lv_line_set_points uebernimmt den Zeiger, es
+          // kopiert nicht - deshalb static und nicht auf dem Stapel.
+          static lv_point_precise_t marke[2];
+          const float am = t.minute * 6.0f * BOGEN;
+          const float ux = sinf(am), uy = -cosf(am);
+          const float hx = 0.5f * ${dial_mark_len} * ux;
+          const float hy = 0.5f * ${dial_mark_len} * uy;
+          const int32_t bw = (int32_t) lroundf(2.0f * fabsf(hx));
+          const int32_t bh = (int32_t) lroundf(2.0f * fabsf(hy));
+          marke[0].x = hx > 0 ? 0 : bw;
+          marke[0].y = hy > 0 ? 0 : bh;
+          marke[1].x = hx > 0 ? bw : 0;
+          marke[1].y = hy > 0 ? bh : 0;
+          lv_line_set_points(id(dial_active)->obj, marke, 2);
+          // Nach set_points, sonst zieht die Inhaltsgroesse die Box wieder auf
+          // die Punkte zusammen. Die Mindestgroesse 1 gilt den vier
+          // achsparallelen Stellungen (0, 15, 30, 45): eine Box der Breite 0
+          // hat eine leere Flaeche und wuerde beim Zeichnen uebersprungen.
+          lv_obj_set_size(id(dial_active)->obj, bw > 0 ? bw : 1, bh > 0 ? bh : 1);
+
+          const int32_t mx = (int32_t) lroundf(${dial_radius} * ux);
+          const int32_t my = (int32_t) lroundf(${dial_radius} * uy);
+          lv_obj_align(id(dial_active)->obj, LV_ALIGN_CENTER, mx, my);
+          lv_obj_remove_flag(id(dial_active)->obj, LV_OBJ_FLAG_HIDDEN);
+
+          // --- Stundenziffer ---
+          int stunde = t.hour % 12;
+          if (stunde == 0) stunde = 12;
+          lv_obj_t *const zahlen[12] = {
+              id(dial_n01), id(dial_n02), id(dial_n03), id(dial_n04),
+              id(dial_n05), id(dial_n06), id(dial_n07), id(dial_n08),
+              id(dial_n09), id(dial_n10), id(dial_n11), id(dial_n12)};
+
+          // Die vorige Ziffer bekommt den Kranzstil zurueck. 204 ist das
+          // text_opa: 80% aus dial_st_num.
+          static int8_t vorige = -1;
+          if (vorige >= 1 && vorige <= 12) {
+            lv_obj_set_style_text_color(zahlen[vorige - 1],
+                                        lv_color_hex(${color_text}), LV_PART_MAIN);
+            lv_obj_set_style_text_opa(zahlen[vorige - 1], (lv_opa_t) 204,
+                                      LV_PART_MAIN);
+          }
+          lv_obj_set_style_text_color(
+              zahlen[stunde - 1], lv_color_hex(${color_dial}),
+              LV_PART_MAIN);
+          lv_obj_set_style_text_opa(zahlen[stunde - 1], LV_OPA_COVER,
+                                    LV_PART_MAIN);
+          vorige = (int8_t) stunde;
+
+interval:
+  - interval: ${dot_step_time}
+    then:
+      - if:
+          condition:
+            lvgl.page.is_showing: page_main
+          then:
+            - lambda: |-
+                if (id(voice_assistant_phase) != ${phase_thinking})
+                  return;
+                static uint8_t step = 0;
+                static const int16_t X[3] = {-${dot_gap}, 0, ${dot_gap}};
+                lv_obj_t *const dots[3] = {id(dot_1), id(dot_2), id(dot_3)};
+                const uint8_t versatz = ${dot_cycle_steps} / 3;
+                for (uint8_t i = 0; i < 3; i++) {
+                  uint8_t p = (step + ${dot_cycle_steps} - versatz * i) % ${dot_cycle_steps};
+                  float a = 0.5f * (1.0f + cosf(6.2831853f * p / ${dot_cycle_steps}));
+                  int16_t groesse = ${dot_size} + (int16_t) (a * (${dot_size_max} - ${dot_size}));
+                  lv_obj_set_size(dots[i], groesse, groesse);
+                  // Nach jeder Groessenaenderung neu ausrichten, sonst waechst
+                  // der Punkt nach rechts unten statt aus seiner Mitte heraus.
+                  lv_obj_align(dots[i], LV_ALIGN_CENTER, X[i], -(int16_t) (a * ${dot_lift}));
+                  lv_obj_set_style_bg_opa(
+                      dots[i], (lv_opa_t) (${dot_opa_min} + a * (255 - ${dot_opa_min})),
+                      LV_PART_MAIN);
+                }
+                step = (step + 1) % ${dot_cycle_steps};
+
+  - interval: ${mic_step_time}
+    then:
+      - lambda: |-
+          static bool aktiv = false;
+          static uint8_t step = 0;
+          // Dieselbe Animation traegt die Glocke eines abgelaufenen Timers -
+          // beide Male ist es dasselbe Widget (lbl_icon) in derselben Groesse,
+          // es braucht also keinen zweiten Takt.
+          const bool pulst =
+              id(voice_assistant_phase) == ${phase_listening} ||
+              id(voice_assistant_phase) == ${phase_timer_ringing};
+          if (!pulst) {
+            if (aktiv) {
+              aktiv = false;
+              lv_obj_set_style_text_opa(id(lbl_icon), LV_OPA_COVER, LV_PART_MAIN);
+              lv_obj_align(id(lbl_icon), LV_ALIGN_CENTER, 0, 0);
+            }
+            return;
+          }
+          if (!aktiv) {
+            aktiv = true;
+            step = 0;
+          }
+          float a = 0.5f * (1.0f - cosf(6.2831853f * step / ${mic_cycle_steps}));
+          lv_obj_set_style_text_opa(
+              id(lbl_icon), (lv_opa_t) (${mic_opa_min} + a * (255 - ${mic_opa_min})),
+              LV_PART_MAIN);
+          lv_obj_align(id(lbl_icon), LV_ALIGN_CENTER, 0,
+                       -(int16_t) (a * ${mic_lift}));
+          step = (step + 1) % ${mic_cycle_steps};
+
+  - interval: ${bar_step_time}
+    then:
+      - if:
+          condition:
+            lvgl.page.is_showing: page_main
+          then:
+            - lambda: |-
+                static bool aktiv = false;
+                static uint8_t step = 0;
+                if (id(voice_assistant_phase) != ${phase_replying}) {
+                  aktiv = false;
+                  return;
+                }
+                if (!aktiv) {
+                  aktiv = true;
+                  step = 0;
+                }
+                static const int16_t X[5] = {-2 * ${bar_gap}, -${bar_gap}, 0,
+                                             ${bar_gap}, 2 * ${bar_gap}};
+                static const float SKALA[5] = {0.45f, 0.75f, 1.0f, 0.75f, 0.45f};
+                lv_obj_t *const bars[5] = {id(bar_1), id(bar_2), id(bar_3),
+                                           id(bar_4), id(bar_5)};
+                const uint8_t versatz = ${bar_cycle_steps} / 5;
+                for (uint8_t i = 0; i < 5; i++) {
+                  uint8_t p = (step + ${bar_cycle_steps} - versatz * i) % ${bar_cycle_steps};
+                  float a = 0.5f * (1.0f + cosf(6.2831853f * p / ${bar_cycle_steps}));
+                  a *= SKALA[i];
+                  int16_t hoehe = ${bar_size_min}
+                                + (int16_t) (a * (${bar_size_max} - ${bar_size_min}));
+                  lv_obj_set_size(bars[i], ${bar_width}, hoehe);
+                  lv_obj_align(bars[i], LV_ALIGN_CENTER, X[i], 0);
+                  lv_obj_set_style_bg_opa(
+                      bars[i], (lv_opa_t) (${bar_opa_min} + a * (255 - ${bar_opa_min})),
+                      LV_PART_MAIN);
+                }
+                step = (step + 1) % ${bar_cycle_steps};
+
+  - interval: ${face_step_time}
+    then:
+      - if:
+          condition:
+            lvgl.page.is_showing: page_face
+          then:
+            - lambda: |-
+                // --- Die Marotten des Wartens ---
+                // Die Nummern stehen unten im Zielblock und in QUIRK_DAUER -
+                // wer eine einschiebt, muss beides mitziehen.
+                enum : uint8_t {
+                  Q_ZUNGE = 1, Q_AUGEN, Q_MUND, Q_DOPPELBLINK, Q_MUEDE,
+                  Q_ROLLEN, Q_DOPPELBLICK, Q_ZWINKERN, Q_SKEPTISCH, Q_STAUNEN,
+                  Q_GRINSEN, Q_ZITTERN, Q_LACHEN, Q_ANZAHL = Q_LACHEN
+                };
+                // Dauer je Marotte in Takten zu 33 ms. Index 0 bleibt leer,
+                // damit die Nummer direkt als Index taugt. Ein Zwinkern ist
+                // nach 260 ms vorbei, das Muede-Werden darf 1,2 s stehen; ein
+                // herzhaftes Lachen bekommt mit 30 Takten (~1 s) etwas mehr
+                // Zeit als das kurze Grinsen.
+                static constexpr uint8_t QUIRK_DAUER[] = {
+                  0, 20, 16, 20, 20, 36, 24, 28, 8, 27, 24, 24, 12, 30
+                };
+                static_assert(sizeof(QUIRK_DAUER) / sizeof(QUIRK_DAUER[0]) == Q_ANZAHL + 1,
+                              "QUIRK_DAUER passt nicht zu Q_ANZAHL");
+
+                // --- Zustand ueber die Takte hinweg ---
+                static uint32_t t = 0;              // Takte, seit es laeuft
+                static int last_phase = -1;
+                static int last_result_kind = -1;
+                static uint32_t last_listening_color = UINT32_MAX;
+                static uint32_t last_replying_color = UINT32_MAX;
+                static float ex = 0, ey = 0;        // Blickversatz, laufend
+                static float tx = 0, ty = 0;        //                 Ziel
+                static float esl = 1.0f, esr = 1.0f;  // Augenskalierung l/r
+                static float mh = ${face_mouth_h};  // Mundhoehe, laufend
+                static float mw = ${face_mouth_w};  // Mundbreite, laufend
+                static float mdy = ${face_mouth_dy};  // Mundmitte, laufend
+                static float talk_h = ${face_mouth_h};  // Mundziel beim Reden
+                static float lidl = 1.0f, lidr = 1.0f;  // 1 offen, 0.08 zu
+                static uint32_t look_at = 0, blink_at = 0, blink_bis = 0;
+                static uint32_t blink_again = 0;    // zweiter Lidschlag
+                static uint32_t quirk_at = 0, quirk_ab = 0, quirk_bis = 0;
+                static uint32_t talk_at = 0;
+                static uint8_t quirk = 0;   // 0 keine, sonst Q_*
+                static int8_t seite = 1;    // Kopfneigung beim Denken
+                static int8_t qseite = 1;   // Seite der seitigen Marotten
+                static int8_t jx = 0, jy = 0;  // Versatz des Zitterns
+
+                // Mischbeutel statt Wuerfeln bei jeder Marotte: alle Nummern
+                // liegen einmal darin, werden gemischt und der Reihe nach
+                // abgearbeitet. Damit kommt keine zweimal hintereinander, jede
+                // gleich oft, und die Reihenfolge ist in jeder Runde eine
+                // andere. Beim Nachfuellen wird zusaetzlich getauscht, falls
+                // die erste der neuen Runde die letzte der alten waere - sonst
+                // haette der Beutel doch eine Wiederholung an der Naht.
+                static uint8_t beutel[Q_ANZAHL];
+                static uint8_t beutel_i = Q_ANZAHL;  // leer, wird gefuellt
+                static uint8_t zuletzt = 0;
+                t++;
+
+                // esphome::random_uint32() statt rand(): der Hardware-RNG des
+                // ESP32 braucht keinen Startwert und liefert nach dem Booten
+                // nicht bei jedem Geraet dieselbe Folge - sonst blinzelten alle
+                // Satelliten im Gleichtakt.
+                auto wuerfel = [](uint16_t n) -> uint16_t {
+                  return (uint16_t) (esphome::random_uint32() % n);
+                };
+
+                const int phase = id(voice_assistant_phase);
+                const int rkind =
+                    (phase == ${phase_result}) ? id(result_kind) : 0;
+                if (phase != last_phase || rkind != last_result_kind ||
+                    (phase == ${phase_listening} && id(listening_color) != last_listening_color) ||
+                    ((phase == ${phase_replying} || rkind == 2) &&
+                     id(replying_color) != last_replying_color)) {
+                  last_phase = phase;
+                  last_result_kind = rkind;
+                  last_listening_color = id(listening_color);
+                  last_replying_color = id(replying_color);
+                  // Marotten und Lidschlag gehoeren dem Warten. Wer angesprochen
+                  // wird, streckt nicht die Zunge heraus.
+                  quirk = 0;
+                  blink_bis = 0;
+                  blink_again = 0;
+                  // Die Stimmung gehoerte zur vorigen Antwort.
+                  if (phase == ${phase_listening})
+                    id(mood_kind) = 0;
+                  if (phase == ${phase_thinking})
+                    seite = wuerfel(2) ? 1 : -1;
+                  if (phase == ${phase_replying})
+                    talk_at = t;
+                  if (phase == ${phase_idle})
+                    look_at = t;  // sofort einen neuen Blick werfen
+
+                  // Augen und Mund tragen die Phase ueber ihre eigene Farbe -
+                  // die eingestellte Farbe beim Zuhoeren, orange bei der
+                  // Verarbeitung, die Antwortfarbe beim Sprechen und bei
+                  // Bestaetigungen, sonst neutral.
+                  // Kein zusaetzliches Widget, kein Weichzeichner: nur ein
+                  // Farbwechsel an ohnehin vorhandenen, schon leuchtenden
+                  // Teilen (auch ihr vorhandener Glow, shadow_color, zieht mit
+                  // um). Ersetzt einen Versuch mit einer separaten "Wolke"
+                  // dahinter, der auf dem Geraet zu stockender Augenbewegung
+                  // und einmal zu einem haengenden I2S-Bus fuehrte - reine
+                  // Farbwechsel an kleinen, bereits vorhandenen Flaechen sind
+                  // dagegen so billig wie jeder andere Style-Wechsel in
+                  // diesem Takt.
+                  //
+                  // page_face liegt waehrend phase_result ueberhaupt nur
+                  // vorne, wenn wake_display zuvor result_kind == 2 oder
+                  // == 4 festgestellt hat (ein Messwert bleibt auf
+                  // page_main) - dieser Takt laeuft ja nur, solange page_face
+                  // gezeigt wird (is_showing-Guard oben). Die beiden
+                  // Bestaetigungsarten unterscheiden sich trotzdem: == 2
+                  // nutzt die Antwortfarbe, == 4 (Gute-Nacht-Skript) laesst
+                  // die Gesichtsfarbe unveraendert und zeigt stattdessen die
+                  // Schlafmuetze - deshalb hier die explizite Pruefung auf
+                  // result_kind (samt last_result_kind oben) statt nur auf
+                  // die Phase.
+                  const int gesichtsfarbe =
+                      (phase == ${phase_listening}) ? id(listening_color)
+                      : (phase == ${phase_thinking}) ? ${color_thinking}
+                      : (phase == ${phase_replying} || rkind == 2) ? id(replying_color)
+                      : ${color_face};
+                  lv_obj_t *const teile[] = {
+                      id(face_eye_l), id(face_eye_r), id(face_mouth),
+                      id(face_tongue)};
+                  for (lv_obj_t *w : teile) {
+                    lv_obj_set_style_bg_color(
+                        w, lv_color_hex((uint32_t) gesichtsfarbe),
+                        LV_PART_MAIN);
+                    lv_obj_set_style_shadow_color(
+                        w, lv_color_hex((uint32_t) gesichtsfarbe),
+                        LV_PART_MAIN);
+                  }
+                  lv_obj_set_style_arc_color(
+                      id(face_curve), lv_color_hex((uint32_t) gesichtsfarbe),
+                      LV_PART_MAIN);
+
+                  // Schlafmuetze: nur bei der Gute-Nacht-Bestaetigung sichtbar,
+                  // sonst versteckt - insbesondere auch beim Verlassen von
+                  // phase_result wieder, sonst bliebe sie beim naechsten
+                  // Aufwachen faelschlich stehen.
+                  if (rkind == 4) {
+                    lv_obj_remove_flag(id(face_cap_band), LV_OBJ_FLAG_HIDDEN);
+                    lv_obj_remove_flag(id(face_cap_pom), LV_OBJ_FLAG_HIDDEN);
+                  } else {
+                    lv_obj_add_flag(id(face_cap_band), LV_OBJ_FLAG_HIDDEN);
+                    lv_obj_add_flag(id(face_cap_pom), LV_OBJ_FLAG_HIDDEN);
+                  }
+                }
+
+                // --- Stimmung (show_mood) ---
+                // Zeigt sich im Leerlauf und beim Sprechen. Zuhoeren und
+                // Nachdenken behalten ihre eigene Miene, daran erkennt man
+                // sie. laune_ab zaehlt fuer Zwinkern und Lachen mit.
+                static int letzte_laune = 0;
+                static uint32_t laune_ab = 0;
+                const int laune =
+                    (phase == ${phase_listening} || phase == ${phase_thinking})
+                        ? 0 : id(mood_kind);
+                if (laune != letzte_laune) {
+                  letzte_laune = laune;
+                  laune_ab = t;
+                  quirk = 0;
+                  look_at = t;
+                }
+                if (laune != 0) quirk_at = t + 96;  // solange keine Marotten
+
+                // --- Ziele der laufenden Phase ---
+                // Erst die Ruhewerte fuer alles, danach greift die Phase (und
+                // im Warten die Marotte) nur noch heraus, was sie wirklich
+                // veraendert. Ohne diese Vorbelegung muesste jeder Zweig
+                // saemtliche Groessen zuruecksetzen, und eine vergessene
+                // bliebe von der letzten Marotte stehen.
+                float tsl = 1.0f, tsr = 1.0f;
+                float tmh = ${face_mouth_h};
+                float tmw = ${face_mouth_w};
+                float tmdy = ${face_mouth_dy};
+                float tlidl = 1.0f, tlidr = 1.0f;
+                float lid_k = 0.5f;
+                int32_t m_radius = ${face_mouth_radius};
+                bool zunge = false;
+
+                switch (phase) {
+                  case ${phase_listening}:
+                    // Aufmerksam: Blick geradeaus, Augen eine Spur groesser.
+                    tx = 0; ty = 0; tsl = 1.06f; tsr = 1.06f;
+                    break;
+
+                  case ${phase_thinking}:
+                    // Blick nach schraeg oben - die Richtung, in die Menschen
+                    // sehen, wenn sie ueberlegen. Dazu das Fragezeichen.
+                    tx = 26.0f * seite; ty = -20.0f;
+                    break;
+
+                  case ${phase_replying}:
+                    tx = 0; ty = 0;
+                    // Alle 140 ms (4 Takte) eine neue Mundhoehe. Der Weg
+                    // dorthin bleibt eingeschliffen, deshalb zappelt der Mund,
+                    // statt zu flackern.
+                    if (t >= talk_at) {
+                      talk_h = 6.0f + wuerfel(27);
+                      talk_at = t + 4;
+                    }
+                    tmh = talk_h;
+                    break;
+
+                  default: {
+                    // Warten. Drei unabhaengige Uhren laufen nebeneinander:
+                    // der wandernde Blick (2,2 s), der Lidschlag (2,4-5,6 s)
+                    // und die Marotten (3,2-6,2 s). Alle drei Zeiten stammen
+                    // aus dem Mockup, in Takte zu 33 ms umgerechnet.
+                    if (t >= look_at) {
+                      const float a = wuerfel(628) / 100.0f;
+                      tx = cosf(a) * (23 + wuerfel(43));
+                      ty = sinf(a) * (12 + wuerfel(25));
+                      look_at = t + 66;
+                    }
+                    if (t >= blink_at) {
+                      blink_at = t + 72 + wuerfel(97);
+                      blink_bis = t + 4;  // rund 120 ms geschlossen
+                    }
+                    if (blink_again != 0 && t >= blink_again) {
+                      blink_again = 0;
+                      blink_bis = t + 4;  // zweiter Schlag des Doppelblinzlers
+                    }
+                    if (t >= quirk_at) {
+                      // Naechste Nummer aus dem Beutel; ist er leer, wird neu
+                      // gemischt (Fisher-Yates).
+                      if (beutel_i >= Q_ANZAHL) {
+                        for (uint8_t i = 0; i < Q_ANZAHL; i++)
+                          beutel[i] = i + 1;
+                        for (uint8_t i = Q_ANZAHL - 1; i > 0; i--) {
+                          const uint8_t j = (uint8_t) wuerfel(i + 1);
+                          const uint8_t s = beutel[i];
+                          beutel[i] = beutel[j];
+                          beutel[j] = s;
+                        }
+                        if (beutel[0] == zuletzt) {
+                          const uint8_t s = beutel[0];
+                          beutel[0] = beutel[Q_ANZAHL - 1];
+                          beutel[Q_ANZAHL - 1] = s;
+                        }
+                        beutel_i = 0;
+                      }
+                      quirk = beutel[beutel_i++];
+                      zuletzt = quirk;
+                      qseite = wuerfel(2) ? 1 : -1;
+                      quirk_ab = t;
+                      quirk_bis = t + QUIRK_DAUER[quirk];
+                      quirk_at = t + 96 + wuerfel(91);
+                      if (quirk == Q_DOPPELBLINK) {
+                        blink_bis = t + 4;
+                        blink_again = t + 9;  // rund 300 ms spaeter
+                      }
+                    }
+                    if (quirk != 0 && t >= quirk_bis) {
+                      quirk = 0;
+                      // Marotten, die den Blick gefuehrt haben, lassen ein
+                      // Ziel irgendwo am Rand stehen. Sofort einen frischen
+                      // Blickpunkt ziehen, statt dort haengen zu bleiben.
+                      look_at = t;
+                    }
+
+                    const uint32_t qt = t - quirk_ab;  // Takte seit Beginn
+                    switch (quirk) {
+                      case Q_ZUNGE:
+                        zunge = true;
+                        break;
+
+                      case Q_AUGEN:
+                        tsl = 1.16f; tsr = 1.16f;
+                        break;
+
+                      case Q_MUND:
+                        tmh = ${face_mouth_h_max};
+                        break;
+
+                      case Q_MUEDE:
+                        // Schwere Lider, und zwar langsam (eigenes lid_k).
+                        // Das Aufschrecken am Ende braucht keinen eigenen
+                        // Zweig: faellt die Marotte weg, gilt wieder der
+                        // Ruhewert 1.0 mit dem schnappenden lid_k = 0.5.
+                        tlidl = 0.55f; tlidr = 0.55f;
+                        lid_k = 0.18f;
+                        break;
+
+                      case Q_ROLLEN: {
+                        // Ein voller Umlauf in 24 Takten. Der Einlauf daempft
+                        // eine Schwingung dieser Frequenz auf knapp die
+                        // Haelfte, deshalb stehen hier groessere Radien als
+                        // beim wandernden Blick - sichtbar bleiben rund
+                        // 47 x 26 px.
+                        const float a = 6.2831853f * qt / 24.0f;
+                        tx = cosf(a) * 77.0f;
+                        ty = sinf(a) * 43.0f;
+                        break;
+                      }
+
+                      case Q_DOPPELBLICK:
+                        // Ruck zur Seite, halten, Ruck auf die andere, zurueck.
+                        tx = (qt < 9) ? -54.0f * qseite
+                                      : ((qt < 20) ? 54.0f * qseite : 0.0f);
+                        ty = 0;
+                        break;
+
+                      case Q_ZWINKERN:
+                        // Nur ein Auge zu - dafuer ueberhaupt die Trennung in
+                        // lidl und lidr.
+                        if (qseite > 0) tlidr = 0.08f; else tlidl = 0.08f;
+                        break;
+
+                      case Q_SKEPTISCH:
+                        // Ein Auge hoch, das andere zusammengekniffen, Blick
+                        // leicht zur Seite.
+                        if (qseite > 0) { tsl = 1.15f; tsr = 0.80f; }
+                        else            { tsl = 0.80f; tsr = 1.15f; }
+                        tx = 20.0f * qseite; ty = -6.0f;
+                        break;
+
+                      case Q_STAUNEN:
+                        tmw = ${face_mouth_o_w};
+                        tmh = ${face_mouth_o_h};
+                        m_radius = ${face_mouth_o_radius};
+                        tsl = 1.12f; tsr = 1.12f;
+                        break;
+
+                      case Q_GRINSEN:
+                        tmw = ${face_mouth_w_grin};
+                        tmh = ${face_mouth_h_grin};
+                        tmdy = ${face_mouth_dy} - 5;
+                        break;
+
+                      case Q_ZITTERN:
+                        // Alle zwei Takte ein neuer Versatz. Er laeuft
+                        // absichtlich *nicht* durch den Einlauf - geglaettet
+                        // waere aus dem Zittern ein Wackeln geworden.
+                        if ((qt & 1) == 0) {
+                          jx = (int8_t) wuerfel(7) - 3;
+                          jy = (int8_t) wuerfel(7) - 3;
+                        }
+                        break;
+
+                      case Q_LACHEN:
+                        // Herzhaftes Lachen: Mund als breites, offenes Oval
+                        // statt Grinsens duennem Strich, dazu zusammen-
+                        // gekniffene Augen - anders als beim Blinzeln
+                        // (tlidl/tlidr) ueber die Augengroesse selbst (tsl/
+                        // tsr), das wirkt als "verschmitzt zusammengekniffen"
+                        // statt als geschlossen.
+                        tmw = ${face_mouth_w_lachen};
+                        tmh = ${face_mouth_h_lachen};
+                        m_radius = ${face_mouth_radius_lachen};
+                        tmdy = ${face_mouth_dy} - 6;
+                        tsl = 0.45f; tsr = 0.45f;
+                        break;
+                    }
+
+                    // Der Lidschlag steht ueber jeder Marotte: er kann in eine
+                    // hineinfallen, und dann sind die Augen zu.
+                    if (t < blink_bis) {
+                      tlidl = 0.08f; tlidr = 0.08f; lid_k = 0.5f;
+                    }
+                    break;
+                  }
+                }
+
+                // Die Stimmung veraendert die Ziele der Phase, ersetzt sie
+                // aber nicht: beim Sprechen bewegt sich der Mund weiter, dann
+                // tragen vor allem die Augen die Stimmung. Lider nur ueber
+                // fminf, damit der Lidschlag weiter durchkommt. bogen ist der
+                // halbe Oeffnungswinkel des Mundbogens in Grad, positiv
+                // laechelnd, negativ traurig, 0 der gewoehnliche Mund.
+                float tbogen = 0;
+                const bool redet = (phase == ${phase_replying});
+                const uint32_t lt = t - laune_ab;
+                switch (laune) {
+                  case 1:  // happy
+                    tlidl = fminf(tlidl, 0.82f); tlidr = fminf(tlidr, 0.82f);
+                    if (redet) tmw = 116; else tbogen = 58;
+                    break;
+                  case 2:  // laughing
+                    tsl = 0.45f; tsr = 0.45f;
+                    tmw = ${face_mouth_w_lachen};
+                    if (!redet) {
+                      // Der Mund huepft leicht, sonst wirkt das Lachen
+                      // ueber mehrere Sekunden eingefroren.
+                      tmh = ${face_mouth_h_lachen} - ((lt / 6) % 2 ? 11 : 0);
+                      m_radius = ${face_mouth_radius_lachen};
+                      tmdy = ${face_mouth_dy} - 6;
+                    }
+                    break;
+                  case 3:  // surprised
+                    tsl = 1.16f; tsr = 1.16f;
+                    tmw = ${face_mouth_o_w};
+                    m_radius = ${face_mouth_o_radius};
+                    if (!redet) tmh = ${face_mouth_o_h};
+                    break;
+                  case 4:  // skeptical
+                    tsl = 1.15f; tsr = 0.72f;
+                    tx = 20; ty = -6;
+                    if (!redet) tmw = 70;
+                    break;
+                  case 5:  // tired
+                    tlidl = fminf(tlidl, 0.45f); tlidr = fminf(tlidr, 0.45f);
+                    if (t >= blink_bis) lid_k = 0.18f;
+                    tmw = 70;
+                    break;
+                  case 6:  // winking, gut alle zwei Sekunden
+                    if (lt % 66 >= 8 && lt % 66 < 18) tlidr = 0.08f;
+                    if (redet) tmw = 116; else tbogen = 58;
+                    break;
+                  case 7:  // sad
+                    tlidl = fminf(tlidl, 0.70f); tlidr = fminf(tlidr, 0.70f);
+                    if (t >= blink_bis) lid_k = 0.18f;
+                    tx = 0; ty = 15;
+                    if (redet) tmw = 70; else tbogen = -52;
+                    break;
+                }
+
+                // --- Einlauf ---
+                const float k = 0.14f;
+                ex += (tx - ex) * k;
+                ey += (ty - ey) * k;
+                esl += (tsl - esl) * k;
+                esr += (tsr - esr) * k;
+                mh += (tmh - mh) * (phase == ${phase_replying} ? 0.45f : 0.20f);
+                mw += (tmw - mw) * 0.20f;
+                mdy += (tmdy - mdy) * 0.20f;
+                lidl += (tlidl - lidl) * lid_k;
+                lidr += (tlidr - lidr) * lid_k;
+
+                // --- Schreiben, aber nur bei echter Aenderung ---
+                // Ein `lv_obj_set_size` invalidiert die alte *und* die neue
+                // Flaeche; mit Glow ist das je Auge rund 122x172 px. Ohne diese
+                // Pruefung liefe das 30-mal je Sekunde auch dann, wenn sich
+                // nichts bewegt.
+                // Das Zittern kommt erst hier dazu, weil es den Einlauf
+                // umgeht; es verschiebt Augen und Mund gemeinsam.
+                const int32_t jitx = (quirk == Q_ZITTERN) ? jx : 0;
+                const int32_t jity = (quirk == Q_ZITTERN) ? jy : 0;
+                const int32_t px = (int32_t) lroundf(ex) + jitx;
+                const int32_t py = (int32_t) lroundf(ey) + jity;
+
+                int32_t awl = (int32_t) lroundf(${face_eye_w} * esl);
+                int32_t ahl = (int32_t) lroundf(${face_eye_h} * esl * lidl);
+                int32_t awr = (int32_t) lroundf(${face_eye_w} * esr);
+                int32_t ahr = (int32_t) lroundf(${face_eye_h} * esr * lidr);
+                // eine Box ohne Flaeche zeichnet LVGL nicht
+                if (ahl < 2) ahl = 2;
+                if (ahr < 2) ahr = 2;
+                static int32_t a_awl = -1, a_ahl = -1, a_awr = -1, a_ahr = -1;
+                static int32_t a_px = 0, a_py = 0;
+                // Die Position gilt beiden Augen, die Groesse seit dem
+                // Zwinkern jedem fuer sich - deshalb erst pruefen, dann beide
+                // Zweige laufen lassen und den Positionsmerker zuletzt
+                // nachziehen.
+                const bool pos_neu = (px != a_px || py != a_py);
+                if (pos_neu || awl != a_awl || ahl != a_ahl) {
+                  a_awl = awl; a_ahl = ahl;
+                  lv_obj_set_size(id(face_eye_l), awl, ahl);
+                  // Nach jedem set_size neu ausrichten, sonst waechst das Auge
+                  // aus seiner linken oberen Ecke statt aus seiner Mitte.
+                  lv_obj_align(id(face_eye_l), LV_ALIGN_CENTER,
+                               px - ${face_eye_dx}, py - ${face_eye_dy});
+                }
+                if (pos_neu || awr != a_awr || ahr != a_ahr) {
+                  a_awr = awr; a_ahr = ahr;
+                  lv_obj_set_size(id(face_eye_r), awr, ahr);
+                  lv_obj_align(id(face_eye_r), LV_ALIGN_CENTER,
+                               px + ${face_eye_dx}, py - ${face_eye_dy});
+                }
+                a_px = px; a_py = py;
+
+                int32_t mundh = (int32_t) lroundf(mh);
+                int32_t mundw = (int32_t) lroundf(mw);
+                if (mundh < 2) mundh = 2;
+                if (mundw < 2) mundw = 2;
+                const int32_t mundy = (int32_t) lroundf(mdy) + jity;
+                static int32_t a_mh = -1, a_mw = -1, a_my = 0, a_mx = 0;
+                if (mundh != a_mh || mundw != a_mw || mundy != a_my
+                    || jitx != a_mx) {
+                  a_mh = mundh; a_mw = mundw; a_my = mundy; a_mx = jitx;
+                  lv_obj_set_size(id(face_mouth), mundw, mundh);
+                  lv_obj_align(id(face_mouth), LV_ALIGN_CENTER, jitx, mundy);
+                }
+                // Der Radius springt (nur das Staunen braucht das runde "O"),
+                // eingeschliffen wird er nicht - dazwischen gaebe es keine
+                // Form, die gemeint waere.
+                static int32_t a_mr = -1;
+                if (m_radius != a_mr) {
+                  a_mr = m_radius;
+                  lv_obj_set_style_radius(id(face_mouth), m_radius,
+                                          LV_PART_MAIN);
+                }
+
+                // Mundbogen: unter 20 Grad steht der gewoehnliche Mund da,
+                // darueber der Bogen. Geschrieben wird auch hier nur bei
+                // echter Aenderung.
+                static float bogen = 0;
+                static int32_t a_bogen = 0;
+                bogen += (tbogen - bogen) * 0.20f;
+                int32_t grad = (int32_t) lroundf(bogen);
+                if (grad > -20 && grad < 20) grad = 0;
+                if (grad != a_bogen) {
+                  if (grad == 0) {
+                    lv_obj_add_flag(id(face_curve), LV_OBJ_FLAG_HIDDEN);
+                    lv_obj_remove_flag(id(face_mouth), LV_OBJ_FLAG_HIDDEN);
+                  } else {
+                    const int32_t mitte = grad > 0 ? 90 : 270;
+                    const int32_t halb = grad > 0 ? grad : -grad;
+                    if ((grad > 0) != (a_bogen > 0) || a_bogen == 0)
+                      lv_obj_align(id(face_curve), LV_ALIGN_CENTER, 0,
+                                   grad > 0 ? ${face_smile_dy} : ${face_frown_dy});
+                    lv_arc_set_bg_angles(id(face_curve), mitte - halb, mitte + halb);
+                    if (a_bogen == 0) {
+                      lv_obj_add_flag(id(face_mouth), LV_OBJ_FLAG_HIDDEN);
+                      lv_obj_remove_flag(id(face_curve), LV_OBJ_FLAG_HIDDEN);
+                    }
+                  }
+                  a_bogen = grad;
+                }
+
+                static int8_t a_zunge = -1;
+                if ((int8_t) zunge != a_zunge) {
+                  a_zunge = (int8_t) zunge;
+                  if (zunge)
+                    lv_obj_remove_flag(id(face_tongue), LV_OBJ_FLAG_HIDDEN);
+                  else
+                    lv_obj_add_flag(id(face_tongue), LV_OBJ_FLAG_HIDDEN);
+                }
+
+  - interval: ${face_step_time}
+    then:
+      - if:
+          condition:
+            lvgl.page.is_showing: page_lumi
+          then:
+            - lambda: |-
+                enum Mund : uint8_t { M_LAECHELN, M_TRAURIG, M_FLACH, M_OFFEN };
+                static uint32_t t = 0;
+                static int a_phase = -1;
+                static float gx = 0, gy = 0, tx = 0, ty = 0;
+                static float lidl = 1.0f, lidr = 1.0f;
+                static float mh = ${lumi_mouth_h}, talk = ${lumi_mouth_h};
+                static uint32_t look_at = 0, blink_at = 60, blink_bis = 0;
+                static uint32_t quirk_at = 60, quirk_ab = 0, quirk_bis = 0;
+                static uint8_t quirk = 0;  // 1 winken, 2 zwinkern, 3 staunen
+                static uint8_t quirk_alt = 0;
+                static bool nacht = false;
+                auto wuerfel = [](uint32_t n) -> int {
+                  return (int) (esphome::random_uint32() % n);
+                };
+                auto zeige = [](lv_obj_t *w, bool an) {
+                  if (an) lv_obj_remove_flag(w, LV_OBJ_FLAG_HIDDEN);
+                  else lv_obj_add_flag(w, LV_OBJ_FLAG_HIDDEN);
+                };
+
+                const int phase = id(voice_assistant_phase);
+                const int rkind =
+                    (phase == ${phase_result}) ? id(result_kind) : 0;
+                const bool redet = (phase == ${phase_replying});
+                const bool wartet = (phase == ${phase_idle});
+                if (t % 30 == 0) {
+                  const auto jetzt = id(ha_time).now();
+                  nacht = jetzt.is_valid() &&
+                          (jetzt.hour >= ${lumi_night_from} ||
+                           jetzt.hour < ${lumi_night_to});
+                }
+                t++;
+                if (phase != a_phase) {
+                  a_phase = phase;
+                  quirk = 0;
+                  look_at = t;
+                  if (phase == ${phase_listening}) id(mood_kind) = 0;
+                }
+                const int laune =
+                    (phase == ${phase_listening} || phase == ${phase_thinking})
+                        ? 0 : id(mood_kind);
+
+                // --- Schlafen ---
+                const bool schlaeft =
+                    rkind == 4 || (wartet && nacht && laune == 0);
+                static bool a_schlaeft = false;
+                if (schlaeft != a_schlaeft) {
+                  a_schlaeft = schlaeft;
+                  zeige(id(lumi_sleep), schlaeft);
+                }
+                if (schlaeft) return;
+
+                // --- Antennenlicht: im Leerlauf und stumm fast aus ---
+                const bool ruhe = wartet || phase == ${phase_muted};
+                // Auf dieser Seite gibt es nur einen Fehler: nicht verstanden.
+                // Rot, weil Gelb an der Antenne schon Nachdenken heisst.
+                const bool frage = (phase == ${phase_error});
+                const uint32_t licht =
+                    (phase == ${phase_listening}) ? (uint32_t) id(listening_color)
+                    : (phase == ${phase_thinking}) ? (uint32_t) ${color_thinking}
+                    : (redet || rkind == 2) ? (uint32_t) id(replying_color)
+                    : frage ? (uint32_t) ${color_error}
+                    : ruhe ? (uint32_t) ${color_lumi_light_idle}
+                    : (uint32_t) ${color_lumi_light};
+                static uint32_t a_licht = ${color_lumi_light_idle};
+                if (licht != a_licht) {
+                  a_licht = licht;
+                  lv_obj_set_style_bg_color(id(lumi_light), lv_color_hex(licht), LV_PART_MAIN);
+                  lv_obj_set_style_shadow_color(id(lumi_light), lv_color_hex(licht), LV_PART_MAIN);
+                  lv_obj_set_style_shadow_opa(id(lumi_light),
+                                              ruhe ? LV_OPA_TRANSP : LV_OPA_60,
+                                              LV_PART_MAIN);
+                }
+
+                // --- Ziele ---
+                float tl = 1.0f, tr = 1.0f;
+                bool froh = (rkind == 2), winkt = false;
+                Mund mund = M_LAECHELN;
+                float tmh = ${lumi_mouth_h};
+                int32_t mw = ${lumi_mouth_w};
+                if (t >= blink_at) {
+                  blink_at = t + 72 + wuerfel(97);
+                  blink_bis = t + 4;
+                }
+                if (phase == ${phase_thinking}) {
+                  tx = 19; ty = -9;
+                  mund = M_FLACH;
+                } else if (redet) {
+                  tx = 0; ty = 0;
+                  mund = M_OFFEN;
+                  if (t % 4 == 0) talk = 9 + wuerfel(25);
+                  tmh = talk;
+                } else if (wartet && laune == 0) {
+                  if (t >= look_at) {
+                    look_at = t + 50 + wuerfel(60);
+                    // jeder dritte Blick geht geradeaus
+                    if (wuerfel(3) == 0) { tx = 0; ty = 0; }
+                    else { tx = wuerfel(39) - 19; ty = wuerfel(13) - 6; }
+                  }
+                  if (t >= quirk_at) {
+                    // nie zweimal dieselbe hintereinander
+                    do { quirk = 1 + wuerfel(3); } while (quirk == quirk_alt);
+                    quirk_alt = quirk;
+                    quirk_ab = t;
+                    quirk_bis = t + (quirk == 1 ? 64 : (quirk == 2 ? 10 : 30));
+                    quirk_at = t + 150 + wuerfel(120);
+                  }
+                  if (t >= quirk_bis) quirk = 0;
+                  if (quirk == 1) { winkt = true; froh = true; tx = 0; ty = 0; }
+                  if (quirk == 2) tr = 0.09f;
+                  if (quirk == 3) { mund = M_OFFEN; mw = 35; tmh = 39; ty = -6; }
+                } else {
+                  tx = 0; ty = 0;
+                }
+                switch (laune) {
+                  case 1: froh = true; break;                       // happy
+                  case 2:                                           // laughing
+                    froh = true;
+                    if (!redet) { mund = M_OFFEN; tmh = (t / 6) % 2 ? 31 : 22; }
+                    break;
+                  case 3:                                           // surprised
+                    mw = 35; ty = -6;
+                    if (!redet) { mund = M_OFFEN; tmh = 39; }
+                    break;
+                  case 4:                                           // skeptical
+                    tr = 0.55f; tx = 11;
+                    if (!redet) mund = M_FLACH;
+                    break;
+                  case 5:                                           // tired
+                    tl = 0.4f; tr = 0.4f;
+                    if (!redet) mund = M_FLACH;
+                    break;
+                  case 6: if (t % 66 < 10) tr = 0.09f; break;       // winking
+                  case 7:                                           // sad
+                    tl = 0.7f; tr = 0.7f; ty = 5;
+                    if (!redet) mund = M_TRAURIG;
+                    break;
+                }
+                if (t < blink_bis) { tl = 0.09f; tr = 0.09f; }
+
+                // --- Einlauf ---
+                gx += (tx - gx) * 0.14f;
+                gy += (ty - gy) * 0.14f;
+                lidl += (tl - lidl) * 0.5f;
+                lidr += (tr - lidr) * 0.5f;
+                mh += (tmh - mh) * 0.45f;
+
+                // --- Winken: Arm wechselt alle acht Takte die Stellung ---
+                const int8_t arm = winkt ? 1 + ((t - quirk_ab) / 8) % 2 : 0;
+                static int8_t a_arm = 0;
+                if (arm != a_arm) {
+                  a_arm = arm;
+                  zeige(id(lumi_wave_1), arm == 1);
+                  zeige(id(lumi_wave_2), arm == 2);
+                }
+
+                // --- Augen ---
+                const int32_t px = lroundf(gx), py = lroundf(gy);
+                static int32_t a_px = 0, a_py = 0;
+                const bool pos_neu = px != a_px || py != a_py;
+                a_px = px; a_py = py;
+                static bool a_froh = false;
+                static bool a_frage = false;
+                const bool frage_neu = frage != a_frage;
+                if (frage_neu) {
+                  a_frage = frage;
+                  zeige(id(lumi_quest), frage);
+                }
+                if (froh != a_froh || frage_neu) {
+                  a_froh = froh;
+                  zeige(id(lumi_eye_l), !froh && !frage);
+                  zeige(id(lumi_eye_r), !froh && !frage);
+                  zeige(id(lumi_happy_l), froh && !frage);
+                  zeige(id(lumi_happy_r), froh && !frage);
+                }
+                lv_obj_t *const augen[2] = {id(lumi_eye_l), id(lumi_eye_r)};
+                lv_obj_t *const boegen[2] = {id(lumi_happy_l), id(lumi_happy_r)};
+                const int32_t hoehe[2] = {
+                    (int32_t) lroundf(${lumi_eye_h} * lidl),
+                    (int32_t) lroundf(${lumi_eye_h} * lidr)};
+                static int32_t a_hoehe[2] = {${lumi_eye_h}, ${lumi_eye_h}};
+                for (int i = 0; i < 2; i++) {
+                  const int32_t x = px + (i ? ${lumi_eye_dx} : -${lumi_eye_dx});
+                  if (pos_neu)
+                    lv_obj_align(boegen[i], LV_ALIGN_CENTER, x, py - ${lumi_happy_dy});
+                  if (!pos_neu && hoehe[i] == a_hoehe[i]) continue;
+                  a_hoehe[i] = hoehe[i];
+                  lv_obj_set_size(augen[i], ${lumi_eye_w}, hoehe[i]);
+                  lv_obj_align(augen[i], LV_ALIGN_CENTER, x, py - ${lumi_eye_dy});
+                }
+
+                // --- Mund ---
+                static Mund a_mund = M_LAECHELN;
+                const bool mund_neu = mund != a_mund;
+                const bool bogen = mund == M_LAECHELN || mund == M_TRAURIG;
+                if (mund_neu || frage_neu) {
+                  a_mund = mund;
+                  zeige(id(lumi_curve), bogen && !frage);
+                  zeige(id(lumi_mouth), !bogen && !frage);
+                  if (mund == M_TRAURIG)
+                    lv_arc_set_bg_angles(id(lumi_curve), 225, 315);
+                  else if (bogen)
+                    lv_arc_set_bg_angles(id(lumi_curve), 45, 135);
+                }
+                if (bogen) {
+                  if (mund_neu || pos_neu)
+                    lv_obj_align(id(lumi_curve), LV_ALIGN_CENTER, px,
+                                 py + (mund == M_TRAURIG ? ${lumi_frown_dy}
+                                                         : ${lumi_smile_dy}));
+                } else {
+                  const int32_t h = lroundf(mh);
+                  static int32_t a_h = 0, a_mw = 0;
+                  if (mund_neu || pos_neu || h != a_h || mw != a_mw) {
+                    a_h = h; a_mw = mw;
+                    lv_obj_set_size(id(lumi_mouth), mw, h);
+                    lv_obj_align(id(lumi_mouth), LV_ALIGN_CENTER, px,
+                                 py + ${lumi_mouth_dy});
+                  }
+                }

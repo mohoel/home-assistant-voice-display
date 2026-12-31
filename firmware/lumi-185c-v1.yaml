@@ -1,0 +1,36 @@
+# Lumi fuer das Waveshare ESP32-S3-Touch-LCD-1.85C (auch als BOX), Revision V1.
+#
+# Dieselbe Firmware wie lumi.yaml, mit anderer Platine und der auf 360x360
+# umgerechneten Oberflaeche. V1 und V2 unterscheiden sich nur im Ton
+# (packages/waveshare-185c/audio-v1.yaml, audio-v2.yaml): Auf der Platine der
+# V2 steht "Rev2.0" oder hoeher, die V1 traegt keinen Aufdruck.
+#
+# ui.yaml und sizes.yaml in packages/waveshare-185c/ erzeugt tools/ui_360.py.
+# Nach Aenderungen an packages/display/ui.yaml neu laufen lassen.
+
+substitutions:
+  <<: !include packages/waveshare-185c/sizes.yaml
+  variant: lumi-185c-v1
+  name: lumi
+  friendly_name: Lumi
+
+packages:
+  defaults: !include packages/waveshare-185c/defaults.yaml
+  core: !include packages/display/core.yaml
+  wifi: !include packages/common/wifi.yaml
+  board: !include packages/waveshare-185c/board.yaml
+  audio: !include packages/waveshare-185c/audio-v1.yaml
+  hardware: !include packages/waveshare-185c/display.yaml
+  settings: !include packages/display/settings.yaml
+  voice: !include packages/common/voice.yaml
+  ui: !include packages/waveshare-185c/ui.yaml
+  update: !include packages/common/update.yaml
+
+# Die V1 hat nur ein Mikrofon, also ein Kanal statt zwei. Ein Mapping ersetzt
+# die Liste aus voice.yaml, das geht nur hier in der Geraetedatei
+# (Begruendung samt noise_suppression_level in lumi-devkit.yaml).
+voice_assistant:
+  microphone:
+    microphone: mic
+    channels: 0
+  noise_suppression_level: 2

@@ -1,0 +1,4 @@
+# Gemeinsame Substitutions als Package, damit die 360er-Masse aus sizes.yaml in
+# der Geraetedatei gegen die gleichnamigen gewinnen.
+substitutions:
+  <<: !include ../common/substitutions.yaml
