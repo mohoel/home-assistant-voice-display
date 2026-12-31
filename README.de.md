@@ -207,7 +207,8 @@ er auch bei dir einzieht. Fehler, Ideen und Kritik sind [willkommen](https://git
 - **Ein weiteres Display:** fertige ESP32-Boards oder Bausätze mit eingebautem Display. Ein
   Link zum Produkt und ein Foto der Platine helfen.
 - **Eine weitere Displaysprache:** Das Datum gibt es bisher auf Englisch, Deutsch und Französisch. Ein
-  Beispiel, wie man bei dir ein Datum schreibt, genügt.
+  Beispiel, wie man bei dir ein Datum schreibt, genügt. Das ändert nur die Anzeige: Unsere
+  [Blueprints](guide/blueprints.de.md) funktionieren nur auf Deutsch und Englisch.
 
 Mehr von Lumi findest du bei der [Lumi-Familie](https://github.com/lumi-family).
 

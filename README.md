@@ -207,7 +207,8 @@ too. Bugs, ideas, and criticism are [welcome](https://github.com/lumi-family/lum
 - **Another display:** ready-made ESP32 boards or kits with a built-in display. A link to
   the product and a photo of the board help.
 - **Another display language:** so far, the date comes in English, German, and French. An example
-  of how you write a date is enough.
+  of how you write a date is enough. This only changes the display: our
+  [blueprints](guide/blueprints.md) work in German and English only.
 
 Meet the rest of the [Lumi family](https://github.com/lumi-family).
 
