@@ -200,6 +200,15 @@ Für den Lumi mit Display gibt es ein Gehäuse zum Ausdrucken:
 
 Ich habe Lumi mit Claude Code für mein eigenes Zuhause gebaut und freue mich, wenn
 er auch bei dir einzieht. Fehler, Ideen und Kritik sind [willkommen](https://github.com/lumi-family/lumi-voice/issues).
+
+**Dein Display oder deine Sprache fehlt?** Schreib mir ein
+[Issue](https://github.com/lumi-family/lumi-voice/issues/new):
+
+- **Ein weiteres Display:** fertige ESP32-Boards oder Bausätze mit eingebautem Display. Ein
+  Link zum Produkt und ein Foto der Platine helfen.
+- **Eine weitere Displaysprache:** Das Datum gibt es bisher auf Englisch und Deutsch. Ein
+  Beispiel, wie man bei dir ein Datum schreibt, genügt.
+
 Mehr von Lumi findest du bei der [Lumi-Familie](https://github.com/lumi-family).
 
 <sub>Code: [MIT](LICENSE) · Töne: [CC BY 4.0](firmware/sounds/README.md) · Wake Word „Hey Lumi“: [CC BY-NC 4.0](firmware/wake_words/README.md), nicht kommerziell</sub>

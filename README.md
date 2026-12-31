@@ -200,6 +200,15 @@ There is an enclosure to print for the Lumi with display:
 
 I built Lumi with Claude Code for my own home, and I'm happy if he moves in with you,
 too. Bugs, ideas, and criticism are [welcome](https://github.com/lumi-family/lumi-voice/issues).
+
+**Your display or language is missing?** Open an
+[issue](https://github.com/lumi-family/lumi-voice/issues/new) and tell me:
+
+- **Another display:** ready-made ESP32 boards or kits with a built-in display. A link to
+  the product and a photo of the board help.
+- **Another display language:** so far, the date comes in English and German. An example
+  of how you write a date is enough.
+
 Meet the rest of the [Lumi family](https://github.com/lumi-family).
 
 <sub>Code: [MIT](LICENSE) · Sounds: [CC BY 4.0](firmware/sounds/README.md) · Wake word "Hey Lumi": [CC BY-NC 4.0](firmware/wake_words/README.md), non-commercial</sub>
