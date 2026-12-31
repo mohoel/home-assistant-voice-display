@@ -12,7 +12,7 @@ or muted screen toggles the microphone; tap first if the screen is off.
 |---|---|
 | **Orientation** | Rotates the image in 90-degree steps (0/90/180/270), touch coordinates rotate along with it. |
 | **Standby Page** | Clock, Dial, Face, Binary, Segment, or Lumi. While a timer runs, standby shows the countdown regardless of this setting. |
-| **Display Language** | Language of the date line on the Clock standby page (`English` or `German`, default `English`). |
+| **Display Language** | Language of the date line on the Clock standby page (`English`, `German`, or `French`, default `English`). |
 | **Swipe Standby Pages** | Allows swiping left or right on an active standby view to cycle through the standby pages (default on). |
 | **Swipe to Mute** | Swiping up or down on the visible idle or muted screen toggles **Microphone Muted** (default on). |
 | **Standby Timeout** | How long the screen stays on after the last touch before it turns off (seconds, 5–300). |

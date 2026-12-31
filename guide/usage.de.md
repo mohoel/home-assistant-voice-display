@@ -13,7 +13,7 @@ Mikrofon um; bei ausgeschaltetem Display zuerst tippen.
 |---|---|
 | **Orientation** | Dreht das Bild in 90-Grad-Schritten (0/90/180/270), Touch-Koordinaten drehen mit. |
 | **Standby Page** | Clock, Dial, Face, Binary, Segment oder Lumi. Läuft ein Timer, zeigt der Standby unabhängig davon den Countdown. |
-| **Display Language** | Sprache der Datumszeile auf der Clock-Standby-Seite (`English` oder `German`, Standard `English`). |
+| **Display Language** | Sprache der Datumszeile auf der Clock-Standby-Seite (`English`, `German` oder `French`, Standard `English`). |
 | **Swipe Standby Pages** | Erlaubt Wischen nach links oder rechts auf einer sichtbaren Standby-Seite, um zwischen den Standby-Seiten zu wechseln (Standard an). |
 | **Swipe to Mute** | Wischen nach oben oder unten im sichtbaren Leerlauf oder Stummzustand schaltet **Microphone Muted** um (Standard an). |
 | **Standby Timeout** | Wie lange der Bildschirm nach der letzten Berührung anbleibt, bevor er ausgeht (Sekunden, 5–300). |

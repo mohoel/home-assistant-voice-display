@@ -2505,7 +2505,8 @@ script:
                        ? id(ha_time).now().strftime("%H:%M")
                        : std::string("--:--");
             # Wochentag und Monat je nach sel_display_language ("Tuesday,
-            # August 4" bzw. "Dienstag, 4. August"). Beide Tabellen stehen
+            # August 4", "Dienstag, 4. August", "mardi 4 août"; im
+            # Franzoesischen klein und am Ersten "1er"). Die Tabellen stehen
             # explizit hier statt ueber strftime, damit weder C-Locale noch
             # picolibc-Unterschiede hineinspielen.
             - lvgl.label.update:
@@ -2524,15 +2525,30 @@ script:
                   static const char *const MONAT_DE[] = {
                     "Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
                     "August", "September", "Oktober", "November", "Dezember"};
+                  static const char *const JOUR_FR[] = {
+                    "dimanche", "lundi", "mardi", "mercredi",
+                    "jeudi", "vendredi", "samedi"};
+                  static const char *const MOIS_FR[] = {
+                    "janvier", "février", "mars", "avril", "mai", "juin",
+                    "juillet", "août", "septembre", "octobre", "novembre",
+                    "décembre"};
                   auto t = id(ha_time).now();
                   if (!t.is_valid() || t.day_of_week < 1 || t.day_of_week > 7 ||
                       t.month < 1 || t.month > 12)
                     return std::string("");
-                  if (id(sel_display_language).active_index().value_or(0) == 1) {
+                  const auto lang = id(sel_display_language).active_index().value_or(0);
+                  if (lang == 1) {
                     return esphome::str_sprintf("%s, %d. %s",
                                                 WOCHENTAG_DE[t.day_of_week - 1],
                                                 t.day_of_month,
                                                 MONAT_DE[t.month - 1]);
+                  }
+                  if (lang == 2) {
+                    return esphome::str_sprintf("%s %d%s %s",
+                                                JOUR_FR[t.day_of_week - 1],
+                                                t.day_of_month,
+                                                t.day_of_month == 1 ? "er" : "",
+                                                MOIS_FR[t.month - 1]);
                   }
                   return esphome::str_sprintf("%s, %s %d",
                                               WEEKDAY_EN[t.day_of_week - 1],

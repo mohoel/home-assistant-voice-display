@@ -175,8 +175,10 @@ select:
     optimistic: true
     restore_value: true
     options:
+      # Neue Sprachen nur hinten anfuegen: gespeichert wird der Index.
       - "English"
       - "German"
+      - "French"
     initial_option: "English"
     on_value:
       - if:
