@@ -1,25 +1,28 @@
 blueprint:
   name: "🇬🇧 Lumi: Weather on Request"
   description: >-
-    Answers weather questions with an icon and temperature on Lumi's display.
-    Needs the built-in local intent recognition — but also works with an LLM
-    like Claude as the conversation agent, because the sentence trigger runs
-    ahead of the Assist pipeline.
+    Answers weather questions with an icon and temperature on Lumi's
+    display, for a time ("What will the weather be like tomorrow at 2 pm?"),
+    for a day ("How will the weather be on Tuesday?") or for right now ("How
+    is the weather?"). Needs the built-in local intent recognition — but
+    also works with an LLM like Claude as the conversation agent, because
+    the sentence trigger runs ahead of the Assist pipeline. Open-ended
+    questions without a fixed sentence pattern ("Will it rain tomorrow?")
+    are instead answered by the script blueprint "🇬🇧 Lumi: Free-Form Weather
+    Questions".
 
-    Questions with a time use the hourly forecast. "How is the weather?"
-    uses the current state and temperature of the weather entity. "How is
-    the weather tomorrow?" uses the daily forecast. If the daily forecast
-    provides both a high and low temperature, their midpoint is used as the
-    representative temperature.
+    Questions with a time use the hourly forecast, questions about a day the
+    daily forecast. If that has a high and a low, Lumi answers with their
+    midpoint. "Today" without a time means the current weather.
 
     The weather action is optional and deliberately left free to choose,
     because its service name depends on the compiled device name: as the
     action, look up the device's own `show_weather` action and fill in
-    these templates —
+    these three templates —
 
     ```
     condition: "{{ condition }}"
-    temperature: "{{ temperature | float }}"
+    temperature: "{{ temperature }}"
     unit: "{{ unit }}"
     ```
 
@@ -45,14 +48,16 @@ blueprint:
     sentences:
       name: Trigger Sentences
       description: >-
-        Sentences to react to. `{day}` and `{hour}` are placeholders;
-        `[the]` is an optional word.
+        Sentences to react to. `{hour}` is a placeholder, `[on]` an optional
+        word, `(is|will)` a choice. The blueprint reads the day from the
+        whole sentence: today, tomorrow, the day after tomorrow or a weekday.
       default:
-        - "what will the weather be [like] [on] {day} at {hour}"
-        - "how (is|will) the weather [going to be] [on] {day} at {hour}"
-        - "weather {day} at {hour}"
-        - "how is the weather"
-        - "how (is|will) the weather [going to be|be] [on] {day}"
+        - "what will the weather be [like] [on] (today|tomorrow|[the] day after tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday) at {hour}"
+        - "how (is|will) the weather [going to be|be] [on] (today|tomorrow|[the] day after tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday) at {hour}"
+        - "weather [on] (today|tomorrow|[the] day after tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday) at {hour}"
+        - "(how is|what is|what's) the weather [like] [right now]"
+        - "how (is|will) the weather [going to be|be] [on] (today|tomorrow|[the] day after tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)"
+        - "what will the weather be [like] [on] (today|tomorrow|[the] day after tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)"
       selector:
         text:
           multiple: true
@@ -72,103 +77,88 @@ variables:
   weather_entity: !input weather_entity
 
 actions:
-  - action: weather.get_forecasts
-    target:
-      entity_id: !input weather_entity
-    data:
-      type: hourly
-    response_variable: hourly_forecast
-
-  - action: weather.get_forecasts
-    target:
-      entity_id: !input weather_entity
-    data:
-      type: daily
-    response_variable: daily_forecast
-
   - variables:
-      hourly_entries: "{{ hourly_forecast[weather_entity].forecast }}"
-      daily_entries: "{{ daily_forecast[weather_entity].forecast }}"
+      sentence: "{{ trigger.sentence | lower }}"
+      day_word: >-
+        {% set days = ['day after tomorrow', 'tomorrow', 'today', 'monday', 'tuesday',
+                       'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] %}
+        {{ days | select('in', sentence) | list | first | default('', true) }}
+      day_offset: >-
+        {% set weekdays = ['monday', 'tuesday', 'wednesday', 'thursday',
+                           'friday', 'saturday', 'sunday'] %}
+        {% if day_word in weekdays %}
+          {{ (weekdays.index(day_word) - now().weekday()) % 7 }}
+        {% else %}
+          {{ {'tomorrow': 1, 'day after tomorrow': 2}.get(day_word, 0) }}
+        {% endif %}
+      target_day: "{{ (now() + timedelta(days=day_offset | int)).strftime('%Y-%m-%d') }}"
 
-      requested_day: "{{ trigger.slots.day | default('', true) | string | lower | trim }}"
-      requested_hour: "{{ trigger.slots.hour | default('', true) | string | lower | trim }}"
-
-      is_tomorrow: "{{ requested_day in ['tomorrow', 'morgen'] }}"
-
-      target_day: >-
-        {{ (now() + timedelta(days=1)).strftime('%Y-%m-%d')
-           if is_tomorrow
-           else now().strftime('%Y-%m-%d') }}
-
+      requested_hour: >-
+        {{ trigger.slots.hour | default('', true) | string | lower | trim }}
+      with_hour: "{{ requested_hour | string != '' }}"
       hour_number: >-
-        {% set s = requested_hour | replace('.', '') %}
+        {% set s = requested_hour | string | replace('.', '') | replace("o'clock", '') | trim %}
         {% set words = {
           'zero': 0, 'oh': 0,
           'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5,
           'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10,
-          'eleven': 11, 'twelve': 12
+          'eleven': 11, 'twelve': 12, 'thirteen': 13, 'fourteen': 14,
+          'fifteen': 15, 'sixteen': 16, 'seventeen': 17, 'eighteen': 18,
+          'nineteen': 19, 'twenty': 20
         } %}
-        {% set hour_text = s
-           | replace(' am', '')
-           | replace(' pm', '')
-           | replace('a m', '')
-           | replace('p m', '')
-           | trim %}
-        {% set h = words.get(
-          hour_text,
-          hour_text | regex_replace('[^0-9].*', '') | int(0)
-        ) %}
-        {% if 'pm' in s %}
+        {% set hour_text = s | regex_replace(' ?[ap] ?m$', '') | trim %}
+        {% set h = words.get(hour_text, hour_text | regex_replace('[^0-9].*', '') | int(0)) %}
+        {% if s is search('p ?m$') %}
           {{ (h + 12) if 1 <= h < 12 else h }}
-        {% elif 'am' in s %}
+        {% elif s is search('a ?m$') %}
           {{ 0 if h == 12 else h }}
         {% else %}
           {{ h }}
         {% endif %}
 
-      hourly_match: >-
-        {% set target = target_day ~ 'T' ~ ('%02d' | format(hour_number | int)) %}
-        {% set ns = namespace(entry=none) %}
-        {% for e in hourly_entries if ns.entry is none
-           and (e.datetime | as_datetime | as_local).strftime('%Y-%m-%dT%H') == target %}
-          {% set ns.entry = e %}
-        {% endfor %}
-        {{ ns.entry or hourly_entries[0] }}
+      # Now, or today without a time: current state instead of a forecast.
+      current: "{{ not with_hour and day_offset | int == 0 }}"
+      # Not every weather entity has every forecast (1 = daily, 4 = twice daily).
+      forecast_type: >-
+        {% set features = state_attr(weather_entity, 'supported_features') | int(0) %}
+        {{ 'hourly' if with_hour
+           else 'twice_daily' if not features | bitwise_and(1) and features | bitwise_and(4)
+           else 'daily' }}
 
-      daily_match: >-
-        {% set ns = namespace(entry=none) %}
-        {% for e in daily_entries if ns.entry is none
-           and (e.datetime | as_datetime | as_local).strftime('%Y-%m-%d') == target_day %}
-          {% set ns.entry = e %}
-        {% endfor %}
-        {{ ns.entry
-           or (daily_entries[1] if is_tomorrow and daily_entries | length > 1
-               else daily_entries[0]) }}
+  # If the entity lacks this forecast, carry on without it.
+  - action: weather.get_forecasts
+    continue_on_error: true
+    target:
+      entity_id: !input weather_entity
+    data:
+      type: "{{ forecast_type }}"
+    response_variable: forecast_data
 
-      condition: >-
-        {% if requested_hour != '' %}
-          {{ hourly_match.condition }}
-        {% elif is_tomorrow %}
-          {{ daily_match.condition }}
-        {% else %}
-          {{ states(weather_entity) }}
+  - variables:
+      match: >-
+        {% set ns = namespace(entry=none) %}
+        {% if current %}
+          {% set ns.entry = {'condition': states(weather_entity),
+                             'temperature': state_attr(weather_entity, 'temperature')} %}
+        {% elif forecast_data is defined %}
+          {% set pattern = '%Y-%m-%dT%H' if with_hour else '%Y-%m-%d' %}
+          {% set target = target_day ~ ('T%02d' | format(hour_number | int) if with_hour else '') %}
+          {% for e in forecast_data[weather_entity].forecast if ns.entry is none
+             and (e.datetime | as_datetime | as_local).strftime(pattern) == target %}
+            {% set ns.entry = e %}
+          {% endfor %}
         {% endif %}
-
+        {{ ns.entry }}
+      found: "{{ match is mapping and match.temperature is number }}"
+      condition: "{{ match.condition if found else '' }}"
       temperature: >-
-        {% if requested_hour != '' %}
-          {{ hourly_match.temperature }}
-        {% elif is_tomorrow %}
-          {% if daily_match.temperature is defined and daily_match.templow is defined %}
-            {{ (daily_match.temperature | float + daily_match.templow | float) / 2 }}
-          {% elif daily_match.temperature is defined %}
-            {{ daily_match.temperature }}
-          {% else %}
-            {{ state_attr(weather_entity, 'temperature') }}
-          {% endif %}
+        {% if not found %}
+          0
+        {% elif match.templow is number and not with_hour %}
+          {{ (match.temperature + match.templow) / 2 }}
         {% else %}
-          {{ state_attr(weather_entity, 'temperature') }}
+          {{ match.temperature }}
         {% endif %}
-
       unit: "{{ state_attr(weather_entity, 'temperature_unit') or '°C' }}"
 
       condition_text: >-
@@ -189,28 +179,26 @@ actions:
           'windy': 'windy',
           'windy-variant': 'windy'
         } %}
-        {{ labels.get(condition | trim, condition | trim) }}
-
+        {{ labels.get(condition, condition) }}
       day_text: >-
-        {% if is_tomorrow %}
-          Tomorrow
-        {% elif requested_day != '' %}
-          Today
+        {% if day_word == '' %}
+          {{ 'Today' if with_hour else 'Right now' }}
+        {% elif day_word == 'day after tomorrow' %}
+          The day after tomorrow
+        {% elif day_word in ['today', 'tomorrow'] %}
+          {{ day_word | capitalize }}
         {% else %}
-          Right now
+          On {{ day_word | capitalize }}
         {% endif %}
+      time_text: "{{ 'at ' ~ hour_number ~ ':00' if with_hour else '' }}"
 
-      time_text: >-
-        {{ ' at ' ~ ('%02d:00' | format(hour_number | int))
-           if requested_hour != ''
-           else '' }}
-
-      response_verb: >-
-        {{ 'it will be' if is_tomorrow or requested_hour != '' else 'it is' }}
-
-  - if: []
+  - if: "{{ found }}"
     then: !input show_weather_action
 
   - set_conversation_response: >-
-      {{ day_text }}{{ time_text }} {{ response_verb }} {{ condition_text }}
-      with {{ temperature | float | round(0) | int }} degrees.
+      {% if found %}
+      {{ day_text }}{{ ' ' ~ time_text if with_hour else '' }} {{ 'it is' if current else 'it will be' }}
+      {{ condition_text }} with {{ temperature | float | round(0) | int }} degrees.
+      {% else %}
+      Sorry, I have no weather data for that.
+      {% endif %}

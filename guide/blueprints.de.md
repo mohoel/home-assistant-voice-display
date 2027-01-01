@@ -113,9 +113,10 @@ eigenen Automation — siehe Entity **Display Touch** unter
 
 ## Wetter auf Nachfrage (lokal)
 
-Beantwortet gezielte Wetterfragen ("Wie wird das Wetter morgen um 14 Uhr?" —
-engl. "What will the weather be like tomorrow at 2 pm?") mit Icon und
-Temperatur auf dem Display. Anders als der Rest der Firmware
+Beantwortet Wetterfragen mit Uhrzeit ("Wie wird das Wetter morgen um 14 Uhr?"
+— engl. "What will the weather be like tomorrow at 2 pm?"), für einen Tag ("Wie
+wird das Wetter am Dienstag?") oder für jetzt ("Wie ist das Wetter?") mit Icon
+und Temperatur auf dem Display. Anders als der Rest der Firmware
 braucht das eine einmalige Automation in Home Assistant, weil die Firmware
 sonst nie mehr als den gesprochenen Antworttext erfährt.
 
@@ -141,8 +142,9 @@ drei Zeilen dort unter `data:` einsetzen. Im englischen Blueprint heißen die
 Vorlagen `{{ condition }}`, `{{ temperature }}` und `{{ unit }}`.
 
 Ergibt z. B. "Morgen um 14 Uhr ist es bewölkt mit 24 Grad." (engl. "Tomorrow
-at 2 pm it's cloudy with 24 degrees.") Funktioniert unabhängig vom
-gewählten Konversationsagenten, auch bei einem LLM wie Claude.
+at 2 pm it's cloudy with 24 degrees.") Für einen
+ganzen Tag nennt Lumi den Mittelwert aus Höchst- und Tiefstwert. Funktioniert
+unabhängig vom gewählten Konversationsagenten, auch bei einem LLM wie Claude.
 
 ## Musik abspielen (lokal)
 
@@ -219,6 +221,19 @@ Fernseher), wird's mehrdeutig; dann hilft ein Name oder Raum im Satz
 ("Pause auf dem Sonos", "Lauter im Wohnzimmer"). Das gilt unabhängig vom
 gewählten Konversationsagenten und ist kein Teil dieses Blueprints — es
 läuft schon, ganz ohne Import.
+
+## Standby-Seite per Sprachbefehl (lokal)
+
+Wechselt Lumis Standby-Seite, z. B. mit "Zeige das Zifferblatt" oder "Schalte
+auf die Binäruhr" (engl. "Show the dial", "Switch to the binary clock"). Zur
+Wahl stehen Clock, Dial, Face, Binary, Segment und Lumi.
+
+🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fstandby_seite_auf_sprachbefehl.yaml)
+🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flumi-family%2Flumi-voice%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fen%2Fstandby_seite_auf_sprachbefehl.yaml)
+
+Importieren, daraus eine Automation anlegen und darin Lumis **Standby
+Page**-Entity auswählen. Die Sätze für jede Seite lassen sich anpassen. Die
+gewählte Seite erscheint, sobald Lumi wieder im Standby ist.
 
 ## PixxelVoice: Filament erfragen (lokal)
 
@@ -350,16 +365,3 @@ Gerät nur Name, Domain und Bereich mitgeteilt, nie die tatsächliche
 `entity_id` — eine geratene ID schlägt zuverlässig fehl (Home Assistant
 protokolliert das nur als stille `WARNING`, der Aufruf selbst meldet
 trotzdem Erfolg).
-
-## Standby-Seite per Sprachbefehl (lokal)
-
-Schaltet Lumis **Standby Page** per Sprache auf Clock, Dial oder Face.
-Blueprint importieren, Lumis **Standby Page**-Entity auswählen und für
-jede Seite einen oder mehrere eigene Satzauslöser festlegen. Die gewählte
-Automation für Assist freigeben, damit der Sprachassistent ihre Sätze erkennt.
-Die gewählte Seite erscheint, sobald Lumi das nächste Mal in den Standby
-zurückkehrt.
-
-🇩🇪 [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fvivaeltopo%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fstandby_seite_auf_sprachbefehl.yaml)
-
-🇬🇧 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fvivaeltopo%2Fhome-assistant-voice-display%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flumi%2Fen%2Fchoose_standby_page_by_voice.yaml)

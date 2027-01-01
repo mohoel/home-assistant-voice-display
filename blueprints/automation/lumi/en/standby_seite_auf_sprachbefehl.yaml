@@ -1,13 +1,12 @@
 blueprint:
   name: "🇬🇧 Lumi: Choose Standby Page by Voice"
   description: >-
-    Switch Lumi's standby page to Clock, Dial, Face, Binary, Segment or Lumi by voice. Select
-    Lumi's "Standby Page" entity and define your own trigger sentences for
-    each page. Expose the created automation to Assist so the voice assistant
-    can recognize its sentences. The selected page appears when Lumi returns
-    to standby.
+    Switches Lumi's standby page between Clock, Dial, Face, Binary, Segment
+    and Lumi by voice. Select Lumi's "Standby Page" entity and adjust the
+    trigger sentences for each page if you like. The selected page appears
+    as soon as Lumi returns to standby.
   domain: automation
-  source_url: https://github.com/vivaeltopo/home-assistant-voice-display/blob/main/blueprints/automation/lumi/en/choose_standby_page_by_voice.yaml
+  source_url: https://github.com/lumi-family/lumi-voice/blob/main/blueprints/automation/lumi/en/standby_seite_auf_sprachbefehl.yaml
   homeassistant:
     min_version: "2024.10.0"
   input:
@@ -45,8 +44,8 @@ blueprint:
         text:
           multiple: true
     binary_sentences:
-      name: Face Trigger Binary Clock
-      description: Sentences that select the face.
+      name: Binary Trigger Sentences
+      description: Sentences that select the binary clock.
       default:
         - "show [the] binary [clock]"
         - "switch to [the] binary [clock]"
@@ -54,8 +53,8 @@ blueprint:
         text:
           multiple: true
     segment_sentences:
-      name: Face Trigger  Segment Clock
-      description: Sentences that select the face.
+      name: Segment Trigger Sentences
+      description: Sentences that select the segment clock.
       default:
         - "show [the] segment [clock]"
         - "switch to [the] segment [clock]"
@@ -63,11 +62,11 @@ blueprint:
         text:
           multiple: true
     lumi_sentences:
-      name: Face Trigger Lumi
-      description: Sentences that select the face.
+      name: Lumi Trigger Sentences
+      description: Sentences that select the Lumi figure.
       default:
-        - "show [the] (Lumi|yourself)"
-        - "switch to [the] (Lumi|yourself)"
+        - "show (Lumi|yourself)"
+        - "switch to (Lumi|yourself)"
       selector:
         text:
           multiple: true

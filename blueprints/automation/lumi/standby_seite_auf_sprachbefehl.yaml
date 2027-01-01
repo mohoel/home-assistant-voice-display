@@ -1,19 +1,18 @@
 blueprint:
   name: "🇩🇪 Lumi: Standby-Seite per Sprachbefehl"
   description: >-
-    Schaltet Lumis Standby-Seite per Sprache auf Clock, Dial, Face Binary, Segment oder Lumi.
-    Wähle Lumis „Standby Page“-Entity und lege für jede Seite eigene
-    Satzauslöser fest. Gib die erstellte Automation für Assist frei, damit der
-    Sprachassistent die Sätze erkennt. Die gewählte Seite wird angezeigt,
-    sobald Lumi wieder im Standby ist.
+    Wechselt Lumis Standby-Seite per Sprache zwischen Clock, Dial, Face,
+    Binary, Segment und Lumi. Dafür Lumis „Standby Page"-Entity auswählen
+    und bei Bedarf die Satzauslöser für jede Seite anpassen. Die gewählte
+    Seite erscheint, sobald Lumi wieder im Standby ist.
   domain: automation
-  source_url: https://github.com/vivaeltopo/home-assistant-voice-display/blob/main/blueprints/automation/lumi/standby_seite_auf_sprachbefehl.yaml
+  source_url: https://github.com/lumi-family/lumi-voice/blob/main/blueprints/automation/lumi/standby_seite_auf_sprachbefehl.yaml
   homeassistant:
     min_version: "2024.10.0"
   input:
     standby_page:
       name: Standby-Page-Entity
-      description: Lumis „Standby Page“-Select-Entity.
+      description: Lumis „Standby Page"-Select-Entity.
       selector:
         entity:
           domain: select
@@ -21,7 +20,7 @@ blueprint:
       name: Satzauslöser für Clock
       description: Sätze, mit denen die Uhr ausgewählt wird.
       default:
-        - "zeige [die] Uhr"
+        - "zeig[e] [die] Uhr"
         - "schalte auf [die] Uhr"
       selector:
         text:
@@ -30,7 +29,7 @@ blueprint:
       name: Satzauslöser für Dial
       description: Sätze, mit denen das Zifferblatt ausgewählt wird.
       default:
-        - "zeige [das] Zifferblatt"
+        - "zeig[e] [das] Zifferblatt"
         - "schalte auf [das] Zifferblatt"
       selector:
         text:
@@ -39,35 +38,35 @@ blueprint:
       name: Satzauslöser für Face
       description: Sätze, mit denen das Gesicht ausgewählt wird.
       default:
-        - "zeige [das|dein] Gesicht"
+        - "zeig[e] [das|dein] Gesicht"
         - "schalte auf [das|dein] Gesicht"
       selector:
         text:
           multiple: true
     binary_sentences:
-      name: Satzauslöser für Binäruhr
-      description: Sätze, mit denen das Gesicht ausgewählt wird.
+      name: Satzauslöser für Binary
+      description: Sätze, mit denen die Binäruhr ausgewählt wird.
       default:
-        - "zeige [die] Binär[anzeig][e]"
-        - "schalte auf [die] Binär[anzeig][e]"
+        - "zeig[e] [die] (Binäruhr|Binäranzeige)"
+        - "schalte auf [die] (Binäruhr|Binäranzeige)"
       selector:
         text:
           multiple: true
     segment_sentences:
-      name: Satzauslöser für Segment Clock
-      description: Sätze, mit denen das Gesicht ausgewählt wird.
+      name: Satzauslöser für Segment
+      description: Sätze, mit denen die Segmentuhr ausgewählt wird.
       default:
-        - "zeige [die] Segment[anzeig][e]"
-        - "schalte auf [die] Segment[anzeig][e]"
+        - "zeig[e] [die] (Segmentuhr|Segmentanzeige)"
+        - "schalte auf [die] (Segmentuhr|Segmentanzeige)"
       selector:
         text:
           multiple: true
     lumi_sentences:
       name: Satzauslöser für Lumi
-      description: Sätze, mit denen das Gesicht ausgewählt wird.
+      description: Sätze, mit denen die Figur Lumi ausgewählt wird.
       default:
-        - "zeige [den|die|das] (Lumi|dich)"
-        - "schalte auf [den|die|das] (Lumi|dich)"
+        - "zeig[e] (Lumi|dich)"
+        - "schalte auf (Lumi|dich)"
       selector:
         text:
           multiple: true
@@ -125,7 +124,7 @@ actions:
               entity_id: !input standby_page
             data:
               option: Binary
-          - set_conversation_response: "Ich zeige die Binäranzeige."
+          - set_conversation_response: "Ich zeige die Binäruhr."
       - conditions: "{{ trigger.id == 'segment' }}"
         sequence:
           - action: select.select_option
@@ -133,7 +132,7 @@ actions:
               entity_id: !input standby_page
             data:
               option: Segment
-          - set_conversation_response: "Ich zeige die Segmentanzeige."
+          - set_conversation_response: "Ich zeige die Segmentuhr."
       - conditions: "{{ trigger.id == 'lumi' }}"
         sequence:
           - action: select.select_option
