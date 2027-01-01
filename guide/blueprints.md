@@ -133,11 +133,16 @@ editor and fill in these three templates. The service name depends on the
 compiled device name (`esphome.<device-name>_show_weather`, e.g.
 `esphome.lumi_a0d0a8_show_weather`).
 
+```yaml
+condition: "{{ condition }}"
+temperature: "{{ temperature }}"
+unit: "{{ unit }}"
 ```
-condition: {{ zustand }}
-temperature: {{ temperatur }}
-unit: {{ einheit }}
-```
+
+The visual editor only accepts numbers in the `temperature` field. Open the
+action's three-dot menu, choose **Edit in YAML** and put the three lines under
+`data:` there. In the German blueprint, the templates are called
+`{{ zustand }}`, `{{ temperatur }}` and `{{ einheit }}`.
 
 Produces e.g. "Morgen um 14 Uhr ist es bewölkt mit 24 Grad." ("Tomorrow at
 2 pm it's cloudy with 24 degrees.") Works independently of the chosen

@@ -129,11 +129,16 @@ des Geräts suchen und darin folgende drei Vorlagen eintragen. Der
 Servicename hängt vom kompilierten Gerätenamen ab
 (`esphome.<gerätename>_show_weather`, z. B. `esphome.lumi_a0d0a8_show_weather`).
 
+```yaml
+condition: "{{ zustand }}"
+temperature: "{{ temperatur }}"
+unit: "{{ einheit }}"
 ```
-condition: {{ zustand }}
-temperature: {{ temperatur }}
-unit: {{ einheit }}
-```
+
+Das Feld `temperature` nimmt im visuellen Editor nur Zahlen an. Deshalb bei
+der Aktion über das Drei-Punkte-Menü **In YAML bearbeiten** wählen und die
+drei Zeilen dort unter `data:` einsetzen. Im englischen Blueprint heißen die
+Vorlagen `{{ condition }}`, `{{ temperature }}` und `{{ unit }}`.
 
 Ergibt z. B. "Morgen um 14 Uhr ist es bewölkt mit 24 Grad." (engl. "Tomorrow
 at 2 pm it's cloudy with 24 degrees.") Funktioniert unabhängig vom

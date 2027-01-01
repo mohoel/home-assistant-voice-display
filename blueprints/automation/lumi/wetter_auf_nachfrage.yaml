@@ -15,10 +15,14 @@ blueprint:
     eintragen —
 
     ```
-    condition: {{ zustand }}
-    temperature: {{ temperatur }}
-    unit: {{ einheit }}
+    condition: "{{ zustand }}"
+    temperature: "{{ temperatur }}"
+    unit: "{{ einheit }}"
     ```
+
+    Das Feld `temperature` nimmt im visuellen Editor nur Zahlen an. Deshalb
+    bei der Aktion über das Drei-Punkte-Menü „In YAML bearbeiten" wählen und
+    die drei Zeilen dort unter `data:` einsetzen.
 
     Ohne gewählte Aktion antwortet Lumi trotzdem gesprochen, zeigt aber
     nichts zusätzlich auf dem Display.
@@ -109,15 +113,13 @@ actions:
         {{ zahlen.get(s, s | regex_replace('[^0-9].*', '') | int(0)) }}
 
       treffer: >-
-        {{ (eintraege
-            | selectattr(
-                'datetime',
-                'match',
-                '^' + ziel_tag + 'T' + ('%02d' | format(stunde_zahl | int))
-              )
-            | list
-            | first)
-           or eintraege[0] }}
+        {% set ziel = ziel_tag ~ 'T' ~ ('%02d' | format(stunde_zahl | int)) %}
+        {% set ns = namespace(eintrag=none) %}
+        {% for e in eintraege if ns.eintrag is none
+           and (e.datetime | as_datetime | as_local).strftime('%Y-%m-%dT%H') == ziel %}
+          {% set ns.eintrag = e %}
+        {% endfor %}
+        {{ ns.eintrag or eintraege[0] }}
 
       zustand: "{{ treffer.condition }}"
       temperatur: "{{ treffer.temperature }}"

@@ -16,10 +16,14 @@ blueprint:
     these three templates —
 
     ```
-    zustand: {{ condition }}
-    temperatur: {{ temperature }}
-    einheit: {{ unit }}
+    condition: "{{ condition }}"
+    temperature: "{{ temperature }}"
+    unit: "{{ unit }}"
     ```
+
+    The visual editor only accepts numbers in the `temperature` field. Open
+    the action's three-dot menu, choose "Edit in YAML" and put the three
+    lines under `data:` there.
 
     Without a chosen action, Lumi still replies out loud, it just shows
     nothing extra on the display.
@@ -103,15 +107,13 @@ actions:
         {% endif %}
 
       match: >-
-        {{ (entries
-            | selectattr(
-                'datetime',
-                'match',
-                '^' + target_day + 'T' + ('%02d' | format(hour_number | int))
-              )
-            | list
-            | first)
-           or entries[0] }}
+        {% set ziel = target_day ~ 'T' ~ ('%02d' | format(hour_number | int)) %}
+        {% set ns = namespace(eintrag=none) %}
+        {% for e in entries if ns.eintrag is none
+           and (e.datetime | as_datetime | as_local).strftime('%Y-%m-%dT%H') == ziel %}
+          {% set ns.eintrag = e %}
+        {% endfor %}
+        {{ ns.eintrag or entries[0] }}
 
       condition: "{{ match.condition }}"
       temperature: "{{ match.temperature }}"

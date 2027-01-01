@@ -20,10 +20,14 @@ blueprint:
     these three templates —
 
     ```
-    zustand: {{ condition }}
-    temperatur: {{ temperature }}
-    einheit: {{ unit }}
+    condition: "{{ condition }}"
+    temperature: "{{ temperature }}"
+    unit: "{{ unit }}"
     ```
+
+    The visual editor only accepts numbers in the `temperature` field. Open
+    the action's three-dot menu, choose "Edit in YAML" and put the three
+    lines under `data:` there.
   domain: script
   source_url: https://github.com/lumi-family/lumi-voice/blob/main/blueprints/script/lumi/en/freie_wetterfragen.yaml
   homeassistant:
