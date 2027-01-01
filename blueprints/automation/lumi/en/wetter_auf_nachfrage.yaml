@@ -1,23 +1,25 @@
 blueprint:
   name: "🇬🇧 Lumi: Weather on Request"
   description: >-
-    Answers specific weather questions with a time ("What will the weather
-    be like tomorrow at 2 pm?") with an icon and temperature on Lumi's
-    display. Needs the built-in local intent recognition — but also works
-    with an LLM like Claude as the conversation agent, because the
-    sentence trigger runs ahead of the Assist pipeline. Open-ended
-    questions without a fixed sentence pattern ("Will it rain tomorrow?")
-    are instead answered by the script blueprint "🇬🇧 Lumi: Free-Form Weather
-    Questions".
+    Answers weather questions with an icon and temperature on Lumi's display.
+    Needs the built-in local intent recognition — but also works with an LLM
+    like Claude as the conversation agent, because the sentence trigger runs
+    ahead of the Assist pipeline.
+
+    Questions with a time use the hourly forecast. "How is the weather?"
+    uses the current state and temperature of the weather entity. "How is
+    the weather tomorrow?" uses the daily forecast. If the daily forecast
+    provides both a high and low temperature, their midpoint is used as the
+    representative temperature.
 
     The weather action is optional and deliberately left free to choose,
     because its service name depends on the compiled device name: as the
     action, look up the device's own `show_weather` action and fill in
-    these three templates —
+    these templates —
 
     ```
     condition: "{{ condition }}"
-    temperature: "{{ temperature }}"
+    temperature: "{{ temperature | float }}"
     unit: "{{ unit }}"
     ```
 
@@ -35,7 +37,7 @@ blueprint:
   input:
     weather_entity:
       name: Weather Entity
-      description: Your own `weather.*` entity that provides the forecast.
+      description: Your own `weather.*` entity that provides current conditions and forecasts.
       selector:
         entity:
           domain: weather
@@ -43,12 +45,14 @@ blueprint:
     sentences:
       name: Trigger Sentences
       description: >-
-        Sentences to react to. `{day}` and `{hour}` are placeholders, `[the]`
-        an optional word.
+        Sentences to react to. `{day}` and `{hour}` are placeholders;
+        `[the]` is an optional word.
       default:
         - "what will the weather be [like] [on] {day} at {hour}"
         - "how (is|will) the weather [going to be] [on] {day} at {hour}"
         - "weather {day} at {hour}"
+        - "how is the weather"
+        - "how (is|will) the weather [going to be|be] [on] {day}"
       selector:
         text:
           multiple: true
@@ -73,18 +77,31 @@ actions:
       entity_id: !input weather_entity
     data:
       type: hourly
-    response_variable: forecast
+    response_variable: hourly_forecast
+
+  - action: weather.get_forecasts
+    target:
+      entity_id: !input weather_entity
+    data:
+      type: daily
+    response_variable: daily_forecast
 
   - variables:
-      entries: "{{ forecast[weather_entity].forecast }}"
+      hourly_entries: "{{ hourly_forecast[weather_entity].forecast }}"
+      daily_entries: "{{ daily_forecast[weather_entity].forecast }}"
+
+      requested_day: "{{ trigger.slots.day | default('', true) | string | lower | trim }}"
+      requested_hour: "{{ trigger.slots.hour | default('', true) | string | lower | trim }}"
+
+      is_tomorrow: "{{ requested_day in ['tomorrow', 'morgen'] }}"
 
       target_day: >-
         {{ (now() + timedelta(days=1)).strftime('%Y-%m-%d')
-           if trigger.slots.day in ['tomorrow', 'morgen']
+           if is_tomorrow
            else now().strftime('%Y-%m-%d') }}
 
       hour_number: >-
-        {% set s = trigger.slots.hour | string | lower | trim | replace('.', '') %}
+        {% set s = requested_hour | replace('.', '') %}
         {% set words = {
           'zero': 0, 'oh': 0,
           'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5,
@@ -94,33 +111,68 @@ actions:
         {% set hour_text = s
            | replace(' am', '')
            | replace(' pm', '')
-           | replace('a.m.', '')
-           | replace('p.m.', '')
+           | replace('a m', '')
+           | replace('p m', '')
            | trim %}
-        {% set h = words.get(hour_text, hour_text | regex_replace('[^0-9].*', '') | int(0)) %}
-        {% if 'pm' in s or 'p.m.' in s %}
+        {% set h = words.get(
+          hour_text,
+          hour_text | regex_replace('[^0-9].*', '') | int(0)
+        ) %}
+        {% if 'pm' in s %}
           {{ (h + 12) if 1 <= h < 12 else h }}
-        {% elif 'am' in s or 'a.m.' in s %}
+        {% elif 'am' in s %}
           {{ 0 if h == 12 else h }}
         {% else %}
           {{ h }}
         {% endif %}
 
-      match: >-
-        {% set ziel = target_day ~ 'T' ~ ('%02d' | format(hour_number | int)) %}
-        {% set ns = namespace(eintrag=none) %}
-        {% for e in entries if ns.eintrag is none
-           and (e.datetime | as_datetime | as_local).strftime('%Y-%m-%dT%H') == ziel %}
-          {% set ns.eintrag = e %}
+      hourly_match: >-
+        {% set target = target_day ~ 'T' ~ ('%02d' | format(hour_number | int)) %}
+        {% set ns = namespace(entry=none) %}
+        {% for e in hourly_entries if ns.entry is none
+           and (e.datetime | as_datetime | as_local).strftime('%Y-%m-%dT%H') == target %}
+          {% set ns.entry = e %}
         {% endfor %}
-        {{ ns.eintrag or entries[0] }}
+        {{ ns.entry or hourly_entries[0] }}
 
-      condition: "{{ match.condition }}"
-      temperature: "{{ match.temperature }}"
+      daily_match: >-
+        {% set ns = namespace(entry=none) %}
+        {% for e in daily_entries if ns.entry is none
+           and (e.datetime | as_datetime | as_local).strftime('%Y-%m-%d') == target_day %}
+          {% set ns.entry = e %}
+        {% endfor %}
+        {{ ns.entry
+           or (daily_entries[1] if is_tomorrow and daily_entries | length > 1
+               else daily_entries[0]) }}
+
+      condition: >-
+        {% if requested_hour != '' %}
+          {{ hourly_match.condition }}
+        {% elif is_tomorrow %}
+          {{ daily_match.condition }}
+        {% else %}
+          {{ states(weather_entity) }}
+        {% endif %}
+
+      temperature: >-
+        {% if requested_hour != '' %}
+          {{ hourly_match.temperature }}
+        {% elif is_tomorrow %}
+          {% if daily_match.temperature is defined and daily_match.templow is defined %}
+            {{ (daily_match.temperature | float + daily_match.templow | float) / 2 }}
+          {% elif daily_match.temperature is defined %}
+            {{ daily_match.temperature }}
+          {% else %}
+            {{ state_attr(weather_entity, 'temperature') }}
+          {% endif %}
+        {% else %}
+          {{ state_attr(weather_entity, 'temperature') }}
+        {% endif %}
+
       unit: "{{ state_attr(weather_entity, 'temperature_unit') or '°C' }}"
 
       condition_text: >-
-        {{ {
+        {% set labels = {
           'clear-night': 'clear',
           'cloudy': 'cloudy',
           'exceptional': 'unusual',
@@ -136,14 +188,29 @@ actions:
           'sunny': 'sunny',
           'windy': 'windy',
           'windy-variant': 'windy'
-        }.get(match.condition, match.condition) }}
+        } %}
+        {{ labels.get(condition | trim, condition | trim) }}
 
       day_text: >-
-        {{ 'Tomorrow' if trigger.slots.day in ['tomorrow', 'morgen'] else 'Today' }}
+        {% if is_tomorrow %}
+          Tomorrow
+        {% elif requested_day != '' %}
+          Today
+        {% else %}
+          Right now
+        {% endif %}
+
+      time_text: >-
+        {{ ' at ' ~ ('%02d:00' | format(hour_number | int))
+           if requested_hour != ''
+           else '' }}
+
+      response_verb: >-
+        {{ 'it will be' if is_tomorrow or requested_hour != '' else 'it is' }}
 
   - if: []
     then: !input show_weather_action
 
   - set_conversation_response: >-
-      {{ day_text }} at {{ hour_number | int }}:00 it will be
-      {{ condition_text }} with {{ temperature | round(0) | int }} degrees.
+      {{ day_text }}{{ time_text }} {{ response_verb }} {{ condition_text }}
+      with {{ temperature | float | round(0) | int }} degrees.

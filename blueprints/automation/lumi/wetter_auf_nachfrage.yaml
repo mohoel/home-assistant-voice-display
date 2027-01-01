@@ -1,28 +1,30 @@
 blueprint:
   name: "🇩🇪 Lumi: Wetter auf Nachfrage"
   description: >-
-    Beantwortet gezielte Wetterfragen mit Uhrzeit ("Wie wird das Wetter
-    morgen um 14 Uhr?") mit Icon und Temperatur auf Lumis Display. Braucht
-    die eingebaute lokale Intent-Erkennung — funktioniert aber auch mit
-    einem LLM wie Claude als Konversationsagent, weil der Satzauslöser der
-    Assist-Pipeline vorgeschaltet ist. Offene Fragen ohne festen Satz
-    ("Wird es morgen regnen?") beantwortet stattdessen das Skript-Blueprint
-    „🇩🇪 Lumi: Freie Wetterfragen".
+    Beantwortet gezielte Wetterfragen mit Icon und Temperatur auf Lumis
+    Display. Braucht die eingebaute lokale Intent-Erkennung — funktioniert
+    aber auch mit einem LLM wie Claude als Konversationsagent, weil der
+    Satzauslöser der Assist-Pipeline vorgeschaltet ist.
+
+    Fragen mit Uhrzeit verwenden die Stunden-Vorhersage. „Wie ist das
+    Wetter?“ verwendet den aktuellen Zustand und die aktuelle Temperatur
+    der Wetter-Entity. „Wie ist das Wetter morgen?“ verwendet die
+    Tagesvorhersage. Wenn Hoch- und Tiefsttemperatur verfügbar sind, wird
+    deren Mittelwert als repräsentative Temperatur verwendet.
 
     Die Wetter-Aktion ist optional und absichtlich frei wählbar, weil ihr
     Servicename vom kompilierten Gerätenamen abhängt: als Aktion die eigene
-    `show_weather`-Aktion des Geräts suchen und darin folgende drei Vorlagen
-    eintragen —
+    `show_weather`-Aktion des Geräts suchen und folgende Vorlagen eintragen —
 
     ```
     condition: "{{ zustand }}"
-    temperature: "{{ temperatur }}"
+    temperature: "{{ temperatur | float }}"
     unit: "{{ einheit }}"
     ```
 
     Das Feld `temperature` nimmt im visuellen Editor nur Zahlen an. Deshalb
-    bei der Aktion über das Drei-Punkte-Menü „In YAML bearbeiten" wählen und
-    die drei Zeilen dort unter `data:` einsetzen.
+    bei der Aktion über das Drei-Punkte-Menü „In YAML bearbeiten“ wählen
+    und die drei Zeilen dort unter `data:` einsetzen.
 
     Ohne gewählte Aktion antwortet Lumi trotzdem gesprochen, zeigt aber
     nichts zusätzlich auf dem Display.
@@ -34,7 +36,7 @@ blueprint:
   input:
     wetter_entity:
       name: Wetter-Entity
-      description: Die eigene `weather.*`-Entity, die die Vorhersage liefert.
+      description: Die eigene `weather.*`-Entity, die aktuelle Werte und Vorhersagen liefert.
       selector:
         entity:
           domain: weather
@@ -43,11 +45,13 @@ blueprint:
       name: Satzauslöser
       description: >-
         Sätze, auf die reagiert wird. `{tag}` und `{stunde}` sind
-        Platzhalter, `[am]` ein optionales Wort.
+        Platzhalter, `[am]` ist ein optionales Wort.
       default:
         - "wie wird das wetter [am] {tag} um {stunde} uhr"
         - "wie ist das wetter [am] {tag} um {stunde} uhr"
         - "wetter {tag} um {stunde} uhr"
+        - "wie ist das wetter"
+        - "wie (ist|wird) das wetter [am] {tag}"
       selector:
         text:
           multiple: true
@@ -72,18 +76,31 @@ actions:
       entity_id: !input wetter_entity
     data:
       type: hourly
-    response_variable: vorhersage
+    response_variable: stunden_vorhersage
+
+  - action: weather.get_forecasts
+    target:
+      entity_id: !input wetter_entity
+    data:
+      type: daily
+    response_variable: tages_vorhersage
 
   - variables:
-      eintraege: "{{ vorhersage[wetter_entity].forecast }}"
+      stunden_eintraege: "{{ stunden_vorhersage[wetter_entity].forecast }}"
+      tages_eintraege: "{{ tages_vorhersage[wetter_entity].forecast }}"
+
+      angefragter_tag: "{{ trigger.slots.tag | default('', true) | string | lower | trim }}"
+      angefragte_stunde: "{{ trigger.slots.stunde | default('', true) | string | lower | trim }}"
+
+      ist_morgen: "{{ angefragter_tag == 'morgen' }}"
 
       ziel_tag: >-
         {{ (now() + timedelta(days=1)).strftime('%Y-%m-%d')
-           if trigger.slots.tag == 'morgen'
+           if ist_morgen
            else now().strftime('%Y-%m-%d') }}
 
       stunde_zahl: >-
-        {% set s = trigger.slots.stunde | string | lower | trim %}
+        {% set s = angefragte_stunde | replace('.', '') %}
         {% set zahlen = {
           'null': 0,
           'eins': 1, 'ein': 1,
@@ -110,23 +127,56 @@ actions:
           'zweiundzwanzig': 22,
           'dreiundzwanzig': 23
         } %}
-        {{ zahlen.get(s, s | regex_replace('[^0-9].*', '') | int(0)) }}
+        {% set stunde_text = s | replace(' uhr', '') | trim %}
+        {{ zahlen.get(stunde_text, stunde_text | regex_replace('[^0-9].*', '') | int(0)) }}
 
-      treffer: >-
+      stunden_treffer: >-
         {% set ziel = ziel_tag ~ 'T' ~ ('%02d' | format(stunde_zahl | int)) %}
         {% set ns = namespace(eintrag=none) %}
-        {% for e in eintraege if ns.eintrag is none
+        {% for e in stunden_eintraege if ns.eintrag is none
            and (e.datetime | as_datetime | as_local).strftime('%Y-%m-%dT%H') == ziel %}
           {% set ns.eintrag = e %}
         {% endfor %}
-        {{ ns.eintrag or eintraege[0] }}
+        {{ ns.eintrag or stunden_eintraege[0] }}
 
-      zustand: "{{ treffer.condition }}"
-      temperatur: "{{ treffer.temperature }}"
+      tages_treffer: >-
+        {% set ns = namespace(eintrag=none) %}
+        {% for e in tages_eintraege if ns.eintrag is none
+           and (e.datetime | as_datetime | as_local).strftime('%Y-%m-%d') == ziel_tag %}
+          {% set ns.eintrag = e %}
+        {% endfor %}
+        {{ ns.eintrag
+           or (tages_eintraege[1] if ist_morgen and tages_eintraege | length > 1
+               else tages_eintraege[0]) }}
+
+      zustand: >-
+        {% if angefragte_stunde != '' %}
+          {{ stunden_treffer.condition }}
+        {% elif ist_morgen %}
+          {{ tages_treffer.condition }}
+        {% else %}
+          {{ states(wetter_entity) }}
+        {% endif %}
+
+      temperatur: >-
+        {% if angefragte_stunde != '' %}
+          {{ stunden_treffer.temperature }}
+        {% elif ist_morgen %}
+          {% if tages_treffer.temperature is defined and tages_treffer.templow is defined %}
+            {{ (tages_treffer.temperature | float + tages_treffer.templow | float) / 2 }}
+          {% elif tages_treffer.temperature is defined %}
+            {{ tages_treffer.temperature }}
+          {% else %}
+            {{ state_attr(wetter_entity, 'temperature') }}
+          {% endif %}
+        {% else %}
+          {{ state_attr(wetter_entity, 'temperature') }}
+        {% endif %}
+
       einheit: "{{ state_attr(wetter_entity, 'temperature_unit') or '°C' }}"
 
       zustand_text: >-
-        {{ {
+        {% set texte = {
           'clear-night': 'klar',
           'cloudy': 'bewölkt',
           'exceptional': 'außergewöhnlich',
@@ -142,13 +192,26 @@ actions:
           'sunny': 'sonnig',
           'windy': 'windig',
           'windy-variant': 'windig'
-        }.get(treffer.condition, treffer.condition) }}
+        } %}
+        {{ texte.get(zustand | trim, zustand | trim) }}
 
-      tag_text: "{{ 'Morgen' if trigger.slots.tag == 'morgen' else 'Heute' }}"
+      tag_text: >-
+        {% if ist_morgen %}
+          Morgen
+        {% elif angefragter_tag != '' %}
+          Heute
+        {% else %}
+          Jetzt
+        {% endif %}
+
+      zeit_text: >-
+        {{ ' um ' ~ ('%02d:00' | format(stunde_zahl | int))
+           if angefragte_stunde != ''
+           else '' }}
 
   - if: []
     then: !input show_weather_action
 
   - set_conversation_response: >-
-      {{ tag_text }} um {{ stunde_zahl | int }} Uhr ist es {{ zustand_text }}
-      mit {{ temperatur | round(0) | int }} Grad.
+      {{ tag_text }}{{ zeit_text }} ist es {{ zustand_text }}
+      mit {{ temperatur | float | round(0) | int }} Grad.
