@@ -1,0 +1,144 @@
+blueprint:
+  name: "🇬🇧 Lumi: Choose Standby Page by Voice"
+  description: >-
+    Switch Lumi's standby page to Clock, Dial, Face, Binary, Segment or Lumi by voice. Select
+    Lumi's "Standby Page" entity and define your own trigger sentences for
+    each page. Expose the created automation to Assist so the voice assistant
+    can recognize its sentences. The selected page appears when Lumi returns
+    to standby.
+  domain: automation
+  source_url: https://github.com/vivaeltopo/home-assistant-voice-display/blob/main/blueprints/automation/lumi/en/choose_standby_page_by_voice.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    standby_page:
+      name: Standby Page Entity
+      description: Lumi's "Standby Page" select entity.
+      selector:
+        entity:
+          domain: select
+    clock_sentences:
+      name: Clock Trigger Sentences
+      description: Sentences that select the clock.
+      default:
+        - "show [the] clock"
+        - "switch to [the] clock"
+      selector:
+        text:
+          multiple: true
+    dial_sentences:
+      name: Dial Trigger Sentences
+      description: Sentences that select the dial.
+      default:
+        - "show [the] dial"
+        - "switch to [the] dial"
+      selector:
+        text:
+          multiple: true
+    face_sentences:
+      name: Face Trigger Sentences
+      description: Sentences that select the face.
+      default:
+        - "show [the|your] face"
+        - "switch to [the|your] face"
+      selector:
+        text:
+          multiple: true
+    binary_sentences:
+      name: Face Trigger Binary Clock
+      description: Sentences that select the face.
+      default:
+        - "show [the] binary [clock]"
+        - "switch to [the] binary [clock]"
+      selector:
+        text:
+          multiple: true
+    segment_sentences:
+      name: Face Trigger  Segment Clock
+      description: Sentences that select the face.
+      default:
+        - "show [the] segment [clock]"
+        - "switch to [the] segment [clock]"
+      selector:
+        text:
+          multiple: true
+    lumi_sentences:
+      name: Face Trigger Lumi
+      description: Sentences that select the face.
+      default:
+        - "show [the] (Lumi|yourself)"
+        - "switch to [the] (Lumi|yourself)"
+      selector:
+        text:
+          multiple: true
+
+triggers:
+  - trigger: conversation
+    command: !input clock_sentences
+    id: clock
+  - trigger: conversation
+    command: !input dial_sentences
+    id: dial
+  - trigger: conversation
+    command: !input face_sentences
+    id: face
+  - trigger: conversation
+    command: !input binary_sentences
+    id: binary
+  - trigger: conversation
+    command: !input segment_sentences
+    id: segment
+  - trigger: conversation
+    command: !input lumi_sentences
+    id: lumi
+
+actions:
+  - choose:
+      - conditions: "{{ trigger.id == 'clock' }}"
+        sequence:
+          - action: select.select_option
+            target:
+              entity_id: !input standby_page
+            data:
+              option: Clock
+          - set_conversation_response: "Showing the clock."
+      - conditions: "{{ trigger.id == 'dial' }}"
+        sequence:
+          - action: select.select_option
+            target:
+              entity_id: !input standby_page
+            data:
+              option: Dial
+          - set_conversation_response: "Showing the dial."
+      - conditions: "{{ trigger.id == 'face' }}"
+        sequence:
+          - action: select.select_option
+            target:
+              entity_id: !input standby_page
+            data:
+              option: Face
+          - set_conversation_response: "Showing my face."
+      - conditions: "{{ trigger.id == 'binary' }}"
+        sequence:
+          - action: select.select_option
+            target:
+              entity_id: !input standby_page
+            data:
+              option: Binary
+          - set_conversation_response: "Showing the binary clock."
+      - conditions: "{{ trigger.id == 'segment' }}"
+        sequence:
+          - action: select.select_option
+            target:
+              entity_id: !input standby_page
+            data:
+              option: Segment
+          - set_conversation_response: "Showing the segment clock."
+      - conditions: "{{ trigger.id == 'lumi' }}"
+        sequence:
+          - action: select.select_option
+            target:
+              entity_id: !input standby_page
+            data:
+              option: Lumi
+          - set_conversation_response: "Showing me."
