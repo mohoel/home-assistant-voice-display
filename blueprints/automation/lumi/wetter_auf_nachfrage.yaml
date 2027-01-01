@@ -26,6 +26,7 @@ blueprint:
   source_url: https://github.com/lumi-family/lumi-voice/blob/main/blueprints/automation/lumi/wetter_auf_nachfrage.yaml
   homeassistant:
     min_version: "2024.10.0"
+
   input:
     wetter_entity:
       name: Wetter-Entity
@@ -33,6 +34,7 @@ blueprint:
       selector:
         entity:
           domain: weather
+
     saetze:
       name: Satzauslöser
       description: >-
@@ -45,6 +47,7 @@ blueprint:
       selector:
         text:
           multiple: true
+
     show_weather_action:
       name: Wetter-Aktion (optional)
       description: Die Lumi-Aktion `show_weather` — siehe Beschreibung oben.
@@ -66,29 +69,84 @@ actions:
     data:
       type: hourly
     response_variable: vorhersage
+
   - variables:
       eintraege: "{{ vorhersage[wetter_entity].forecast }}"
+
       ziel_tag: >-
-        {{ (now() + timedelta(days=1)).strftime('%Y-%m-%d') if trigger.slots.tag == 'morgen'
+        {{ (now() + timedelta(days=1)).strftime('%Y-%m-%d')
+           if trigger.slots.tag == 'morgen'
            else now().strftime('%Y-%m-%d') }}
-      stunde_zahl: "{{ trigger.slots.stunde | string | regex_replace('[^0-9].*', '') | int(0) }}"
+
+      stunde_zahl: >-
+        {% set s = trigger.slots.stunde | string | lower | trim %}
+        {% set zahlen = {
+          'null': 0,
+          'eins': 1, 'ein': 1,
+          'zwei': 2,
+          'drei': 3,
+          'vier': 4,
+          'fünf': 5,
+          'sechs': 6,
+          'sieben': 7,
+          'acht': 8,
+          'neun': 9,
+          'zehn': 10,
+          'elf': 11,
+          'zwölf': 12,
+          'dreizehn': 13,
+          'vierzehn': 14,
+          'fünfzehn': 15,
+          'sechzehn': 16,
+          'siebzehn': 17,
+          'achtzehn': 18,
+          'neunzehn': 19,
+          'zwanzig': 20,
+          'einundzwanzig': 21,
+          'zweiundzwanzig': 22,
+          'dreiundzwanzig': 23
+        } %}
+        {{ zahlen.get(s, s | regex_replace('[^0-9].*', '') | int(0)) }}
+
       treffer: >-
-        {{ (eintraege | selectattr('datetime', 'match',
-             '^' + ziel_tag + 'T' + '%02d' | format(stunde_zahl)) | list
-             | first) or eintraege[0] }}
+        {{ (eintraege
+            | selectattr(
+                'datetime',
+                'match',
+                '^' + ziel_tag + 'T' + ('%02d' | format(stunde_zahl | int))
+              )
+            | list
+            | first)
+           or eintraege[0] }}
+
       zustand: "{{ treffer.condition }}"
       temperatur: "{{ treffer.temperature }}"
       einheit: "{{ state_attr(wetter_entity, 'temperature_unit') or '°C' }}"
+
       zustand_text: >-
-        {{ {'clear-night': 'klar', 'cloudy': 'bewölkt', 'exceptional': 'außergewöhnlich',
-            'fog': 'neblig', 'hail': 'hagelig', 'lightning': 'gewittrig',
-            'lightning-rainy': 'gewittrig mit Regen', 'partlycloudy': 'teilweise bewölkt',
-            'pouring': 'stark regnerisch', 'rainy': 'regnerisch', 'snowy': 'schneeig',
-            'snowy-rainy': 'schneeregnerisch', 'sunny': 'sonnig', 'windy': 'windig',
-            'windy-variant': 'windig'}.get(treffer.condition, treffer.condition) }}
+        {{ {
+          'clear-night': 'klar',
+          'cloudy': 'bewölkt',
+          'exceptional': 'außergewöhnlich',
+          'fog': 'neblig',
+          'hail': 'hagelig',
+          'lightning': 'gewittrig',
+          'lightning-rainy': 'gewittrig mit Regen',
+          'partlycloudy': 'teilweise bewölkt',
+          'pouring': 'stark regnerisch',
+          'rainy': 'regnerisch',
+          'snowy': 'schneeig',
+          'snowy-rainy': 'schneeregnerisch',
+          'sunny': 'sonnig',
+          'windy': 'windig',
+          'windy-variant': 'windig'
+        }.get(treffer.condition, treffer.condition) }}
+
       tag_text: "{{ 'Morgen' if trigger.slots.tag == 'morgen' else 'Heute' }}"
+
   - if: []
     then: !input show_weather_action
+
   - set_conversation_response: >-
-      {{ tag_text }} um {{ stunde_zahl }} Uhr ist es {{ zustand_text }} mit
-      {{ temperatur | round(0) | int }} Grad.
+      {{ tag_text }} um {{ stunde_zahl | int }} Uhr ist es {{ zustand_text }}
+      mit {{ temperatur | round(0) | int }} Grad.

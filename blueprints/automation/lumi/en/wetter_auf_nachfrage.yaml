@@ -27,6 +27,7 @@ blueprint:
   source_url: https://github.com/lumi-family/lumi-voice/blob/main/blueprints/automation/lumi/en/wetter_auf_nachfrage.yaml
   homeassistant:
     min_version: "2024.10.0"
+
   input:
     weather_entity:
       name: Weather Entity
@@ -34,6 +35,7 @@ blueprint:
       selector:
         entity:
           domain: weather
+
     sentences:
       name: Trigger Sentences
       description: >-
@@ -46,6 +48,7 @@ blueprint:
       selector:
         text:
           multiple: true
+
     show_weather_action:
       name: Weather Action (optional)
       description: The Lumi action `show_weather` — see the description above.
@@ -67,29 +70,78 @@ actions:
     data:
       type: hourly
     response_variable: forecast
+
   - variables:
       entries: "{{ forecast[weather_entity].forecast }}"
+
       target_day: >-
-        {{ (now() + timedelta(days=1)).strftime('%Y-%m-%d') if trigger.slots.day in ['tomorrow', 'morgen']
+        {{ (now() + timedelta(days=1)).strftime('%Y-%m-%d')
+           if trigger.slots.day in ['tomorrow', 'morgen']
            else now().strftime('%Y-%m-%d') }}
-      hour_number: "{{ trigger.slots.hour | string | regex_replace('[^0-9].*', '') | int(0) }}"
+
+      hour_number: >-
+        {% set s = trigger.slots.hour | string | lower | trim | replace('.', '') %}
+        {% set words = {
+          'zero': 0, 'oh': 0,
+          'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5,
+          'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10,
+          'eleven': 11, 'twelve': 12
+        } %}
+        {% set hour_text = s
+           | replace(' am', '')
+           | replace(' pm', '')
+           | replace('a.m.', '')
+           | replace('p.m.', '')
+           | trim %}
+        {% set h = words.get(hour_text, hour_text | regex_replace('[^0-9].*', '') | int(0)) %}
+        {% if 'pm' in s or 'p.m.' in s %}
+          {{ (h + 12) if 1 <= h < 12 else h }}
+        {% elif 'am' in s or 'a.m.' in s %}
+          {{ 0 if h == 12 else h }}
+        {% else %}
+          {{ h }}
+        {% endif %}
+
       match: >-
-        {{ (entries | selectattr('datetime', 'match',
-             '^' + target_day + 'T' + '%02d' | format(hour_number)) | list
-             | first) or entries[0] }}
+        {{ (entries
+            | selectattr(
+                'datetime',
+                'match',
+                '^' + target_day + 'T' + ('%02d' | format(hour_number | int))
+              )
+            | list
+            | first)
+           or entries[0] }}
+
       condition: "{{ match.condition }}"
       temperature: "{{ match.temperature }}"
       unit: "{{ state_attr(weather_entity, 'temperature_unit') or '°C' }}"
+
       condition_text: >-
-        {{ {'clear-night': 'clear', 'cloudy': 'cloudy', 'exceptional': 'unusual',
-            'fog': 'foggy', 'hail': 'hailing', 'lightning': 'stormy',
-            'lightning-rainy': 'stormy with rain', 'partlycloudy': 'partly cloudy',
-            'pouring': 'pouring rain', 'rainy': 'rainy', 'snowy': 'snowy',
-            'snowy-rainy': 'sleeting', 'sunny': 'sunny', 'windy': 'windy',
-            'windy-variant': 'windy'}.get(match.condition, match.condition) }}
-      day_text: "{{ 'Tomorrow' if trigger.slots.day in ['tomorrow', 'morgen'] else 'Today' }}"
+        {{ {
+          'clear-night': 'clear',
+          'cloudy': 'cloudy',
+          'exceptional': 'unusual',
+          'fog': 'foggy',
+          'hail': 'hailing',
+          'lightning': 'stormy',
+          'lightning-rainy': 'stormy with rain',
+          'partlycloudy': 'partly cloudy',
+          'pouring': 'pouring rain',
+          'rainy': 'rainy',
+          'snowy': 'snowy',
+          'snowy-rainy': 'sleeting',
+          'sunny': 'sunny',
+          'windy': 'windy',
+          'windy-variant': 'windy'
+        }.get(match.condition, match.condition) }}
+
+      day_text: >-
+        {{ 'Tomorrow' if trigger.slots.day in ['tomorrow', 'morgen'] else 'Today' }}
+
   - if: []
     then: !input show_weather_action
+
   - set_conversation_response: >-
-      {{ day_text }} at {{ hour_number }} it will be {{ condition_text }} with
-      {{ temperature | round(0) | int }} degrees.
+      {{ day_text }} at {{ hour_number | int }}:00 it will be
+      {{ condition_text }} with {{ temperature | round(0) | int }} degrees.
