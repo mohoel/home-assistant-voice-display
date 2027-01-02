@@ -83,7 +83,7 @@ max: 5
 
 triggers:
   - trigger: event
-    event_type: lumi_musik_abspielen
+    event_type: lumi_musik_abspielen_en
     id: playback
   - trigger: conversation
     command:
@@ -121,6 +121,11 @@ actions:
       - condition: trigger
         id: playback
     then:
+      - if:
+          - condition: template
+            value_template: "{{ trigger.event.data.source != this.entity_id }}"
+        then:
+          - stop: Playback event belongs to another automation.
       - variables:
           media_type_id: "{{ trigger.event.data.media_type }}"
           medium: "{{ trigger.event.data.medium }}"
@@ -211,8 +216,9 @@ actions:
           No Music Assistant player found in the sentence, the named area,
           or the Assist device's area.
   - alias: Hand search and playback over to the background run
-    event: lumi_musik_abspielen
+    event: lumi_musik_abspielen_en
     event_data:
+      source: "{{ this.entity_id }}"
       media_type: "{{ media_type_id }}"
       medium: "{{ medium }}"
       artist: "{{ artist }}"
