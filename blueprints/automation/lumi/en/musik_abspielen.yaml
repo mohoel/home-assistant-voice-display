@@ -194,7 +194,8 @@ actions:
            | map(attribute='entity_id') | list }}
       media_player_target: |
         {{ player_by_name or player_by_area_name
-           or player_by_device_area }}
+           or (player_by_device_area
+               if (target_name | default('', true) | trim == '') else []) }}
       media_player_name: "{{ media_player_target | map('state_attr', 'friendly_name') | join(', ') }}"
   # No fallback player anymore: without a match in the sentence, only the
   # area of the addressed Assist device counts (= "same room"). If there's

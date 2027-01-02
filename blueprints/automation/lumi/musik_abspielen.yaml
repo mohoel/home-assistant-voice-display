@@ -192,7 +192,8 @@ actions:
            | map(attribute='entity_id') | list }}
       media_player_ziel: |
         {{ spieler_nach_playername or spieler_nach_bereichsname
-           or spieler_nach_geraetebereich }}
+           or (spieler_nach_geraetebereich
+               if (ziel_name | default('', true) | trim == '') else []) }}
       media_player_name: "{{ media_player_ziel | map('state_attr', 'friendly_name') | join(', ') }}"
   # Kein Ausweich-Player mehr: ohne Treffer im Satz zaehlt ausschliesslich
   # der Bereich des ansprechenden Assist-Geraets (= "gleicher Raum"). Findet
