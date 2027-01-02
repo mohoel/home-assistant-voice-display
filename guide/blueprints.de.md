@@ -338,6 +338,9 @@ Eingabeweg (Lumi, App, andere Satellites, …) und mit beliebigen eigenen
 Entities — der Name eines Geräts genügt, keine `entity_id` muss von Hand
 eingetragen werden.
 
+Für eine Position ist eine ausdrückliche Zahl von 0 bis 100 erforderlich;
+fehlende oder ungültige Werte werden abgelehnt, statt das Rollo zu schließen.
+
 Zwei Skript-Blueprints anlegen, in dieser Reihenfolge:
 
 **1. Verzögerte Aktion**

@@ -342,6 +342,9 @@ and works with any Assist-capable input path (Lumi, the app, other
 satellites, …) and with any of your own entities — the name of a device is
 enough, no `entity_id` needs to be entered by hand.
 
+Setting a cover position requires an explicit number from 0 to 100; missing
+or invalid positions are rejected instead of closing the cover.
+
 Set up two script blueprints, in this order:
 
 **1. Delayed Action**

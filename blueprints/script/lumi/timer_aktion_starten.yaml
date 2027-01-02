@@ -79,7 +79,7 @@ fields:
       text: {}
   position_prozent:
     name: Position in Prozent
-    description: Nur bei Aktion 'Auf Position fahren' nötig, 0 = zu, 100 = offen
+    description: Bei Aktion 'Auf Position fahren' erforderlich, 0 = zu, 100 = offen
     required: false
     selector:
       number:
@@ -90,12 +90,22 @@ fields:
 max: !input max_gleichzeitig
 mode: parallel
 sequence:
+  - if:
+      - condition: template
+        value_template: >-
+          {{ aktion == 'position' and
+             (position_prozent | default(none) is boolean or
+              not is_number(position_prozent | default(none)) or
+              not 0 <= (position_prozent | default(-1) | float(-1)) <= 100) }}
+    then:
+      - stop: Für die Aktion 'Auf Position fahren' ist eine Position von 0 bis 100 erforderlich.
+        error: true
   - action: script.turn_on
     data:
       variables:
         aktion: "{{ aktion }}"
         dauer_minuten: "{{ dauer_minuten }}"
         geraete_namen: "{{ geraete_namen }}"
-        position_prozent: "{{ position_prozent | default(0) }}"
+        position_prozent: "{{ position_prozent | default(none) }}"
     target:
       entity_id: !input verzoegerte_aktion_script
