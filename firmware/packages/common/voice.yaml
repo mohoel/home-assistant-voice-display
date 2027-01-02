@@ -459,32 +459,72 @@ voice_assistant:
           {
             std::string k = t;
             while (!k.empty() &&
-                   (k.back() == '.' || k.back() == '!' || k.back() == ' '))
+                   (k.back() == '.' || k.back() == '!' || k.back() == '?' ||
+                    k.back() == ' '))
               k.pop_back();
             for (char &c : k)
               if (c >= 'A' && c <= 'Z') c += 32;
-            // "gestellt" deckt "eingestellt" mit ab (Teilzeichenkette) und
-            // faengt zugleich das Rollo: "auf 50 Prozent gestellt".
-            static const char *const BESTAETIGUNG[] = {
-                "eingeschaltet", "ausgeschaltet", "angeschaltet", "abgeschaltet",
-                "gestellt", "gesetzt", "erledigt", "fertig", "ok", "okay",
-                "gestartet", "gestoppt", "angehalten", "fortgesetzt",
-                "geöffnet", "geschlossen", "aktiviert", "deaktiviert", "gedimmt"};
+
+            auto ist_wortzeichen_vor = [&](size_t pos) {
+              if (pos == 0) return false;
+              const unsigned char b = (unsigned char) k[pos - 1];
+              if ((b >= 'a' && b <= 'z') || (b >= '0' && b <= '9'))
+                return true;
+              // UTF-8-Umlaute und sz (0xC3 0x80..0xBF) zaehlen als Buchstaben,
+              // Satzzeichen wie Anfuehrungszeichen oder geschuetzte Leerzeichen
+              // dagegen nicht.
+              return pos >= 2 && (unsigned char) k[pos - 2] == 0xC3 &&
+                     b >= 0x80 && b <= 0xBF;
+            };
+            auto ist_wortzeichen_nach = [&](size_t end) {
+              if (end >= k.size()) return false;
+              const unsigned char b = (unsigned char) k[end];
+              if ((b >= 'a' && b <= 'z') || (b >= '0' && b <= '9'))
+                return true;
+              return end + 1 < k.size() && b == 0xC3 &&
+                     (unsigned char) k[end + 1] >= 0x80 &&
+                     (unsigned char) k[end + 1] <= 0xBF;
+            };
+            auto enthaelt_wort = [&](const char *wort, bool auch_links_grenze) {
+              const std::string w(wort);
+              size_t pos = 0;
+              while ((pos = k.find(w, pos)) != std::string::npos) {
+                if ((!auch_links_grenze || !ist_wortzeichen_vor(pos)) &&
+                    !ist_wortzeichen_nach(pos + w.size())) {
+                  return true;
+                }
+                pos += 1;
+              }
+              return false;
+            };
+
+            // "gestellt" deckt "eingestellt" als Wortende mit ab und faengt
+            // zugleich das Rollo: "auf 50 Prozent gestellt". Kurze Woerter wie
+            // "ok"/"okay" brauchen dagegen auf beiden Seiten eine Wortgrenze,
+            // sonst treffen sie "Lokale Temperatur: 20 Grad" oder "Oktober".
+            struct BestaetigungWort { const char *wort; bool links_grenze; };
+            static const BestaetigungWort BESTAETIGUNG[] = {
+                {"eingeschaltet", false}, {"ausgeschaltet", false},
+                {"angeschaltet", false},  {"abgeschaltet", false},
+                {"gestellt", false},      {"gesetzt", false},
+                {"erledigt", true},       {"fertig", true},
+                {"ok", true},             {"okay", true},
+                {"gestartet", false},     {"gestoppt", false},
+                {"angehalten", false},    {"fortgesetzt", false},
+                {"geöffnet", false},      {"geschlossen", false},
+                {"aktiviert", false},     {"deaktiviert", false},
+                {"gedimmt", false}};
             if (k.size() <= 45) {
-              // Gute-Nacht-Skript: bewusst eine woertliche Erkennung von
-              // "nacht" statt eines generischen Mechanismus (Paket 4,
-              // Ideen-Review) - das eigene Skript in Home Assistant heisst
-              // "Gute Nacht" und antwortet entsprechend ("Gute Nacht.",
-              // "Gute Nacht aktiviert." o. Ae.), und genau darauf soll die
-              // Erkennung zielen, nicht auf jede beliebige Bestaetigung.
-              // Steht deshalb *vor* der allgemeinen Liste: "Gute Nacht
-              // aktiviert" enthaelt sonst auch "aktiviert" und liefe als
-              // gewoehnlicher Haken statt der Schlafmuetze durch.
-              if (k.find("nacht") != std::string::npos) {
+              // Gute-Nacht-Skript: bewusst eine Erkennung von "gute nacht"
+              // statt bloss "nacht", damit Geraetenamen wie "Nachttischlampe"
+              // oder "Nachtlicht" tagsueber den normalen Haken zeigen und
+              // nicht die Schlafmuetze. Steht *vor* der allgemeinen Liste,
+              // weil "Gute Nacht aktiviert" sonst auf "aktiviert" fiele.
+              if (enthaelt_wort("gute nacht", true)) {
                 id(result_kind) = 4;
               } else {
-                for (const char *b : BESTAETIGUNG) {
-                  if (k.find(b) != std::string::npos) {
+                for (const BestaetigungWort &b : BESTAETIGUNG) {
+                  if (enthaelt_wort(b.wort, b.links_grenze)) {
                     id(result_kind) = 2;
                     break;
                   }
@@ -535,16 +575,27 @@ voice_assistant:
               k += 2;
             std::string rest = t.substr(k);
             while (!rest.empty() &&
-                   (rest.back() == '.' || rest.back() == '!' || rest.back() == ','))
+                   (rest.back() == '.' || rest.back() == '!' ||
+                    rest.back() == '?' || rest.back() == ','))
               rest.pop_back();
+
+            auto ist_einheit_trenner = [&](size_t pos) {
+              if (pos >= rest.size()) return true;
+              const char c = rest[pos];
+              if (c == ' ' || c == ',' || c == '.' || c == '!' ||
+                  c == '?' || c == ';' || c == ':' || c == ')')
+                return true;
+              return pos + 1 < rest.size() &&
+                     rest.compare(pos, 2, "\xc2\xa0") == 0;
+            };
 
             // Laengere Einheiten stehen vor ihren Praefixen; die Pruefung auf
             // das Zeichen hinter der Einheit faengt den Rest ab, damit "kWh"
-            // nicht als "kW" und "mm" nicht als "m" durchgeht.
+            // nicht als "kW" und "mm" oder "3 mal" nicht als "m" durchgeht.
             for (const char *e : EINHEITEN) {
               const std::string einheit(e);
               if (rest.compare(0, einheit.size(), einheit) == 0 &&
-                  (rest.size() == einheit.size() || rest[einheit.size()] == ' ')) {
+                  ist_einheit_trenner(einheit.size())) {
                 // Auf eine Nachkommastelle runden - das Design "Rundes
                 // Display Konzepte" zeigt die Zahl gross und allein, ohne
                 // Icon, das eine ungleiche Ziffernzahl kaschieren wuerde.
