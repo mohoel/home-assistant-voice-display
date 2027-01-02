@@ -64,7 +64,7 @@ fields:
       text: {}
   position_percent:
     name: Position in Percent
-    description: Only needed for the 'Set position' action, 0 = closed, 100 = open
+    description: Required for the 'Set position' action, 0 = closed, 100 = open
     required: false
     selector:
       number:
@@ -75,6 +75,20 @@ fields:
 max: !input max_concurrent
 mode: parallel
 sequence:
+  - if:
+      - condition: template
+        value_template: >-
+          {{ action == 'position' and
+             (position_percent | default(none) is boolean or
+              not is_number(position_percent | default(none)) or
+              not 0 <= (position_percent | default(-1) | float(-1)) <= 100) }}
+    then:
+      - action: persistent_notification.create
+        data:
+          title: Delayed action failed
+          message: The 'Set position' action requires a position from 0 to 100. Nothing was executed.
+      - stop: The 'Set position' action requires a position from 0 to 100.
+        error: true
   # Domains on which the respective action makes sense — extend as needed
   # (e.g. with alarm_control_panel, scene, ...).
   - variables:
@@ -150,6 +164,6 @@ sequence:
         sequence:
           - action: cover.set_cover_position
             data:
-              position: "{{ position_percent | int(0) }}"
+              position: "{{ position_percent | int }}"
             target:
               entity_id: "{{ resolution.ids }}"

@@ -78,7 +78,7 @@ fields:
       text: {}
   position_percent:
     name: Position in Percent
-    description: Only needed for the 'Set position' action, 0 = closed, 100 = open
+    description: Required for the 'Set position' action, 0 = closed, 100 = open
     required: false
     selector:
       number:
@@ -89,12 +89,22 @@ fields:
 max: !input max_concurrent
 mode: parallel
 sequence:
+  - if:
+      - condition: template
+        value_template: >-
+          {{ action == 'position' and
+             (position_percent | default(none) is boolean or
+              not is_number(position_percent | default(none)) or
+              not 0 <= (position_percent | default(-1) | float(-1)) <= 100) }}
+    then:
+      - stop: The 'Set position' action requires a position from 0 to 100.
+        error: true
   - action: script.turn_on
     data:
       variables:
         action: "{{ action }}"
         duration_minutes: "{{ duration_minutes }}"
         device_names: "{{ device_names }}"
-        position_percent: "{{ position_percent | default(0) }}"
+        position_percent: "{{ position_percent | default(none) }}"
     target:
       entity_id: !input delayed_action_script
